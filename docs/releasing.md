@@ -21,14 +21,19 @@ end up in the archive: the release pull request lists their new versions in
    `pnpm version:set <version>` (a breaking change of `tests/api-surface.json`
    needs a new major version), and record the version's first public release
    date and its change date, four years later, in `licensing/policy.json`.
-   `node scripts/check-release-policy.mjs` confirms the dates.
+   Write the release notes in English in `docs/release-notes/<version>.md`:
+   what the version brings for users and hosts, breaking changes, how to
+   install and check the archive. They are the text of the GitHub release;
+   the changelog stays the detailed list.
+   `node scripts/check-release-policy.mjs` confirms the dates and the notes.
 2. **Merge** the pull request into `main` once every check is green.
 3. **Tag** `v<version>` on that commit of `main` and push the tag. The release
    workflow checks that the tag matches `package.json`, that the commit is on
-   `main` and that the licence metadata is dated. It then runs every check,
-   builds and hashes the archive, signs a provenance attestation and publishes
-   the release with the `.tgz` and `SHA256SUMS`. Releases and `v*` tags are
-   immutable.
+   `main`, that the licence metadata is dated and that the release notes
+   exist. It then runs every check, builds and hashes the archive, signs a
+   provenance attestation and publishes the release with the notes, the
+   `.tgz` and `SHA256SUMS`. Release assets and `v*` tags are immutable; only
+   the text of the release can still be corrected.
 4. **Update the hosts.** Download the release assets, check them with
    `sha256sum -c SHA256SUMS` and
    `gh attestation verify <file> -R Scalengi/scalengi-modeling`, then replace

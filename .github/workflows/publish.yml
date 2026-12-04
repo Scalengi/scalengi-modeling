@@ -64,6 +64,7 @@ jobs:
           test "$(find . -maxdepth 1 -name '*.tgz' | wc -l | tr -d ' ')" = 1
           sha256sum ./*.tgz > SHA256SUMS
           sha256sum -c SHA256SUMS
+          cp "${GITHUB_WORKSPACE}/docs/release-notes/${GITHUB_REF_NAME#v}.md" release-notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scalengi-modeling-release
@@ -103,4 +104,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cd release
-          gh release create "$TAG" -R "$REPO" --verify-tag --title "Scalengi Modeling $TAG" --notes "See CHANGELOG.md. Install the attached archive; check it with SHA256SUMS and gh attestation verify." ./*.tgz SHA256SUMS
+          gh release create "$TAG" -R "$REPO" --verify-tag --title "Scalengi Modeling ${TAG#v}" --notes-file release-notes.md ./*.tgz SHA256SUMS
