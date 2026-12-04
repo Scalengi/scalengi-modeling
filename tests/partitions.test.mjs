@@ -121,9 +121,8 @@ test("lane management preserves native IDs through rename, pool move and JSON; B
 });
 
 test("host extension references remain explicit and stable after rename and lane removal", async () => {
-  const { elementContext } = await import(
-    "../packages/react/dist/host-extension.js"
-  );
+  const { elementContext } =
+    await import("../packages/react/dist/host-extension.js");
   const f = fixture();
   const before = elementContext(
     f.doc,

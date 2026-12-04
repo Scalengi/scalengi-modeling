@@ -298,8 +298,7 @@ export function applyTransaction(
       continue;
     }
     const list = (m.kind === "node" ? next.nodes : next.edges) as (
-      | DiagramNode
-      | DiagramEdge
+      DiagramNode | DiagramEdge
     )[];
     const id = m.type === "set" ? m.id : m.element.id;
     const index = list.findIndex((e) => e.id === id);

@@ -403,16 +403,14 @@ function StandardStudio() {
       } else {
         let content: string;
         if (format === "diagram-xml") {
-          const { diagramXmlCodec } = await import(
-            "@scalengi/modeling-diagram-xml"
-          );
+          const { diagramXmlCodec } =
+            await import("@scalengi/modeling-diagram-xml");
           const result = await diagramXmlCodec.encode!(document, basicShapes);
           content = result.value;
           warnings = result.warnings;
         } else if (format === "bpmn") {
-          const { bpmnCodec, prepareBpmnExport } = await import(
-            "@scalengi/modeling-bpmn"
-          );
+          const { bpmnCodec, prepareBpmnExport } =
+            await import("@scalengi/modeling-bpmn");
           const projection = prepareBpmnExport(document, basicShapes);
           if (!projection.document.nodes.length)
             throw new Error("Aucun élément BPMN dans cette vue.");
@@ -435,9 +433,8 @@ function StandardStudio() {
           content = result.value;
           warnings = result.warnings;
         } else if (format === "archimate") {
-          const { archimateCodec } = await import(
-            "@scalengi/modeling-archimate"
-          );
+          const { archimateCodec } =
+            await import("@scalengi/modeling-archimate");
           const result = await archimateCodec.encode!(document, basicShapes);
           content = result.value;
           warnings = result.warnings;
@@ -481,9 +478,8 @@ function StandardStudio() {
       if (file.size > 5_000_000) throw new Error("Fichier trop grand");
       const source = await file.text();
       if (/<mxfile|<mxGraphModel/.test(source)) {
-        const { diagramXmlCodec } = await import(
-          "@scalengi/modeling-diagram-xml"
-        );
+        const { diagramXmlCodec } =
+          await import("@scalengi/modeling-diagram-xml");
         const result = await diagramXmlCodec.decode!(source, basicShapes);
         setDocument(result.value);
         setMessage(

@@ -290,7 +290,6 @@ function reorderPartitionH(
   for (
     let position = order.indexOf(sourceId);
     position !== without.indexOf(sourceId);
-
   ) {
     const direction = position < without.indexOf(sourceId) ? "down" : "up";
     next = movePartitionH(next, registry, sourceId, direction);
