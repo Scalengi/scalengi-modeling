@@ -15,7 +15,7 @@ on GitHub is.
 | Workflows | `scripts/check-security.mjs`: actions pinned to a commit, top-level permissions declared, `pull_request_target` never touches pull request code | Each pull request | **Blocks** |
 | Push protection | GitHub secret scanning with push protection | Each push | **Blocks** the push |
 | Release | Tag on `main` only, version match, release policy, all checks again, SHA-256, signed build provenance, immutable release | Each `v*.*.*` tag | **Blocks** the release |
-| Updates | Dependabot security updates; grouped weekly npm and monthly action updates | Weekly, monthly | Opens pull requests; the checks decide |
+| Updates | Dependabot security updates; weekly npm updates (minor and patch grouped, each major apart, no major of `@types/node`) and grouped monthly action updates | Weekly, monthly | Opens pull requests; the checks decide |
 
 `main` takes changes only through pull requests with every required check
 green, with no bypass. Releases are immutable once published: a tag cannot be
