@@ -46,22 +46,22 @@ test("four native anchors, independent updates, bounded overflow and no canvas e
     .click();
   const exported = page.getByLabel("Export SVG du scénario", { exact: true });
   await expect(exported).not.toHaveValue("");
-  const contents = await exported.evaluate((element) => {
-    const svg = new DOMParser().parseFromString(
-      decodeURIComponent(
-        (element as HTMLTextAreaElement).value.split(",").slice(1).join(","),
-      ),
-      "image/svg+xml",
-    );
-    return {
-      badges: svg.querySelectorAll(".sd-element-decorations").length,
-      nodes: svg.querySelectorAll(".react-flow__node").length,
-      text: svg.documentElement.textContent,
-    };
-  });
-  expect(contents.badges).toBe(0);
-  expect(contents.nodes).toBe(2);
-  expect(contents.text).toContain("Objet 0");
+  // Read the exported SVG as text: parsing it inside the page would turn
+  // exported content back into markup.
+  const dataUrl = await exported.inputValue();
+  const svg = decodeURIComponent(dataUrl.split(",").slice(1).join(","));
+  const classAttributes = [...svg.matchAll(/class="([^"]*)"/g)].map((match) =>
+    match[1].split(/\s+/),
+  );
+  expect(
+    classAttributes.filter((names) => names.includes("sd-element-decorations"))
+      .length,
+  ).toBe(0);
+  expect(
+    classAttributes.filter((names) => names.includes("react-flow__node"))
+      .length,
+  ).toBe(2);
+  expect(svg).toContain("Objet 0");
   const renders = await second.getAttribute("data-renders");
   await page
     .getByRole("button", { name: "Objet 0 bottom-left", exact: true })

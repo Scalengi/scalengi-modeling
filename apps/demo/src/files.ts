@@ -12,6 +12,11 @@ import { diagramXmlCodec } from "@scalengi/modeling-diagram-xml";
 // working when the connection is cut after the initial page load.
 export const fileCodecs = { bpmn: bpmnCodec, "diagram-xml": diagramXmlCodec };
 
+// Recognise a BPMN file by its namespace declaration, not by a URL anywhere in
+// the text. The converter validates the whole file afterwards.
+const BPMN_NAMESPACE =
+  /\bxmlns(?::[\w.-]+)?\s*=\s*["']http:\/\/www\.omg\.org\/spec\/BPMN\/20100524\/MODEL["']/;
+
 export async function importFile(
   file: File,
 ): Promise<CodecResult<DiagramDocument>> {
@@ -21,7 +26,7 @@ export async function importFile(
   const head = source.slice(0, 4000);
   if (/^\s*[{[]/.test(head))
     return { value: importDocument(source, registry), warnings: [] };
-  if (head.includes("http://www.omg.org/spec/BPMN/20100524/MODEL")) {
+  if (BPMN_NAMESPACE.test(head)) {
     return bpmnCodec.decode!(source, registry);
   }
   if (/<mxfile|<mxGraphModel/.test(head)) {
