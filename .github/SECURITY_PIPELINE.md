@@ -1,0 +1,34 @@
+# Security pipeline
+
+What runs, when, and whether a finding **blocks** the change or only
+**reports** it. A configuration is not proof that a check ran: the run history
+on GitHub is.
+
+| Layer | What | When | Result |
+| --- | --- | --- | --- |
+| Rules | `AGENTS.md`, `PUBLICATION.md`, pull request template | While a change is written | Shapes the change; the maintainer reviews it |
+| Local hooks | Publication policy and Gitleaks on staged files, policy on the commit message, formatting and lint before push | Each commit and push | Blocks locally |
+| Publication | `scripts/check-publication.mjs` on every file and on the pull request's commit messages; Gitleaks on the full history | Each pull request and push to `main` | **Blocks** |
+| Dependencies | Dependency review on new dependencies (high and critical); `pnpm audit --audit-level high` | Each pull request; daily audit | **Blocks**; the daily audit reports |
+| Code | CodeQL default setup (JavaScript, TypeScript, Actions), configured in the repository settings | Each pull request and weekly | Reports in the Security tab |
+| Build and tests | Format, lint, types, unit, packed archive, BPMN XSD, browser tests, tests leave the tree clean | Each pull request and push to `main` | **Blocks** |
+| Workflows | `scripts/check-security.mjs`: actions pinned to a commit, top-level permissions declared, `pull_request_target` never touches pull request code | Each pull request | **Blocks** |
+| Push protection | GitHub secret scanning with push protection | Each push | **Blocks** the push |
+| Release | Tag on `main` only, version match, release policy, all checks again, SHA-256, signed build provenance, immutable release | Each `v*.*.*` tag | **Blocks** the release |
+| Updates | Dependabot security updates; grouped weekly npm and monthly action updates | Weekly, monthly | Opens pull requests; the checks decide |
+
+`main` takes changes only through pull requests with every required check
+green, with no bypass. Releases are immutable once published: a tag cannot be
+moved and assets cannot be replaced.
+
+## Verifying a release
+
+```sh
+sha256sum -c SHA256SUMS
+gh attestation verify scalengi-modeling-<version>.tgz -R Scalengi/scalengi-modeling
+```
+
+## Exceptions
+
+Accepted findings and policy exceptions carry a written reason, the narrowest
+scope possible, and are reviewed every quarter.

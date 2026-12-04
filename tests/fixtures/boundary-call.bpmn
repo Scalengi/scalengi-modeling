@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Attached events and call activities as other BPMN 2.0 modelers write
+     them: boundary events listed after their host, a non-interrupting timer,
+     a compensation handler reached by a directed association, a prefixed
+     calledElement and a boundary centre a little off the outline. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:tns="http://example.com/processes" id="Defs" targetNamespace="http://example.com/bpmn">
+  <bpmn:error id="Err" name="Refus" errorCode="REFUS" />
+  <bpmn:process id="Proc" isExecutable="false">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:callActivity id="Call" name="Vérifier le crédit" calledElement="tns:CreditCheck">
+      <bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:userTask id="Pay" name="Encaisser"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing></bpmn:userTask>
+    <bpmn:endEvent id="End"><bpmn:incoming>F3</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Refused"><bpmn:incoming>F4</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Reminded"><bpmn:incoming>F5</bpmn:incoming></bpmn:endEvent>
+    <bpmn:task id="Refund" name="Rembourser" isForCompensation="true" />
+    <bpmn:boundaryEvent id="OnError" name="Refusé" attachedToRef="Call">
+      <bpmn:outgoing>F4</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrDef" errorRef="Err" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Remind" name="48 h" cancelActivity="false" attachedToRef="Pay">
+      <bpmn:outgoing>F5</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">PT48H</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Compensate" attachedToRef="Pay">
+      <bpmn:compensateEventDefinition id="CompDef" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Call" />
+    <bpmn:sequenceFlow id="F2" sourceRef="Call" targetRef="Pay" />
+    <bpmn:sequenceFlow id="F3" sourceRef="Pay" targetRef="End" />
+    <bpmn:sequenceFlow id="F4" sourceRef="OnError" targetRef="Refused" />
+    <bpmn:sequenceFlow id="F5" sourceRef="Remind" targetRef="Reminded" />
+    <bpmn:association id="CompLink" associationDirection="One" sourceRef="Compensate" targetRef="Refund" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="D1">
+    <bpmndi:BPMNPlane id="Plane1" bpmnElement="Proc">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_di" bpmnElement="Call"><dc:Bounds x="180" y="78" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_di" bpmnElement="Pay"><dc:Bounds x="360" y="78" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End"><dc:Bounds x="540" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refused_di" bpmnElement="Refused"><dc:Bounds x="262" y="240" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reminded_di" bpmnElement="Reminded"><dc:Bounds x="442" y="240" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refund_di" bpmnElement="Refund"><dc:Bounds x="500" y="300" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OnError_di" bpmnElement="OnError"><dc:Bounds x="232" y="140" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Remind_di" bpmnElement="Remind"><dc:Bounds x="372" y="143" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Compensate_di" bpmnElement="Compensate"><dc:Bounds x="412" y="140" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="116" y="118" /><di:waypoint x="180" y="118" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="280" y="118" /><di:waypoint x="360" y="118" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="460" y="118" /><di:waypoint x="540" y="118" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="250" y="176" /><di:waypoint x="250" y="258" /><di:waypoint x="262" y="258" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="390" y="179" /><di:waypoint x="390" y="258" /><di:waypoint x="442" y="258" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="CompLink_di" bpmnElement="CompLink"><di:waypoint x="430" y="176" /><di:waypoint x="430" y="340" /><di:waypoint x="500" y="340" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written for Scalengi Modeling tests, following the Eclipse UML2 5.x
+     serialisation conventions (root uml:Model, implicit xmi:type, pathmap
+     primitive types). Not produced by a tool; no third-party content. -->
+<uml:Model xmi:version="20131001" xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:id="_model" name="Bibliotheque">
+  <packagedElement xmi:type="uml:Package" xmi:id="_pkg" name="catalogue">
+    <packagedElement xmi:type="uml:Class" xmi:id="_book" name="Livre">
+      <ownedComment xmi:id="_doc" annotatedElement="_book">
+        <body>Un ouvrage du catalogue.</body>
+      </ownedComment>
+      <generalization xmi:id="_gen" general="_item"/>
+      <ownedAttribute xmi:id="_isbn" name="isbn" visibility="private" isID="true">
+        <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#String"/>
+      </ownedAttribute>
+      <ownedAttribute xmi:id="_authors" name="auteurs" type="_author" association="_writes">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_l1" value="1"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_u1" value="*"/>
+      </ownedAttribute>
+      <ownedOperation xmi:id="_lend" name="emprunter">
+        <ownedParameter xmi:id="_p1" name="jours">
+          <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#Integer"/>
+        </ownedParameter>
+        <ownedParameter xmi:id="_p2" direction="return">
+          <type xmi:type="uml:PrimitiveType" href="pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#Boolean"/>
+        </ownedParameter>
+      </ownedOperation>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="_item" name="Document" isAbstract="true"/>
+    <packagedElement xmi:type="uml:Class" xmi:id="_author" name="Auteur"/>
+    <packagedElement xmi:type="uml:Association" xmi:id="_writes" memberEnd="_authors _written">
+      <ownedEnd xmi:id="_written" name="livres" type="_book" association="_writes">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_l2"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_u2" value="*"/>
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Enumeration" xmi:id="_state" name="Etat">
+      <ownedLiteral xmi:id="_free" name="Libre"/>
+      <ownedLiteral xmi:id="_out" name="Emprunte"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Usecase" xmi:id="_uc" name="Hors perimetre"/>
+  </packagedElement>
+</uml:Model>

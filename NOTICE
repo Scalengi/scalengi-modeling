@@ -1,0 +1,14 @@
+Scalengi Modeling
+Copyright 2026 Corentin Petitdemange
+
+Scalengi Modeling is licensed under BUSL-1.1. See LICENSE for the production
+permissions and the conversion to AGPL-3.0-only four years after the first public
+distribution of each version. The future AGPL text does not grant AGPL rights
+before that version's Change Date.
+
+Third-party dependencies retain their own licenses and copyright notices; see
+THIRD_PARTY_NOTICES.txt. The BSL does not replace those licenses. The diagram XML
+converter is implemented locally; its historical entry point and format
+identifiers are retained for file and API compatibility.
+
+The names, logo and trademarks of Scalengi are not licensed by the BSL.

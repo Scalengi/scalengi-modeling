@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written for Scalengi Modeling tests, following the XMI 2.1 / UML 2.1
+     conventions of tools that keep diagrams in a proprietary extension:
+     xmi:idref type references, no UML DI. No third-party content. -->
+<xmi:XMI xmi:version="2.1" xmlns:uml="http://schema.omg.org/spec/UML/2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1">
+  <uml:Model xmi:type="uml:Model" name="Flotte" xmi:id="M1">
+    <packagedElement xmi:type="uml:Interface" xmi:id="I1" name="Roulant" visibility="public">
+      <ownedOperation xmi:id="O1" name="rouler" visibility="public"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="C1" name="Camion" visibility="public">
+      <ownedAttribute xmi:type="uml:Property" xmi:id="A1" name="charge" visibility="protected">
+        <type xmi:idref="EAJava_double"/>
+        <defaultValue xmi:type="uml:LiteralString" xmi:id="D1" value="vide"/>
+      </ownedAttribute>
+      <interfaceRealization xmi:type="uml:InterfaceRealization" xmi:id="R1" supplier="I1" client="C1" contract="I1" implementingClassifier="C1"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="C2" name="Moteur"/>
+    <packagedElement xmi:type="uml:Association" xmi:id="AS1">
+      <memberEnd xmi:idref="E1"/>
+      <memberEnd xmi:idref="E2"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="E1" association="AS1" aggregation="none">
+        <type xmi:idref="C1"/>
+      </ownedEnd>
+      <ownedEnd xmi:type="uml:Property" xmi:id="E2" name="moteur" association="AS1" aggregation="composite">
+        <type xmi:idref="C2"/>
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="L1" value="1"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="U1" value="1"/>
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Dependency" xmi:id="DP1" client="C2" supplier="I1"/>
+  </uml:Model>
+  <xmi:Extension extender="Outil tiers"><diagrams><diagram xmi:id="X1"/></diagrams></xmi:Extension>
+</xmi:XMI>

@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+# Development tooling only: typescript-eslint asks for minimatch ^10, whose
+# versions below 11.0.1 carry GHSA-g3hv-75wg-m249.
+overrides:
+  "@typescript-eslint/typescript-estree>minimatch": 11.0.8

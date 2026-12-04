@@ -1,0 +1,2721 @@
+@import "@xyflow/react/dist/style.css";
+
+/* Public theme tokens inherit Scalengi's palette when supplied by the host. */
+.sd-workbench {
+  --sd-primary: hsl(var(--primary, 243 75% 59%));
+  --sd-border: hsl(var(--border, 220 13% 91%));
+  --sd-card: hsl(var(--card, 0 0% 100%));
+  --sd-text: hsl(var(--foreground, 215 28% 17%));
+  --sd-neutral-fill: #ffffff;
+  --sd-neutral-stroke: #000000;
+  --sd-edge-stroke: #000000;
+  --sd-neutral-text: #404040;
+  --sd-neutral-external-fill: #f5f5f5;
+  --sd-neutral-external-stroke: #000000;
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  background: var(--sd-card);
+  color: var(--sd-text);
+  font:
+    13px/1.45 system-ui,
+    sans-serif;
+}
+/* The host's theme attribute selects these; its HSL variables supply the values. */
+:is(.dark, [data-theme="dark"]) .sd-workbench {
+  --sd-neutral-fill: var(--sd-card);
+  --sd-neutral-stroke: var(--sd-text);
+  --sd-edge-stroke: var(--sd-text);
+  --sd-neutral-text: var(--sd-text);
+  --sd-neutral-external-fill: color-mix(
+    in srgb,
+    var(--sd-text) 9%,
+    var(--sd-card)
+  );
+  --sd-neutral-external-stroke: var(--sd-neutral-stroke);
+  --xy-minimap-background-color: var(--sd-card);
+  --xy-minimap-mask-background-color: color-mix(
+    in srgb,
+    var(--sd-text) 14%,
+    transparent
+  );
+}
+/* Zero specificity: above SVG attributes, below every interaction rule. */
+:where(.sd-themed-fill:not([fill="none"], [fill="transparent"])) {
+  fill: var(--sd-neutral-fill, #ffffff);
+}
+:where(.sd-themed-stroke) {
+  stroke: var(--sd-neutral-stroke, #000000);
+}
+.sd-card[data-external] {
+  --sd-neutral-fill: var(--sd-neutral-external-fill);
+  --sd-neutral-stroke: var(--sd-neutral-external-stroke);
+}
+.sd-workbench *,
+.sd-workbench *::before,
+.sd-workbench *::after {
+  box-sizing: border-box;
+}
+.sd-workbench button {
+  cursor: pointer;
+  font: inherit;
+}
+.sd-workbench button:focus-visible,
+.sd-workbench input:focus-visible,
+.sd-workbench textarea:focus-visible,
+.sd-workbench select:focus-visible {
+  outline: 2px solid var(--sd-primary);
+  outline-offset: 2px;
+}
+.sd-canvas-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.sd-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sd-workbench .react-flow__controls {
+  left: 16px;
+  bottom: 18px;
+  border: 1px solid var(--sd-border);
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px #1f29330c;
+}
+.sd-workbench .react-flow__controls-button {
+  width: 28px;
+  height: 28px;
+  background: var(--sd-card);
+  fill: #717987;
+}
+.sd-workbench .react-flow__minimap {
+  right: 12px;
+  bottom: 14px;
+  border: 1px solid var(--sd-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.sd-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.sd-shape-layer {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(var(--modeling-shadow, 0 2px 7px #0000000b));
+  transition: filter 0.18s;
+}
+.sd-card:hover .sd-shape-layer {
+  filter: drop-shadow(0 4px 9px #00000015);
+}
+.sd-card.is-selected .sd-shape-layer {
+  filter: drop-shadow(0 4px 11px #00000018);
+}
+.sd-shape-visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sd-marker {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  display: flex;
+  pointer-events: none;
+  color: var(--shape-color);
+}
+.sd-marker-exclusive,
+.sd-marker-parallel,
+.sd-marker-inclusive {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.sd-card-content {
+  position: relative;
+  width: 100%;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  font-family: var(--modeling-font-family, inherit);
+  max-height: 100%;
+  overflow: hidden;
+}
+.sd-diamond .sd-card-content {
+  padding: 20%;
+}
+.sd-card-content input,
+.sd-card-content textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  text-align: inherit;
+  color: inherit;
+  font: inherit;
+}
+/* Ports only give the renderer a reference point: links attach anywhere on the outline. */
+.sd-handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none !important;
+}
+.sd-card:hover .sd-resize-control {
+  opacity: 1;
+}
+.sd-resize-control {
+  opacity: 0;
+  transition: opacity 0.15s;
+  border: 0 !important;
+  background: transparent !important;
+  color: #64748b;
+  padding: 3px;
+}
+.sd-quick-zone {
+  position: absolute;
+  z-index: 30;
+  padding: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+/*
+ * One arrow at a time: the side the pointer approaches (see hover-zones.ts).
+ * Only the button takes the pointer, so a press beside it still starts a link
+ * from the outline. Keyboard users see every arrow while one has focus.
+ */
+.sd-quick-zone.is-shown,
+.sd-card:has(.sd-quick-zone button:focus-visible) .sd-quick-zone {
+  opacity: 1;
+}
+.sd-quick-zone.is-shown button,
+.sd-quick-zone button:focus-visible {
+  pointer-events: auto;
+}
+.sd-quick-zone button {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sd-border);
+  border-radius: 9px;
+  background: var(--sd-card);
+  color: var(--sd-primary);
+  box-shadow: 0 2px 7px #00000014;
+}
+.sd-quick-zone button:hover {
+  color: white;
+  background: var(--sd-primary);
+}
+.sd-quick-right {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-quick-left {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-quick-top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sd-quick-bottom {
+  /* Below the text drawn under a symbol, which stays easy to grab. */
+  top: calc(100% + var(--caption-below, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sd-quick-palette {
+  position: absolute;
+  z-index: 80;
+  padding: 5px;
+  border: 1px solid var(--sd-border);
+  border-radius: 10px;
+  background: var(--sd-card);
+  box-shadow: 0 4px 18px #11182719;
+  animation: sd-appear 0.15s ease-out;
+}
+/* Invisible bridge over the gap back to the arrow, so the pointer never leaves the shape on its way. */
+.sd-quick-palette::before {
+  content: "";
+  position: absolute;
+}
+.sd-palette-right::before {
+  right: 100%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+.sd-palette-left::before {
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+.sd-palette-top::before {
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.sd-palette-bottom::before {
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.sd-palette-right {
+  left: calc(100% + 42px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-palette-left {
+  right: calc(100% + 42px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-palette-top {
+  bottom: calc(100% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sd-palette-bottom {
+  top: calc(100% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sd-quick-shapes {
+  display: flex;
+  gap: 3px;
+}
+.sd-quick-shapes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--sd-text);
+}
+.sd-quick-shapes button:hover {
+  background: color-mix(in srgb, var(--sd-primary) 8%, var(--sd-card));
+}
+.sd-quick-palette.is-expanded {
+  width: 232px;
+}
+.sd-quick-palette.is-expanded .sd-quick-shapes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-height: 200px;
+  overflow: auto;
+}
+.sd-quick-search {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+.sd-quick-search input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--sd-border);
+  border-radius: 5px;
+  padding: 6px;
+}
+.sd-quick-search button {
+  border: 0;
+  background: transparent;
+  color: var(--sd-text);
+}
+.sd-editor[data-mode="connect"] .sd-quick-zone,
+.sd-editor[data-mode="connect"] .sd-quick-palette {
+  display: none;
+}
+/* Edit handles disappear while a shape is being dragged. */
+.sd-card.is-dragging .sd-quick-zone {
+  display: none;
+}
+.sd-glyph-wrap {
+  display: block;
+  position: relative;
+  width: 23px;
+  height: 23px;
+}
+.sd-glyph-marker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #64748b;
+}
+.sd-glyph-marker svg {
+  width: 10px;
+  height: 10px;
+}
+.sd-toolbar-anchor {
+  position: absolute;
+  z-index: 60;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  max-width: calc(100% - 20px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.sd-editor-toolbar,
+.sd-library-content {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  background: var(--sd-card);
+  padding: 4px;
+  box-shadow: 0 2px 8px #1f293311;
+  pointer-events: auto;
+}
+.sd-editor-toolbar button,
+.sd-shape-tools button:not(.sd-favorite) {
+  display: flex;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #858b96;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.sd-editor-toolbar button:hover,
+.sd-library-current:hover,
+.sd-shape-tools button:not(.sd-favorite):hover {
+  background: transparent;
+  color: #363b45;
+}
+.sd-editor-toolbar button.is-active {
+  background: var(--sd-primary);
+  color: white;
+}
+.sd-toolbar-separator {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--sd-border);
+}
+.sd-library-content {
+  position: relative;
+  min-height: 46px;
+  gap: 5px;
+  max-width: 100%;
+}
+.sd-library-switcher {
+  position: relative;
+}
+.sd-library-current {
+  display: flex;
+  width: 48px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #727987;
+}
+.sd-chevron {
+  opacity: 0.5;
+}
+.sd-library-options {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  display: flex;
+  min-width: 180px;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid var(--sd-border);
+  border-radius: 9px;
+  background: var(--sd-card);
+  padding: 5px;
+  box-shadow: 0 4px 16px #11182720;
+}
+.sd-library-options button {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0 8px;
+  color: var(--sd-text);
+  text-align: left;
+}
+.sd-library-options button:hover {
+  background: transparent;
+}
+.sd-library-current:hover {
+  background: color-mix(in srgb, var(--sd-text) 7%, var(--sd-card));
+}
+.sd-library-current {
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.sd-library-options .is-hidden {
+  visibility: hidden;
+}
+.sd-shape-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: auto;
+}
+.sd-shape-tools button[draggable="true"] {
+  cursor: grab;
+}
+.sd-shape-tools button:not(.sd-favorite):active {
+  cursor: grabbing;
+}
+.sd-workbench .react-flow__node {
+  overflow: visible;
+}
+.sd-editor[data-mode="connect"] .react-flow__pane,
+.sd-editor[data-mode="connect"] .react-flow__node,
+.sd-editor[data-mode="connect"] .react-flow__handle {
+  cursor: none !important;
+}
+.sd-editor[data-mode="pan"] .react-flow__pane {
+  cursor: grab;
+}
+.sd-editor[data-mode="pan"] .react-flow__pane:active {
+  cursor: grabbing;
+}
+.sd-link-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  color: #0f172a;
+  filter: drop-shadow(0 2px 4px #0003);
+  visibility: hidden;
+}
+.sd-cursor-arrow {
+  transform-origin: center;
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    fill 0.2s;
+}
+.sd-link-cursor.is-active {
+  color: var(--sd-primary);
+}
+.sd-link-cursor.is-active .sd-cursor-arrow {
+  transform: rotate(-45deg) scale(0.9);
+}
+.sd-link-hint {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 90%;
+  text-align: center;
+}
+.sd-connection-preview {
+  fill: none;
+  stroke: var(--sd-primary);
+  stroke-linecap: round;
+  animation: sd-dash-draw 2.4s linear infinite;
+}
+.sd-connection-tip {
+  fill: var(--sd-primary);
+}
+.sd-link-tool,
+.sd-link-editor,
+.sd-alignment-guides {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Above the selected link, which the renderer lifts over the shapes. */
+.sd-link-tool,
+.sd-alignment-guides {
+  z-index: 1100;
+}
+.sd-link-editor {
+  z-index: 1200;
+}
+.sd-attach-outline > * {
+  fill: color-mix(in srgb, var(--sd-primary) 7%, transparent);
+  stroke: var(--sd-primary);
+  stroke-opacity: 0.75;
+  animation: sd-attach-pulse 1.6s ease-in-out infinite;
+}
+.sd-attach-cross {
+  fill: none;
+  stroke: var(--sd-primary);
+  stroke-linecap: round;
+}
+.sd-attach-dot {
+  fill: var(--sd-primary);
+  animation: sd-appear 0.18s ease-out;
+}
+@keyframes sd-attach-pulse {
+  0%,
+  100% {
+    stroke-opacity: 0.85;
+  }
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+.sd-link-grip {
+  pointer-events: all;
+  fill: var(--sd-card, #ffffff);
+  stroke: var(--sd-primary);
+  cursor: grab;
+  transition: fill 0.12s;
+}
+.sd-link-grip:hover {
+  fill: color-mix(in srgb, var(--sd-primary) 22%, var(--sd-card, #ffffff));
+}
+.sd-link-grip:active {
+  cursor: grabbing;
+}
+.sd-link-end[data-precise="true"] {
+  fill: var(--sd-primary);
+}
+.sd-link-insert {
+  fill-opacity: 0.9;
+  stroke-opacity: 0.6;
+  cursor: copy;
+}
+.sd-link-segment[data-axis="horizontal"] {
+  cursor: ns-resize;
+}
+.sd-link-segment[data-axis="vertical"] {
+  cursor: ew-resize;
+}
+.sd-alignment-guides line {
+  stroke: var(--sd-guide, #e11d74);
+  stroke-dasharray: 4 3;
+  shape-rendering: crispEdges;
+}
+.sd-route-reset {
+  flex-basis: 100%;
+  align-self: flex-start;
+  margin-top: 4px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  color: inherit;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sd-route-reset:hover {
+  border-color: var(--sd-primary);
+}
+@keyframes sd-dash-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sd-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sd-properties {
+  position: relative;
+  z-index: 65;
+  flex-shrink: 0;
+  max-width: 75%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--sd-border);
+  background: hsl(var(--sidebar-background, 0 0% 99%));
+  color: var(--sd-text);
+  animation: sd-appear 0.2s;
+}
+.sd-inspector-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.sd-properties header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid var(--sd-border);
+  background: #f8fafc;
+}
+.sd-properties header span {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+.sd-properties header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+}
+.sd-properties header button:hover {
+  background: #e2e8f0;
+}
+.sd-panel-resizer {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.sd-panel-resizer:hover {
+  background: color-mix(in srgb, var(--sd-primary), transparent 50%);
+}
+.sd-property-tabs {
+  display: flex;
+  padding: 8px 12px;
+  gap: 3px;
+  border-bottom: 1px solid var(--sd-border);
+}
+.sd-property-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 5px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+}
+.sd-property-tabs button[aria-selected="true"] {
+  color: var(--sd-primary);
+  background: color-mix(in srgb, var(--sd-primary) 8%, var(--sd-card));
+}
+.sd-property-body {
+  overflow: auto;
+  padding: 12px 20px 24px;
+}
+.sd-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.sd-field input[type="number"],
+.sd-field select {
+  width: 110px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  color: var(--sd-text);
+  padding: 6px 8px;
+  font: inherit;
+}
+.sd-field input[type="color"] {
+  padding: 2px;
+  width: 44px;
+  height: 28px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  cursor: pointer;
+}
+.sd-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sd-text-field textarea {
+  resize: vertical;
+  min-height: 80px;
+  border: 1px solid var(--sd-border);
+  border-radius: 7px;
+  padding: 8px;
+  font: inherit;
+  color: var(--sd-text);
+  background: var(--sd-card);
+}
+@media (max-width: 800px) {
+  .sd-workbench .react-flow__minimap {
+    display: none;
+  }
+  .sd-properties {
+    position: absolute;
+    right: 0;
+    max-width: 85%;
+    box-shadow: -4px 0 20px #0001;
+  }
+}
+@media (max-width: 650px) {
+  /* Keep the selected shape and its quick-add buttons reachable on phones. */
+  .sd-properties {
+    bottom: 0;
+    width: 100% !important;
+    max-width: 100%;
+    height: 38%;
+    border-top: 1px solid var(--sd-border);
+    border-left: 0;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -4px 20px #0001;
+  }
+  .sd-properties .sd-panel-resizer {
+    display: none;
+  }
+  .sd-toolbar-anchor {
+    bottom: 12px;
+  }
+  .sd-shape-tools button:not(.sd-favorite) {
+    width: 34px;
+  }
+  .sd-workbench .react-flow__controls {
+    bottom: 70px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-workbench *:not(:where([data-motion="full"] *)) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.sd-workbench *:where([data-motion="reduced"] *) {
+  animation: none !important;
+  transition: none !important;
+}
+
+.sd-exporting .sd-shape-layer {
+  filter: none !important;
+}
+/* Exports are drawn on white, whatever the theme of the editing session. */
+.sd-exporting {
+  --sd-neutral-fill: #ffffff;
+  --sd-neutral-stroke: #000000;
+  --sd-edge-stroke: #000000;
+  --sd-neutral-text: #404040;
+  --sd-neutral-external-fill: #f5f5f5;
+  --sd-neutral-external-stroke: #000000;
+}
+:is(.dark, [data-theme="dark"]) .sd-exporting {
+  --modeling-caption-ink: #404040;
+}
+.sd-marker-exclusive ~ .sd-card-content,
+.sd-marker-parallel ~ .sd-card-content,
+.sd-marker-inclusive ~ .sd-card-content {
+  position: absolute;
+  top: 100%;
+  padding: 6px 0;
+  overflow: visible;
+}
+
+.sd-container .sd-card-content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--container-header);
+  max-height: none;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  border-left: 1px solid var(--shape-color);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sd-container .sd-shape-layer {
+  filter: none;
+}
+.sd-container:hover .sd-shape-layer {
+  filter: none;
+}
+.sd-container.is-selected .sd-shape-layer {
+  filter: drop-shadow(0 0 2px var(--sd-primary));
+}
+.sd-domain-tab {
+  margin: 8px 14px 0;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 7px;
+  background: var(--sd-card);
+  color: var(--sd-primary);
+}
+.sd-domain-tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--sd-primary) 8%, var(--sd-card));
+}
+.sd-property-body .sd-text-field {
+  margin-bottom: 14px;
+}
+.sd-text-field input,
+.sd-text-field select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--sd-card);
+  color: var(--sd-text);
+}
+.sd-link-hint[role="alert"] {
+  z-index: 90;
+  pointer-events: auto;
+  color: #9a3412;
+}
+
+.sd-central-symbol .sd-marker {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.sd-central-symbol .sd-marker svg {
+  width: 20px;
+  height: 20px;
+}
+/* Gateway symbols fill about half of the diamond, so they read at overview zoom. */
+.sd-diamond.sd-central-symbol .sd-marker {
+  width: 48%;
+  height: 48%;
+  justify-content: center;
+  align-items: center;
+}
+.sd-diamond.sd-central-symbol .sd-marker svg {
+  width: 100%;
+  height: 100%;
+}
+.sd-central-symbol .sd-card-content {
+  position: absolute;
+  top: 100%;
+  max-height: none;
+  padding: 7px 0;
+  overflow: visible;
+}
+.sd-parameter-markers {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--shape-color);
+  pointer-events: none;
+}
+.sd-parameter-markers span {
+  display: flex;
+}
+.sd-rounded:has(.sd-parameter-markers) .sd-card-content {
+  padding-bottom: 23px;
+}
+
+/* Pool-owned partitions follow the existing Scalengi controls. */
+.sd-pool .sd-card-content {
+  writing-mode: horizontal-tb;
+  transform: none;
+  border-left: 0;
+  border-right: 1px solid var(--shape-color);
+}
+.sd-lane .sd-shape-layer {
+  border-radius: 0;
+}
+.sd-pool-add {
+  position: absolute;
+  right: -24px;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sd-primary);
+  border-radius: 50%;
+  background: var(--sd-card);
+  color: var(--sd-primary);
+  cursor: pointer;
+  z-index: 8;
+}
+.sd-lane-separator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  cursor: ns-resize;
+  z-index: 10;
+  touch-action: none;
+}
+.sd-lane-separator:hover,
+.sd-lane-separator:focus-visible {
+  background: color-mix(in srgb, var(--sd-primary) 30%, transparent);
+  outline: 1px solid var(--sd-primary);
+}
+.sd-container-outline {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.sd-lane .sd-container-outline {
+  border-radius: 0;
+}
+/* An expanded sub-process shows its content: title at the top, no + marker. */
+.sd-card.sd-expanded {
+  align-items: flex-start;
+}
+.sd-expanded .sd-marker-subprocess {
+  display: none;
+}
+/* An expanded sub-process holds shapes: its title reads at the top left. */
+.sd-container.sd-expanded .sd-card-content {
+  writing-mode: horizontal-tb;
+  transform: none;
+  inset: 0 0 auto 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  padding: 6px 10px;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.sd-container.sd-expanded .sd-container-outline {
+  border-radius: 10px;
+}
+/* Vertical pool or lane (BPMN isHorizontal="false"): title band on top,
+   lanes side by side, each lane resized from its right edge. */
+.sd-container.sd-vertical .sd-card-content {
+  writing-mode: horizontal-tb;
+  transform: none;
+  inset: 0 0 auto 0;
+  width: auto;
+  height: var(--container-header);
+  border: 0;
+  border-bottom: 1px solid var(--shape-color);
+}
+.sd-vertical .sd-lane-separator {
+  inset: 0 0 0 auto;
+  width: 10px;
+  height: auto;
+  cursor: ew-resize;
+}
+/* A selected lane is outlined from inside: neighbours never hide it. */
+.sd-lane.is-selected .sd-shape-layer {
+  filter: none;
+}
+.sd-lane.is-selected .sd-container-outline {
+  box-shadow: inset 0 0 0 2px var(--sd-primary);
+}
+
+/* Captions read from occurrence properties (GRAFCET numbers, conditions). */
+.sd-notation-caption {
+  position: absolute;
+  z-index: 2;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--modeling-font-family, inherit);
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--modeling-caption-ink, hsl(var(--foreground, 215 28% 24%)));
+}
+.sd-caption-left {
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-caption-right {
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sd-caption-top {
+  bottom: calc(100% + 3px);
+  left: 18px;
+}
+.sd-caption-bottom {
+  top: calc(100% + 3px);
+  left: 0;
+}
+/* GRAFCET (IEC 60848): square steps hold their name, receptivities read on
+   the right of their transition, junctions keep a usable hit area. */
+/* A note's text runs close to its bracket, like the text it annotates. */
+.sd-card[data-frame="annotation"] .sd-card-content {
+  padding: 6px 8px 6px 10px;
+}
+.sd-card[data-frame$="step"] .sd-card-content {
+  padding: 4px;
+  overflow-wrap: normal;
+}
+.sd-card[data-frame$="transition"] .sd-card-content,
+.sd-card[data-frame="reference"] .sd-card-content {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  min-width: 24px;
+  max-width: 280px;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  text-align: left;
+}
+.sd-card[data-frame$="transition"] .sd-card-content input,
+.sd-card[data-frame="reference"] .sd-card-content input {
+  min-width: 160px;
+}
+.sd-card[data-frame$="junction"] .sd-card-content {
+  position: absolute;
+  bottom: calc(50% + 6px);
+  left: 0;
+  width: max-content;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+}
+.sd-card[data-frame="frame"] {
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+.sd-container[data-frame="frame"] .sd-card-content {
+  writing-mode: horizontal-tb;
+  transform: none;
+  inset: auto auto 0 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  padding: 4px 10px;
+}
+.sd-container[data-frame="frame"] .sd-caption-top {
+  bottom: auto;
+  top: 4px;
+  left: 10px;
+}
+.sd-card[data-frame="quotation"] .sd-card-content {
+  font-style: italic;
+  text-align: left;
+}
+.sd-card[data-frame="quotation"]
+  .sd-card-content
+  > span:first-child:not(:empty)::before {
+  content: "« ";
+}
+.sd-card[data-frame="quotation"]
+  .sd-card-content
+  > span:first-child:not(:empty)::after {
+  content: " »";
+}
+
+/* Scalengi-style property groups: clear spacing, inline formatting, compact lanes. */
+.sd-property-body {
+  padding: 10px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 12px;
+}
+.sd-property-section {
+  border: 0;
+}
+.sd-property-section > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--sd-text);
+  cursor: pointer;
+}
+.sd-property-section > summary::-webkit-details-marker {
+  display: none;
+}
+.sd-property-section > summary svg {
+  flex: none;
+  color: #94a3b8;
+  transition: transform 0.18s;
+}
+.sd-property-section[open] > summary svg {
+  transform: rotate(90deg);
+}
+.sd-property-section > summary:hover {
+  color: var(--sd-primary);
+}
+.sd-property-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 2px 8px;
+}
+.sd-property-section-content .sd-field {
+  border: 0;
+  min-height: 0;
+}
+.sd-property-section-content .sd-field-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.sd-property-section-content .sd-field-stacked input[type="number"],
+.sd-property-section-content .sd-field-stacked select {
+  width: 100%;
+  min-height: 36px;
+  font-size: 13px;
+}
+.sd-property-section-content .sd-field-stacked input[type="color"] {
+  width: 100%;
+  height: 36px;
+}
+.sd-property-section-content .sd-text-field {
+  margin: 0;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+.sd-property-section-content .sd-text-field input,
+.sd-property-section-content .sd-text-field select {
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--sd-text);
+}
+.sd-main-label {
+  margin: 0 !important;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+.sd-main-label textarea {
+  min-height: 100px;
+  font-size: 14px;
+}
+.sd-main-label input {
+  height: 36px;
+  font-size: 14px;
+  font-weight: 500;
+}
+/* Compartmented classifiers (UML): name band, then one band per list.
+   Text only; dividers follow the outline colour of the occurrence. */
+.sd-card-content.sd-compartmented {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  max-height: none;
+  text-align: left;
+}
+.sd-compartments {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.sd-compartment-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  text-align: center;
+}
+.sd-compartment-keyword {
+  font-size: 0.88em;
+  font-weight: 400;
+}
+.sd-compartment-title {
+  font-weight: 700;
+}
+.sd-compartment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 12px;
+  padding: 4px 8px;
+  border-top: 1.5px solid var(--shape-color);
+  font-weight: 400;
+  font-size: 0.94em;
+  line-height: 1.35;
+}
+.sd-compartment-line {
+  max-width: 100%;
+}
+.sd-compartment-heading {
+  align-self: flex-end;
+  font-size: 0.85em;
+  font-style: italic;
+}
+.sd-compartment-line {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* UML package: the name sits in the tab while the body holds the members. */
+.sd-card.sd-container[data-frame="package"] .sd-card-content {
+  writing-mode: horizontal-tb;
+  transform: none;
+  inset: 0 auto auto 0;
+  width: 42%;
+  height: min(20px, 22%);
+  border: 0;
+  padding: 0 8px;
+  justify-content: flex-start;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-end-labels text {
+  fill: var(--sd-edge-stroke, #000000);
+  font-family: var(--modeling-font-family, inherit);
+}
+.sd-text-tools > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sd-text-tools button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  color: #64748b;
+  cursor: pointer;
+}
+.sd-text-tools button[aria-pressed="true"] {
+  border-color: var(--sd-primary);
+  color: var(--sd-primary);
+  background: color-mix(in srgb, var(--sd-primary) 8%, var(--sd-card));
+}
+.sd-text-tools button:hover {
+  color: var(--sd-primary);
+}
+/* Lanes use the same compact card language as Scalengi's property panel. */
+.sd-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.sd-lanes-empty {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+.sd-lanes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sd-lane-item {
+  position: relative;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  transition:
+    opacity 0.15s,
+    border-color 0.15s;
+}
+.sd-lane-item.is-dragging {
+  opacity: 0.48;
+}
+.sd-lane-item.is-drop-before::before,
+.sd-lane-item.is-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sd-primary);
+  pointer-events: none;
+  z-index: 3;
+}
+.sd-lane-item.is-drop-before::before {
+  top: -7px;
+}
+.sd-lane-item.is-drop-after::after {
+  bottom: -7px;
+}
+.sd-lane-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background 0.18s;
+}
+.sd-lane-heading:hover {
+  background: #f8fafc;
+}
+.sd-lane-heading button {
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sd-lane-grip {
+  flex: none;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: #94a3b8 !important;
+  cursor: grab !important;
+  touch-action: none;
+}
+.sd-lane-grip:active {
+  cursor: grabbing !important;
+}
+.sd-lane-grip:hover {
+  color: var(--sd-primary) !important;
+}
+.sd-lane-expand {
+  flex: 1;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+}
+.sd-lane-expand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-lane-expand svg {
+  flex: none;
+  color: #94a3b8;
+  transition: transform 0.18s;
+}
+.sd-lane-expand svg.is-open {
+  transform: rotate(90deg);
+}
+.sd-lane-delete {
+  flex: none;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: #64748b !important;
+  border-radius: 4px;
+}
+.sd-lane-delete:hover {
+  color: #b91c1c !important;
+  background: #fef2f2 !important;
+}
+.sd-lane-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 12px;
+  border-top: 1px solid var(--sd-border);
+}
+.sd-lane-content .sd-text-field {
+  margin: 0;
+  gap: 4px;
+}
+.sd-lane-content .sd-text-field > span {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sd-lane-content .sd-text-field input {
+  min-height: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.sd-lane-confirm {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--sd-border);
+  font-size: 12px;
+}
+.sd-lane-confirm p {
+  margin: 0;
+  line-height: 1.4;
+}
+.sd-lane-confirm > div {
+  display: flex;
+  gap: 8px;
+}
+.sd-lane-confirm button {
+  flex: 1;
+  min-height: 28px;
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: #f8fafc;
+  color: var(--sd-text);
+  cursor: pointer;
+  font-size: 12px;
+}
+.sd-lane-confirm button:last-child {
+  border-color: #fecaca;
+  color: #b91c1c;
+  background: #fef2f2;
+}
+.sd-lane-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  border: 1px dashed var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-card);
+  color: var(--sd-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+.sd-lane-add:hover {
+  background: color-mix(in srgb, var(--sd-primary) 8%, var(--sd-card));
+  border-color: var(--sd-primary);
+}
+.sd-lane-grip:focus-visible,
+.sd-lane-expand:focus-visible,
+.sd-lane-delete:focus-visible,
+.sd-lane-add:focus-visible {
+  outline: 2px solid var(--sd-primary);
+  outline-offset: 2px;
+}
+.sd-property-host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-property-section-content .sd-text-field textarea {
+  min-height: 60px;
+  resize: vertical;
+  font-size: 14px;
+}
+
+/* The source Scalengi property toggle is 44 × 24 px; keep native input semantics. */
+.sd-property-section-content .sd-field input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #e2e8f0;
+  cursor: pointer;
+  transition: background-color 0.16s;
+}
+.sd-property-section-content .sd-field input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sd-card);
+  box-shadow: 0 1px 3px #0f172a33;
+  transition: transform 0.16s;
+}
+.sd-property-section-content .sd-field input[type="checkbox"]:checked {
+  background: var(--sd-primary);
+}
+.sd-property-section-content .sd-field input[type="checkbox"]:checked::before {
+  transform: translateX(20px);
+}
+.sd-property-section-content .sd-field input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--sd-primary);
+  outline-offset: 2px;
+}
+
+/* Pack-provided visual descriptors keep the icon and the object consistent. */
+.sd-concept-glyph {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1.5px solid currentColor;
+  border-radius: 7px;
+}
+.sd-concept-icon {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #ffffffb8;
+  pointer-events: none;
+}
+.sd-card:has(.sd-concept-icon) .sd-card-content {
+  padding: 18px 18px 12px;
+}
+.sd-concept-visual {
+  filter: drop-shadow(0 2px 3px #0f172a13);
+}
+
+.sd-library-category {
+  flex: none;
+  max-width: 152px;
+  height: 32px;
+  border: 1px solid var(--sd-border);
+  border-radius: 7px;
+  background: var(--sd-card);
+  padding: 0 7px;
+  color: var(--sd-text);
+  font: inherit;
+  font-size: 12px;
+}
+.sd-library-category:focus-visible {
+  outline: 2px solid var(--sd-primary);
+}
+
+:is(.dark, [data-theme="dark"]) .sd-library-current:hover,
+:is(.dark, [data-theme="dark"]) .sd-shape-tools button:not(.sd-favorite):hover {
+  color: var(--sd-text);
+}
+:is(.dark, [data-theme="dark"]) .sd-concept-icon {
+  background: color-mix(in srgb, var(--shape-fill) 72%, transparent);
+}
+.sd-card.is-unlabelled .sd-concept-icon {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+}
+.sd-card.is-unlabelled .sd-concept-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sd-property-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sd-access-notice {
+  margin: 0;
+  padding: 8px 20px;
+  color: #64748b;
+  font-size: 12px;
+}
+.sd-card[data-editable="false"] .sd-quick-zone,
+.sd-card[data-editable="false"] .sd-quick-palette {
+  display: none;
+}
+/* React Flow measures ports even while access is pending or an object is locked. */
+.sd-card[data-editable="false"] .sd-handle {
+  visibility: hidden;
+  pointer-events: none;
+}
+.sd-collaboration-conflicts {
+  padding: 8px 12px;
+  font-size: 12px;
+  background: #fff7ed;
+  color: #9a3412;
+}
+.sd-remote-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 11px;
+}
+.sd-remote-cursor span {
+  color: white;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.sd-remote-selection {
+  position: absolute;
+  border: 2px solid;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+.sd-collaborative-workbench {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sd-collaborative-workbench > .sd-workbench {
+  flex: 1;
+  min-height: 0;
+}
+
+.sd-presence-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 8;
+}
+.sd-peer-arrow,
+.sd-peer-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.sd-peer-arrow {
+  filter: drop-shadow(0 2px 3px #0f172a40);
+  z-index: 4;
+}
+.sd-peer-name {
+  border-radius: 10px;
+  padding: 5px 10px;
+  color: white;
+  font-size: 11px;
+  font-weight: 650;
+  box-shadow: 0 3px 10px #0f172a25;
+  white-space: nowrap;
+  z-index: 3;
+}
+.sd-peer-selection,
+.sd-peer-preview {
+  position: absolute;
+  border: 2px solid;
+  border-radius: 8px;
+}
+.sd-peer-preview {
+  border-style: dashed;
+  transition:
+    left 60ms linear,
+    top 60ms linear,
+    width 60ms linear,
+    height 60ms linear;
+}
+.sd-peer-tag {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  padding: 3px 7px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+}
+.sd-peer-selection.is-locked {
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-peer-preview:not(:where([data-motion="full"] *)) {
+    transition: none;
+  }
+}
+.sd-peer-preview:where([data-motion="reduced"] *) {
+  transition: none;
+}
+
+/* Public AnimatedMenu; consumed by the host without importing private controls. */
+.sd-animated-menu {
+  position: relative;
+  isolation: isolate;
+}
+.sd-animated-menu > :not(.sd-menu-highlight) {
+  position: relative;
+}
+.sd-menu-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(
+    --menu-highlight,
+    color-mix(
+      in srgb,
+      hsl(var(--foreground, 215 28% 17%)) 7%,
+      hsl(var(--card, 0 0% 100%))
+    )
+  );
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms ease,
+    height 180ms ease,
+    opacity 120ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-menu-highlight:not(:where([data-motion="full"] *)) {
+    transition: none;
+  }
+  .sd-properties:not(:where([data-motion="full"] *)),
+  .sd-quick-palette:not(:where([data-motion="full"] *)) {
+    animation: none;
+  }
+}
+.sd-menu-highlight:where([data-motion="reduced"] *) {
+  transition: none;
+}
+
+.sd-library-options.sd-animated-menu {
+  position: absolute;
+}
+
+/* Public host decoration anchors follow the native node box without a second camera. */
+.sd-element-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+.sd-decoration-anchor {
+  position: absolute;
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+  width: max-content;
+}
+.sd-decoration-top-left {
+  top: -12px;
+  left: -12px;
+}
+.sd-decoration-top-right {
+  top: -12px;
+  right: -12px;
+}
+.sd-decoration-bottom-left {
+  bottom: -12px;
+  left: -12px;
+}
+.sd-decoration-bottom-right {
+  bottom: -12px;
+  right: -12px;
+}
+.sd-decoration-content {
+  display: inline-flex;
+}
+.sd-decoration-overflow {
+  border: 1px solid hsl(var(--border, 214 32% 91%));
+  border-radius: 5px;
+  padding: 3px;
+  font-size: 11px;
+  background: hsl(var(--card, 0 0% 100%));
+  color: hsl(var(--foreground, 222 47% 11%));
+}
+.sd-exporting .sd-element-decorations {
+  display: none !important;
+}
+
+/* Notation geometry is shared by palette, canvas and export; no logo badge. */
+.sd-notation-glyph {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 26px;
+}
+.sd-notation-glyph-symbol {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+}
+.sd-notation-glyph-symbol svg,
+.sd-notation-symbol svg {
+  width: 100%;
+  height: 100%;
+}
+.sd-notation-symbol {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 21px;
+  height: 21px;
+  pointer-events: none;
+}
+.sd-card:has(.sd-notation-symbol) .sd-card-content {
+  padding: 26px 20px 10px;
+}
+.sd-card[data-frame="actor"] .sd-card-content {
+  position: absolute;
+  top: 45%;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 14px;
+}
+.sd-card[data-frame="chevron"] .sd-card-content,
+.sd-card[data-frame="hexagon"] .sd-card-content,
+.sd-card[data-frame="ellipse"] .sd-card-content {
+  padding-left: 26px;
+  padding-right: 26px;
+}
+.sd-card[data-frame="component"] .sd-card-content {
+  padding-left: 32px;
+}
+.sd-card[data-frame="cylinder"] .sd-card-content {
+  padding-top: var(--notation-cap);
+  padding-bottom: 16px;
+}
+.sd-card[data-frame="package"] .sd-card-content,
+.sd-card[data-frame="compartment"] .sd-card-content {
+  padding-top: 28px;
+}
+.sd-card[data-frame="stack"] .sd-card-content {
+  padding-right: 20px;
+  padding-top: 20px;
+}
+.sd-notation-type {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.sd-notation-detail {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  margin-top: 5px;
+  white-space: pre-line;
+}
+.sd-notation-heading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--notation-header);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.sd-card[data-layout="column"] .sd-card-content {
+  align-self: stretch;
+  padding: calc(var(--notation-header) + 10px) 16px 10px;
+  white-space: pre-line;
+}
+.sd-card[data-frame="group"] .sd-card-content {
+  position: absolute;
+  inset: 8px 12px auto;
+  width: auto;
+  height: auto;
+  max-height: 36px;
+  writing-mode: horizontal-tb;
+  transform: none;
+  border: 0;
+  padding: 3px;
+  justify-content: flex-start;
+  text-align: left !important;
+}
+
+.sd-card[data-frame="ellipse"] .sd-notation-symbol {
+  top: 18%;
+  right: 17%;
+}
+.sd-card[data-frame="cube"] .sd-notation-symbol {
+  width: 16px;
+  height: 16px;
+}
+/* The cube's front face starts under its depth band: the label sits below
+   the symbol and clear of the side face. */
+.sd-card[data-frame="cube"] .sd-card-content {
+  padding: 40px 26px 6px 8px;
+}
+.sd-card[data-frame="compartment"] .sd-notation-symbol {
+  top: 3px;
+  width: 18px;
+  height: 18px;
+}
+.sd-notation-glyph .sd-notation-glyph-symbol {
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+}
+
+.sd-card-content textarea {
+  min-height: 84px;
+  resize: none;
+  line-height: inherit;
+}
+
+/* Scalengi Atelier: common interaction and typography rules for every pack. */
+.sd-selection-outline > :is(path, rect, circle, ellipse) {
+  fill: none;
+  stroke: var(--modeling-accent, var(--sd-primary, #596ed6));
+  stroke-width: 8px;
+  stroke-opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: none;
+  pointer-events: none;
+}
+.sd-card[data-editable="true"] .sd-card-content {
+  cursor: text;
+}
+.sd-card[data-editable="true"] .sd-card-content:has(input, textarea) {
+  border-radius: 7px;
+  background: #ffffffd9;
+  box-shadow: inset 0 0 0 1.5px
+    var(--modeling-accent, var(--sd-primary, #596ed6));
+}
+:is(.dark, [data-theme="dark"])
+  .sd-card[data-editable="true"]
+  .sd-card-content:has(input, textarea) {
+  background: color-mix(in srgb, var(--shape-fill) 85%, transparent);
+}
+.sd-card-content input,
+.sd-card-content textarea {
+  padding: 1px;
+}
+.sd-card[data-frame="group"] .sd-shape-layer {
+  filter: none;
+}
+.sd-color-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.sd-color-presets button {
+  cursor: pointer;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 10px;
+  transition: box-shadow 120ms ease;
+}
+.sd-color-presets button > span:first-child {
+  height: 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.sd-color-presets button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--modeling-accent, var(--sd-primary, #596ed6));
+}
+.sd-color-presets button:disabled {
+  cursor: default;
+}
+.sd-color-presets button:focus-visible {
+  outline: 2px solid var(--modeling-accent, var(--sd-primary, #596ed6));
+  outline-offset: 3px;
+}
+.sd-color-presets button:hover:enabled {
+  box-shadow: 0 3px 9px #00000018;
+}
+/* Without hover (touch), a selected shape keeps its handles. */
+@media (hover: none) {
+  .sd-card.is-selected .sd-quick-zone {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sd-card.is-selected .sd-resize-control {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .sd-quick-zone {
+    padding: 14px;
+  }
+  .sd-quick-zone button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-shape-layer:not(:where([data-motion="full"] *)),
+  .sd-color-presets button:not(:where([data-motion="full"] *)) {
+    transition: none;
+  }
+}
+.sd-shape-layer:where([data-motion="reduced"] *),
+.sd-color-presets button:where([data-motion="reduced"] *) {
+  transition: none;
+}
+
+.sd-notation-heading {
+  left: 1px;
+  right: 1px;
+  top: 1px;
+  height: calc(var(--notation-header) - 1px);
+  border-radius: 9px 9px 0 0;
+  background: color-mix(in srgb, var(--shape-color) 6%, transparent);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sd-notation-type {
+  opacity: 0.76;
+  font-weight: 500;
+}
+
+/* Event/gateway captions have their own readable width, independent of the symbol. */
+.sd-central-symbol .sd-card-content {
+  width: max(100%, 128px);
+  left: 50%;
+  transform: translateX(-50%);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Palette identity and size (alpha.14). The active library is named, and a
+   large size shows titles under bigger targets for repeated drag and drop. */
+.sd-library-current {
+  width: auto;
+  min-width: 48px;
+  max-width: 170px;
+  padding: 0 8px;
+  gap: 6px;
+}
+.sd-library-current:disabled {
+  cursor: default;
+}
+.sd-library-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--sd-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-library-size {
+  display: flex;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #858b96;
+}
+.sd-library-size:hover,
+.sd-library-size[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sd-text) 7%, var(--sd-card));
+  color: var(--sd-text);
+}
+.sd-library-content[data-size="large"] {
+  align-items: flex-start;
+  padding: 6px;
+}
+.sd-library-content[data-size="large"] .sd-shape-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 84px);
+  width: min(624px, calc(100vw - 220px));
+  max-height: min(300px, 45vh);
+  gap: 4px;
+  overflow: auto;
+}
+.sd-library-content[data-size="large"]
+  .sd-shape-tools
+  button:not(.sd-favorite) {
+  width: 84px;
+  height: 84px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 4px;
+  color: var(--sd-text);
+}
+.sd-library-content[data-size="large"]
+  .sd-shape-tools
+  button:not(.sd-favorite):hover {
+  background: color-mix(in srgb, var(--sd-text) 6%, var(--sd-card));
+}
+.sd-library-content[data-size="large"] .sd-glyph-wrap {
+  width: 34px;
+  height: 34px;
+}
+.sd-library-content[data-size="large"] .sd-notation-glyph {
+  width: 40px;
+  height: 32px;
+}
+.sd-shape-title {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.2;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (max-width: 650px) {
+  .sd-library-name {
+    display: none;
+  }
+  .sd-library-content[data-size="large"] .sd-shape-tools {
+    width: calc(100vw - 150px);
+    grid-template-columns: repeat(auto-fill, 64px);
+  }
+  .sd-library-content[data-size="large"]
+    .sd-shape-tools
+    button:not(.sd-favorite) {
+    width: 64px;
+  }
+}
+
+/* Non-blocking hints beside the tools, never in the document flow. */
+.sd-canvas-notice {
+  position: absolute;
+  z-index: 95;
+  inset: auto auto 82px 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  max-width: min(380px, calc(100% - 32px));
+  padding: 10px 12px;
+  border: 1px solid var(--sd-border);
+  border-radius: 10px;
+  background: var(--sd-card);
+  color: var(--sd-text);
+  box-shadow: 0 3px 16px #0002;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.sd-canvas-notice button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.sd-canvas-notice details {
+  margin-top: 6px;
+  max-height: 120px;
+  overflow: auto;
+}
+.sd-collaborative-workbench {
+  position: relative;
+}
+
+.sd-animated-surface {
+  width: max-content;
+  max-width: 100%;
+  transform-origin: center bottom;
+}
+.sd-animated-surface[inert] {
+  pointer-events: none;
+}
+.sd-quick-palette.is-expanded .sd-quick-shapes {
+  overscroll-behavior: contain;
+}
+/* Marker definitions can be outside the captured viewport; export colors stay coherent. */
+/* Quick choices stay above neighbouring nodes and elevated connected edges. */
+.sd-editor .react-flow__node:has(.sd-quick-palette) {
+  z-index: 2000 !important;
+}
+:is(.dark, [data-theme="dark"]) .sd-editor {
+  --sd-edge-stroke: hsl(var(--foreground, 215 28% 17%));
+}
+:is(.sd-workbench, .sd-editor):has(.sd-exporting) {
+  --sd-edge-stroke: #000000;
+}
+
+.sd-animated-surface[data-resizing] {
+  overflow: clip;
+}
+
+.sd-library-content[data-resizing] .sd-shape-tools {
+  /* The list slides in while the bar resizes: no scrollbar may flash. */
+  overflow: hidden;
+  animation: sd-library-content-change 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+@keyframes sd-library-content-change {
+  from {
+    opacity: 0.35;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Compact style inspector: paired controls retain their full accessible labels. */
+.sd-property-fields[data-tab="style"] .sd-property-section-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 10px 0 2px;
+}
+.sd-property-fields[data-tab="style"] .sd-field {
+  min-width: 0;
+  font-size: 11px;
+}
+.sd-property-fields[data-tab="style"] .sd-field input[type="number"],
+.sd-property-fields[data-tab="style"] .sd-field select {
+  min-height: 30px;
+  height: 30px;
+  padding: 4px 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+.sd-property-fields[data-tab="style"] .sd-color-field {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sd-property-fields[data-tab="style"] .sd-color-field input[type="color"] {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 2px;
+  border-radius: 5px;
+}
+.sd-property-fields[data-tab="style"] .sd-color-presets {
+  grid-column: 1 / -1;
+}
+.sd-color-presets[data-compact] {
+  margin-bottom: 2px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sd-color-presets[data-compact] button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  border-radius: 5px;
+  justify-content: center;
+}
+.sd-property-fields[data-tab="style"] .sd-text-tools button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+}
+.sd-property-fields[data-tab="style"] .sd-text-tools > div {
+  gap: 3px;
+}
+.sd-property-fields[data-tab="style"] .sd-property-section-content > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.sd-style-metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sd-property-fields[data-tab="style"] .sd-style-metrics > .sd-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.sd-property-fields[data-tab="style"] .sd-style-metrics input[type="checkbox"] {
+  margin: 3px 0;
+}
+/* Palette opened where a link drawn from a shape was dropped on empty canvas. */
+.sd-quick-drop {
+  transform: translate(12px, -50%);
+}
+/* Outline under the pointer: press and slide to draw a link. */
+.sd-border-halo {
+  fill: var(--sd-primary);
+  opacity: 0.18;
+}
+.sd-editor[data-border="true"] .react-flow__pane,
+.sd-editor[data-border="true"] .react-flow__node {
+  cursor: crosshair;
+}
+/* Favourites: a small star on each palette entry, visible on hover or once starred. */
+.sd-shape-item {
+  position: relative;
+  display: inline-flex;
+}
+.sd-shape-tools .sd-favorite {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: 50%;
+  background: var(--sd-card);
+  color: var(--sd-muted, #64748b);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.sd-shape-item:hover .sd-favorite,
+.sd-shape-tools .sd-favorite:focus-visible,
+.sd-shape-tools .sd-favorite.is-favorite {
+  opacity: 1;
+}
+.sd-shape-tools .sd-favorite.is-favorite {
+  color: #d99a00;
+}
+.sd-favorites-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--sd-muted, #64748b);
+  white-space: nowrap;
+}
+.sd-favorites-empty button {
+  border: 1px solid var(--sd-border);
+  border-radius: 7px;
+  background: var(--sd-card);
+  color: var(--sd-text);
+  padding: 4px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: none) {
+  .sd-shape-tools .sd-favorite {
+    opacity: 1;
+  }
+}
+
+/* Visual BPMN properties use the same glyphs as the canvas, never a family selector. */
+.sd-property-kind,
+.sd-property-context {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.sd-property-kind {
+  font-weight: 600;
+}
+.sd-bpmn-properties,
+.sd-property-choice-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sd-bpmn-properties {
+  gap: 12px;
+}
+.sd-property-choice-heading,
+.sd-property-choice-field > span,
+.sd-property-choice-row > span {
+  font-size: 12px;
+  font-weight: 550;
+}
+.sd-property-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.sd-property-choices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 4px;
+  min-height: 48px;
+  min-width: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  background: var(--sd-card);
+  color: var(--sd-text);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sd-property-choices button:hover:enabled {
+  border-color: var(--sd-primary);
+}
+.sd-property-choices button[aria-pressed="true"] {
+  border-color: var(--sd-primary);
+  background: color-mix(in srgb, var(--sd-primary) 9%, var(--sd-card));
+  color: var(--sd-primary);
+  box-shadow: inset 0 0 0 1px var(--sd-primary);
+}
+.sd-property-choices.is-compact button {
+  flex-direction: row;
+  gap: 4px;
+  min-height: 34px;
+}
+.sd-property-choice-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sd-property-choice-heading > span:last-child {
+  color: var(--sd-text);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: right;
+}
+.sd-property-choices.is-icon-only button {
+  min-height: 38px;
+  padding: 4px;
+}
+.sd-property-choices.is-icon-only .sd-property-choice-name {
+  display: none;
+}
+.sd-property-choice-glyph {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  color: var(--sd-text);
+}
+.sd-property-choice-glyph .sd-glyph-wrap,
+.sd-property-choice-glyph .sd-notation-glyph {
+  width: 34px;
+  height: 22px;
+}
+.sd-property-choice-glyph .sd-glyph-marker {
+  color: var(--sd-text);
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.sd-property-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sd-property-choice-row .sd-property-choices {
+  flex: 1;
+  min-width: 200px;
+}
+.sd-property-section-status {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 400;
+}
+.sd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.sd-property-tooltip {
+  position: fixed;
+  z-index: 5000;
+  width: 240px;
+  max-width: calc(100vw - 16px);
+  padding: 9px 12px;
+  border: 1px solid hsl(var(--border, 220 13% 91%));
+  border-radius: 7px;
+  box-shadow: 0 4px 16px #0002;
+  background: hsl(var(--card, 0 0% 100%));
+  color: hsl(var(--foreground, 215 28% 17%));
+  font:
+    12px/1.45 system-ui,
+    sans-serif;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.sd-property-tooltip[data-below="true"] {
+  transform: none;
+}
+.sd-property-tooltip strong {
+  display: block;
+  margin-bottom: 3px;
+}
+@media (pointer: coarse) {
+  .sd-property-choices button,
+  .sd-property-choices.is-compact button,
+  .sd-property-choices.is-icon-only button {
+    min-height: 44px;
+  }
+}
+
+.sd-property-choice-glyph .sd-glyph-marker svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Small event previews retain BPMN ring distinctions without crowding their symbols. */
+.sd-property-choice-glyph .sd-glyph-wrap[data-event] {
+  width: 26px;
+  height: 26px;
+}
+.sd-property-choice-glyph .sd-glyph-wrap[data-event] .sd-shape-visual ellipse {
+  stroke-width: 1;
+}
+.sd-property-choice-glyph
+  .sd-glyph-wrap[data-event="bpmn:EndEvent"]
+  .sd-shape-visual
+  ellipse {
+  stroke-width: 1.8;
+}
+.sd-property-choice-glyph .sd-glyph-wrap[data-event] .sd-glyph-marker svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sd-editor-toolbar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sd-workbench.sd-direct-editor {
+  min-height: 0;
+}
+@media (max-width: 650px) {
+  /* Keep undo/redo and the library reachable above the mobile inspector. */
+  .sd-workbench:has(> .sd-properties) .sd-toolbar-anchor {
+    bottom: calc(38% + 12px);
+  }
+}
+
+/* Link text typed in place: the field sits where the text is drawn. */
+.sd-link-label-editor {
+  position: absolute;
+  z-index: 1001;
+  pointer-events: all;
+}
+.sd-link-label-editor input {
+  min-width: 64px;
+  padding: 3px 7px;
+  border: 1px solid var(--sd-accent, #596ed6);
+  border-radius: 6px;
+  outline: 0;
+  background: var(--modeling-label-surface, #ffffff);
+  color: var(--modeling-caption-ink, #404040);
+  font: inherit;
+  text-align: center;
+}
+
+/* Text outside a symbol can be slid on its own once its shape is selected. */
+.is-selected .sd-caption-movable {
+  cursor: move;
+}
+/* The selected link's text: an outline over it, slid to move the text. */
+.sd-link-label-grip {
+  fill: transparent;
+  stroke-dasharray: 3 2;
+  cursor: move;
+}
+.sd-link-label-grip:hover {
+  fill: color-mix(in srgb, var(--sd-primary) 8%, transparent);
+}
+
+/* A palette shape dragged over the canvas, drawn where it will land. */
+.react-flow__node.sd-drop-preview {
+  pointer-events: none;
+  opacity: 0.6;
+}

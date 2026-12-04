@@ -1,0 +1,2674 @@
+{
+  "core": {
+    "addAdjacent": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, sourceId: string, shapeId: string, side: Side) => DiagramDocument"
+      ]
+    },
+    "addConnectedAt": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, sourceId: string, shapeId: string, centre: Point) => DiagramDocument"
+      ]
+    },
+    "addNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, shapeId: string, position: Point, label?: string) => DiagramDocument"
+      ]
+    },
+    "addPartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramDocument"
+      ]
+    },
+    "adoptNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramDocument"
+      ]
+    },
+    "anchorPoint": {
+      "kind": "function",
+      "call": [
+        "(bounds: Bounds, anchor: RelativeAnchor) => Point"
+      ]
+    },
+    "applyTransaction": {
+      "kind": "function",
+      "call": [
+        "(snapshot: DiagramSnapshot, input: DiagramTransaction, registry: ShapeRegistry, policy?: SemanticPolicy) => DiagramSnapshot"
+      ]
+    },
+    "assertSemanticChange": {
+      "kind": "function",
+      "call": [
+        "(before: DiagramDocument, after: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy) => void"
+      ]
+    },
+    "assertXmlInput": {
+      "kind": "function",
+      "call": [
+        "(source: unknown, limits?: XmlInputLimits) => asserts source is string"
+      ]
+    },
+    "assignContainer": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, id: string, parentId?: string) => DiagramDocument"
+      ]
+    },
+    "attachedTo": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, hostId: string) => DiagramNode[]"
+      ]
+    },
+    "attachmentHostAt": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => { host: DiagramNode; point: Point; }"
+      ]
+    },
+    "attachNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramDocument"
+      ]
+    },
+    "basicLibrary": {
+      "kind": "const"
+    },
+    "basicShapes": {
+      "kind": "const"
+    },
+    "Bounds": {
+      "kind": "type",
+      "members": [
+        "height",
+        "width",
+        "x",
+        "y"
+      ]
+    },
+    "CodecProjection": {
+      "kind": "type",
+      "members": [
+        "document",
+        "excludedEdgeIds",
+        "excludedNodeIds"
+      ]
+    },
+    "CodecResult": {
+      "kind": "type",
+      "members": [
+        "value",
+        "warnings"
+      ]
+    },
+    "CompartmentLayout": {
+      "kind": "type",
+      "members": [
+        "italicName",
+        "keywords",
+        "sections",
+        "underlineName"
+      ]
+    },
+    "CompartmentLine": {
+      "kind": "type",
+      "members": [
+        "italic",
+        "text",
+        "underline"
+      ]
+    },
+    "connectElements": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, ends: ConnectionEnds) => DiagramDocument"
+      ]
+    },
+    "ConnectionEnds": {
+      "kind": "type",
+      "members": [
+        "kind",
+        "sourceAnchor",
+        "sourceNodeId",
+        "targetAnchor",
+        "targetNodeId"
+      ]
+    },
+    "connectNodes": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, sourceNodeId: string, targetNodeId: string, sourcePort?: string, targetPort?: string) => DiagramDocument"
+      ]
+    },
+    "containerFor": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => DiagramNode"
+      ]
+    },
+    "containerHeader": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => { size: number; vertical: boolean; }"
+      ]
+    },
+    "containsPoint": {
+      "kind": "function",
+      "call": [
+        "(shape: RouteShape, point: Point) => boolean"
+      ]
+    },
+    "createCodecRegistry": {
+      "kind": "function",
+      "call": [
+        "(codecs: readonly DiagramCodec[]) => ReadonlyMap<string, DiagramCodec>"
+      ]
+    },
+    "createDocument": {
+      "kind": "function",
+      "call": [
+        "(title?: string) => DiagramDocument"
+      ]
+    },
+    "createRegistryFromLibraries": {
+      "kind": "function",
+      "call": [
+        "(libraries: readonly DiagramLibrary[]) => ShapeRegistry"
+      ]
+    },
+    "createShapeRegistry": {
+      "kind": "function",
+      "call": [
+        "(definitions: readonly ShapeDefinition[]) => ShapeRegistry"
+      ]
+    },
+    "createTransaction": {
+      "kind": "function",
+      "call": [
+        "(before: DiagramDocument, after: DiagramDocument, metadata: { id: string; baseRevision: number; }) => DiagramTransaction"
+      ]
+    },
+    "declaredRelationIssues": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => readonly SemanticIssue[]"
+      ]
+    },
+    "descendants": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, id: string) => Set<string>"
+      ]
+    },
+    "diagnostic": {
+      "kind": "function",
+      "call": [
+        "(code: string, template: string, params?: Readonly<Record<string, string | number>>) => ModelingDiagnostic"
+      ]
+    },
+    "DiagnosticParams": {
+      "kind": "type"
+    },
+    "DiagramCheckpoint": {
+      "kind": "type",
+      "members": [
+        "confirmed",
+        "conflicts",
+        "historyDependencies",
+        "pending",
+        "protocolVersion"
+      ]
+    },
+    "DiagramCodec": {
+      "kind": "type",
+      "members": [
+        "carries",
+        "decode",
+        "encode",
+        "extensions",
+        "id",
+        "mimeType",
+        "title"
+      ]
+    },
+    "DiagramCommit": {
+      "kind": "type",
+      "members": [
+        "revision",
+        "transaction"
+      ]
+    },
+    "DiagramConflict": {
+      "kind": "class",
+      "new": [
+        "(message: string, transactionId: string) => DiagramConflict"
+      ],
+      "members": [
+        "cause",
+        "message",
+        "name",
+        "stack",
+        "transactionId"
+      ]
+    },
+    "DiagramDocument": {
+      "kind": "type",
+      "members": [
+        "edges",
+        "id",
+        "nodes",
+        "schemaVersion",
+        "title"
+      ]
+    },
+    "DiagramEdge": {
+      "kind": "type",
+      "members": [
+        "id",
+        "kind",
+        "label",
+        "labelPosition",
+        "properties",
+        "sourceAnchor",
+        "sourceNodeId",
+        "sourcePort",
+        "style",
+        "targetAnchor",
+        "targetNodeId",
+        "targetPort",
+        "waypoints"
+      ]
+    },
+    "DiagramHistory": {
+      "kind": "class",
+      "new": [
+        "(options?: false | DiagramHistoryOptions) => DiagramHistory"
+      ],
+      "members": [
+        "capture",
+        "clear",
+        "commit",
+        "configure",
+        "documentId",
+        "enabled",
+        "events",
+        "getSnapshot",
+        "limit",
+        "maxBytes",
+        "prepare",
+        "prune",
+        "rebuild",
+        "record",
+        "redoStack",
+        "reject",
+        "stopCapturing",
+        "undoStack"
+      ]
+    },
+    "DiagramHistoryDirection": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "DiagramHistoryIntent": {
+      "kind": "type",
+      "members": [
+        "dependsOn",
+        "transaction"
+      ]
+    },
+    "DiagramHistoryOptions": {
+      "kind": "type",
+      "members": [
+        "limit",
+        "maxBytes"
+      ]
+    },
+    "DiagramHistoryState": {
+      "kind": "type",
+      "members": [
+        "canRedo",
+        "canUndo",
+        "redoCount",
+        "undoCount"
+      ]
+    },
+    "DiagramInteraction": {
+      "kind": "type",
+      "members": [
+        "documentId",
+        "gestureId",
+        "kind",
+        "nodes",
+        "phase",
+        "protocolVersion",
+        "sequence"
+      ]
+    },
+    "DiagramLibrary": {
+      "kind": "type",
+      "members": [
+        "id",
+        "shapes",
+        "title",
+        "version"
+      ]
+    },
+    "DiagramMutation": {
+      "kind": "type",
+      "members": [
+        "type"
+      ]
+    },
+    "DiagramNode": {
+      "kind": "type",
+      "members": [
+        "attachedToId",
+        "id",
+        "label",
+        "labelOffset",
+        "parentId",
+        "position",
+        "properties",
+        "shapeId",
+        "size",
+        "style"
+      ]
+    },
+    "DiagramRule": {
+      "kind": "type"
+    },
+    "DiagramSession": {
+      "kind": "class",
+      "new": [
+        "(snapshot: DiagramSnapshot, registry: ShapeRegistry, policy?: SemanticPolicy, history?: false | DiagramHistoryOptions) => DiagramSession"
+      ],
+      "members": [
+        "checkSnapshot",
+        "checkSubmission",
+        "checkpoint",
+        "clearHistory",
+        "configureHistory",
+        "confirmed",
+        "dismissConflict",
+        "getHistoryState",
+        "getSnapshot",
+        "history",
+        "historyDependencies",
+        "listeners",
+        "moveHistory",
+        "policy",
+        "publish",
+        "receive",
+        "redo",
+        "registry",
+        "reject",
+        "state",
+        "submit",
+        "subscribe",
+        "synchronize",
+        "undo"
+      ]
+    },
+    "DiagramSessionState": {
+      "kind": "type",
+      "members": [
+        "conflicts",
+        "document",
+        "pending",
+        "revision"
+      ]
+    },
+    "DiagramSnapshot": {
+      "kind": "type",
+      "members": [
+        "document",
+        "revision"
+      ]
+    },
+    "DiagramTransaction": {
+      "kind": "type",
+      "members": [
+        "baseRevision",
+        "documentId",
+        "id",
+        "mutations",
+        "protocolVersion"
+      ]
+    },
+    "distance": {
+      "kind": "function",
+      "call": [
+        "(a: Point, b: Point) => number"
+      ]
+    },
+    "edgeEndAnchor": {
+      "kind": "function",
+      "call": [
+        "(edge: DiagramEdge, end: \"source\" | \"target\") => RelativeAnchor"
+      ]
+    },
+    "EdgeRoutePatch": {
+      "kind": "type",
+      "members": [
+        "sourceAnchor",
+        "sourceNodeId",
+        "targetAnchor",
+        "targetNodeId",
+        "waypoints"
+      ]
+    },
+    "edgeVisual": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+      ]
+    },
+    "ElementKind": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "ElementStyle": {
+      "kind": "type",
+      "members": [
+        "animated",
+        "bold",
+        "dashed",
+        "fill",
+        "fontSize",
+        "italic",
+        "opacity",
+        "routing",
+        "stroke",
+        "strokeWidth",
+        "textAlign",
+        "textColor"
+      ]
+    },
+    "estimateLinkLabelBox": {
+      "kind": "function",
+      "call": [
+        "(text: string, fontSize?: number) => { width: number; height: number; }"
+      ]
+    },
+    "exportDocument": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => string"
+      ]
+    },
+    "FieldValue": {
+      "kind": "type",
+      "members": [
+        "exists"
+      ]
+    },
+    "fillTemplate": {
+      "kind": "function",
+      "call": [
+        "(template: string, params?: Readonly<Record<string, string | number>>) => string"
+      ]
+    },
+    "followHostContainer": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, hostId: string) => DiagramDocument"
+      ]
+    },
+    "followMovedNodes": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, deltas: ReadonlyMap<string, Point>) => DiagramDocument"
+      ]
+    },
+    "followWaypoints": {
+      "kind": "function",
+      "call": [
+        "(waypoints: readonly Point[], sourceDelta: Point, targetDelta: Point, routing?: LinkRouting) => Point[]"
+      ]
+    },
+    "importDocument": {
+      "kind": "function",
+      "call": [
+        "(raw: string, registry: ShapeRegistry) => DiagramDocument"
+      ]
+    },
+    "insertWaypoint": {
+      "kind": "function",
+      "call": [
+        "(waypoints: readonly Point[], index: number, point: Point) => Point[]"
+      ]
+    },
+    "InteractionPreview": {
+      "kind": "type",
+      "members": [
+        "event",
+        "receivedAt"
+      ]
+    },
+    "invertTransaction": {
+      "kind": "function",
+      "call": [
+        "(transaction: DiagramTransaction, metadata: { id: string; baseRevision: number; }) => DiagramTransaction"
+      ]
+    },
+    "isModelingDiagnostic": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => value is ModelingDiagnostic"
+      ]
+    },
+    "isPartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => boolean"
+      ]
+    },
+    "isVerticalContainer": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => boolean"
+      ]
+    },
+    "jsonCodec": {
+      "kind": "const"
+    },
+    "layoutPartitions": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramDocument"
+      ]
+    },
+    "LINK_LABEL_MAX_WIDTH": {
+      "kind": "const"
+    },
+    "linkLabelCenter": {
+      "kind": "function",
+      "call": [
+        "(route: Pick<LinkRoute, \"points\" | \"label\">, position: LinkLabelPosition, box: { width: number; height: number; }) => Point"
+      ]
+    },
+    "LinkLabelPosition": {
+      "kind": "type",
+      "members": [
+        "along",
+        "beside",
+        "offset"
+      ]
+    },
+    "LinkRoute": {
+      "kind": "type",
+      "members": [
+        "label",
+        "midpoints",
+        "path",
+        "points",
+        "sourceSide",
+        "targetSide"
+      ]
+    },
+    "LinkRouting": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "MAX_DOCUMENT_BYTES": {
+      "kind": "const"
+    },
+    "MAX_EDGES": {
+      "kind": "const"
+    },
+    "MAX_LABEL_OFFSET": {
+      "kind": "const"
+    },
+    "MAX_NODES": {
+      "kind": "const"
+    },
+    "MAX_WAYPOINTS": {
+      "kind": "const"
+    },
+    "MAX_XML_DEPTH": {
+      "kind": "const"
+    },
+    "MAX_XML_ELEMENTS": {
+      "kind": "const"
+    },
+    "midpoint": {
+      "kind": "function",
+      "call": [
+        "(points: readonly Point[]) => Point"
+      ]
+    },
+    "ModelingDiagnostic": {
+      "kind": "type",
+      "members": [
+        "code",
+        "message",
+        "params"
+      ]
+    },
+    "ModelingError": {
+      "kind": "class",
+      "new": [
+        "(code: string, template: string, params?: Readonly<Record<string, string | number>>) => ModelingError"
+      ],
+      "members": [
+        "cause",
+        "code",
+        "message",
+        "name",
+        "params",
+        "stack"
+      ]
+    },
+    "moveNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, nodeId: string, position: Point) => DiagramDocument"
+      ]
+    },
+    "moveNodeLabel": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, nodeId: string, offset: Point) => DiagramDocument"
+      ]
+    },
+    "moveOrthogonalSegment": {
+      "kind": "function",
+      "call": [
+        "(points: readonly Point[], index: number, offset: number) => Point[]"
+      ]
+    },
+    "movePartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, laneId: string, direction: \"up\" | \"down\") => DiagramDocument"
+      ]
+    },
+    "nearestOutlinePoint": {
+      "kind": "function",
+      "call": [
+        "(shape: RouteShape, point: Point) => Point"
+      ]
+    },
+    "outlineDistance": {
+      "kind": "function",
+      "call": [
+        "(shape: RouteShape, point: Point) => number"
+      ]
+    },
+    "outlineFor": {
+      "kind": "function",
+      "call": [
+        "(kind: string) => OutlineKind"
+      ]
+    },
+    "outlineIntersection": {
+      "kind": "function",
+      "call": [
+        "(shape: RouteShape, toward: Point) => Point"
+      ]
+    },
+    "OutlineKind": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "OutlineSide": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "parseTransaction": {
+      "kind": "function",
+      "call": [
+        "(raw: unknown) => DiagramTransaction"
+      ]
+    },
+    "partitions": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramNode[]"
+      ]
+    },
+    "placeDocument": {
+      "kind": "function",
+      "call": [
+        "(base: DiagramDocument, imported: DiagramDocument, registry: ShapeRegistry, mode: PlacementMode, options?: PlacementOptions) => DiagramDocument"
+      ]
+    },
+    "placeLinkLabel": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edgeId: string, position: LinkLabelPosition) => DiagramDocument"
+      ]
+    },
+    "PlacementMode": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "PlacementOptions": {
+      "kind": "type",
+      "members": [
+        "gap",
+        "newId"
+      ]
+    },
+    "Point": {
+      "kind": "type",
+      "members": [
+        "x",
+        "y"
+      ]
+    },
+    "polylinePath": {
+      "kind": "function",
+      "call": [
+        "(points: readonly Point[]) => string"
+      ]
+    },
+    "portAnchor": {
+      "kind": "function",
+      "call": [
+        "(port: string) => RelativeAnchor"
+      ]
+    },
+    "projectForCodec": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, codec: Pick<DiagramCodec, \"carries\">) => CodecProjection"
+      ]
+    },
+    "projectOnSegment": {
+      "kind": "function",
+      "call": [
+        "(p: Point, a: Point, b: Point) => Point"
+      ]
+    },
+    "PropertyField": {
+      "kind": "type",
+      "members": [
+        "key",
+        "label",
+        "options",
+        "type"
+      ]
+    },
+    "PropertyValue": {
+      "kind": "type",
+      "members": [
+        "toLocaleString",
+        "toString",
+        "valueOf"
+      ]
+    },
+    "receiveInteractionPreview": {
+      "kind": "function",
+      "call": [
+        "(previous: InteractionPreview, event: DiagramInteraction, document: DiagramDocument, receivedAt: number) => InteractionPreview"
+      ]
+    },
+    "RelationDefinition": {
+      "kind": "type",
+      "members": [
+        "acyclic",
+        "id",
+        "targets",
+        "title",
+        "visual"
+      ]
+    },
+    "RelationEndLabel": {
+      "kind": "type",
+      "members": [
+        "primary",
+        "secondary"
+      ]
+    },
+    "RelationMarkerKind": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "RelationVisual": {
+      "kind": "type",
+      "members": [
+        "end",
+        "endLabels",
+        "keyword",
+        "line",
+        "start"
+      ]
+    },
+    "relativeAnchor": {
+      "kind": "function",
+      "call": [
+        "(bounds: Bounds, point: Point) => RelativeAnchor"
+      ]
+    },
+    "RelativeAnchor": {
+      "kind": "type",
+      "members": [
+        "x",
+        "y"
+      ]
+    },
+    "removeEdge": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edgeId: string) => DiagramDocument"
+      ]
+    },
+    "removeNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, nodeId: string) => DiagramDocument"
+      ]
+    },
+    "removePartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, laneId: string) => DiagramDocument"
+      ]
+    },
+    "renameEdge": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edgeId: string, label: string) => DiagramDocument"
+      ]
+    },
+    "renameNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, nodeId: string, label: string) => DiagramDocument"
+      ]
+    },
+    "reorderPartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, sourceId: string, targetId: string, placement: \"before\" | \"after\") => DiagramDocument"
+      ]
+    },
+    "replaceShape": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, nodeId: string, shapeId: string) => DiagramDocument"
+      ]
+    },
+    "reprojectAttached": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, host: DiagramNode, previous: { position: Point; size: { width: number; height: number; }; }) => DiagramDocument"
+      ]
+    },
+    "resizeContainer": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string, size: Size) => DiagramDocument"
+      ]
+    },
+    "resizeNode": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, nodeId: string, size: { width: number; height: number; }) => DiagramDocument"
+      ]
+    },
+    "resizePartition": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string, extent: number) => DiagramDocument"
+      ]
+    },
+    "resolveShapeAppearance": {
+      "kind": "function",
+      "call": [
+        "(shape: ShapeDefinition, style?: ElementStyle) => { fill: string; stroke: string; strokeWidth: number; dashed?: boolean; opacity?: number; textColor: string; fontSize: number; bold?: boolean; italic?: boolean; textAlign?: \"right\" | \"left\" | \"center\"; routing?: \"smoothstep\" | \"straight\" | \"default\"; animated?: boolean; cornerRadius: number; }"
+      ]
+    },
+    "RouteEnd": {
+      "kind": "type",
+      "members": [
+        "anchor",
+        "shape"
+      ]
+    },
+    "routeLink": {
+      "kind": "function",
+      "call": [
+        "(source: RouteEnd, target: RouteEnd, waypoints?: readonly Point[], routing?: LinkRouting) => LinkRoute"
+      ]
+    },
+    "RouteShape": {
+      "kind": "type",
+      "members": [
+        "bounds",
+        "outline"
+      ]
+    },
+    "scalengiDesignTokens": {
+      "kind": "const"
+    },
+    "scalengiPalette": {
+      "kind": "const"
+    },
+    "ScalengiTone": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "SemanticChangeError": {
+      "kind": "class",
+      "new": [
+        "(issues: readonly SemanticIssue[]) => SemanticChangeError"
+      ],
+      "members": [
+        "cause",
+        "issues",
+        "message",
+        "name",
+        "stack"
+      ]
+    },
+    "SemanticIssue": {
+      "kind": "type",
+      "members": [
+        "code",
+        "elementId",
+        "message"
+      ]
+    },
+    "semanticIssues": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy) => readonly SemanticIssue[]"
+      ]
+    },
+    "SemanticPolicy": {
+      "kind": "type",
+      "members": [
+        "bpmnRules"
+      ]
+    },
+    "setElementStyle": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, id: string, patch: ElementStyle) => DiagramDocument"
+      ]
+    },
+    "setPoolOrientation": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry, id: string, orientation: \"horizontal\" | \"vertical\") => DiagramDocument"
+      ]
+    },
+    "ShapeAppearance": {
+      "kind": "type",
+      "members": [
+        "colorPolicy",
+        "cornerRadius",
+        "fill",
+        "stroke",
+        "strokeWidth",
+        "textColor",
+        "tone"
+      ]
+    },
+    "ShapeDefinition": {
+      "kind": "type",
+      "members": [
+        "appearance",
+        "attachment",
+        "category",
+        "color",
+        "compartments",
+        "container",
+        "dashedWhen",
+        "defaultSize",
+        "edgePropertyFields",
+        "edgeVisual",
+        "eventDefinition",
+        "family",
+        "id",
+        "initialContent",
+        "kind",
+        "libraryTitle",
+        "marker",
+        "markerFilled",
+        "markerPosition",
+        "paletteHidden",
+        "propertyFields",
+        "propertyMarkers",
+        "relations",
+        "requiredParent",
+        "semanticType",
+        "title",
+        "validateSemantics",
+        "variantGroup",
+        "visual"
+      ]
+    },
+    "ShapeRegistry": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "entries",
+        "forEach",
+        "get",
+        "has",
+        "keys",
+        "size",
+        "values"
+      ]
+    },
+    "Side": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "sideOf": {
+      "kind": "function",
+      "call": [
+        "(bounds: Bounds, point: Point) => OutlineSide"
+      ]
+    },
+    "simplify": {
+      "kind": "function",
+      "call": [
+        "(points: readonly Point[]) => Point[]"
+      ]
+    },
+    "Size": {
+      "kind": "type",
+      "members": [
+        "height",
+        "width"
+      ]
+    },
+    "TransactionConflict": {
+      "kind": "type",
+      "members": [
+        "code",
+        "message",
+        "params",
+        "transaction"
+      ]
+    },
+    "transactionElementIds": {
+      "kind": "function",
+      "call": [
+        "(tx: DiagramTransaction) => readonly string[]"
+      ]
+    },
+    "TransactionResolution": {
+      "kind": "type",
+      "members": [
+        "id",
+        "message",
+        "status"
+      ]
+    },
+    "translateEnclosedWaypoints": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, movedNodeIds: ReadonlySet<string>, delta: Point) => DiagramDocument"
+      ]
+    },
+    "transposeDocument": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument) => DiagramDocument"
+      ]
+    },
+    "uniqueDiagnostics": {
+      "kind": "function",
+      "call": [
+        "(values: Iterable<ModelingDiagnostic>) => ModelingDiagnostic[]"
+      ]
+    },
+    "updateEdgeRoute": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edgeId: string, patch: EdgeRoutePatch) => DiagramDocument"
+      ]
+    },
+    "utf8ByteLength": {
+      "kind": "function",
+      "call": [
+        "(value: string, limit?: number) => number"
+      ]
+    },
+    "validAnchor": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => boolean"
+      ]
+    },
+    "validateAttachments": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => void"
+      ]
+    },
+    "validateContainment": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => void"
+      ]
+    },
+    "validateDocument": {
+      "kind": "function",
+      "call": [
+        "(value: unknown, registry: ShapeRegistry) => DiagramDocument"
+      ]
+    },
+    "validateStyle": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => asserts value is ElementStyle"
+      ]
+    },
+    "validLabelOffset": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => boolean"
+      ]
+    },
+    "validLinkLabelPosition": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => boolean"
+      ]
+    },
+    "validWaypoints": {
+      "kind": "function",
+      "call": [
+        "(value: unknown) => boolean"
+      ]
+    },
+    "visibleInteractionNodes": {
+      "kind": "function",
+      "call": [
+        "(preview: InteractionPreview, document: DiagramDocument, now: number, ttlMs?: number) => readonly { id: string; position: Point; size: Size; }[]"
+      ]
+    },
+    "VisualCaption": {
+      "kind": "type",
+      "members": [
+        "key",
+        "label",
+        "placement",
+        "prefix",
+        "suffix",
+        "whenTrue"
+      ]
+    },
+    "wrapLinkLabel": {
+      "kind": "function",
+      "call": [
+        "(text: string, fontSize?: number) => string[]"
+      ]
+    },
+    "XmlInputLimits": {
+      "kind": "type",
+      "members": [
+        "maxBytes",
+        "maxDepth",
+        "maxElements"
+      ]
+    }
+  },
+  "libraries": {
+    "archimateIssues": {
+      "kind": "function",
+      "call": [
+        "(doc: DiagramDocument, registry: ShapeRegistry) => SemanticIssue[]"
+      ]
+    },
+    "archimateLibrary": {
+      "kind": "const"
+    },
+    "archimateRelationshipTypes": {
+      "kind": "const"
+    },
+    "basicLibrary": {
+      "kind": "const"
+    },
+    "bpmnLibrary": {
+      "kind": "const"
+    },
+    "bundledLibraries": {
+      "kind": "const"
+    },
+    "c4Library": {
+      "kind": "const"
+    },
+    "capabilitiesLibrary": {
+      "kind": "const"
+    },
+    "flowchartLibrary": {
+      "kind": "const"
+    },
+    "formatUmlAttribute": {
+      "kind": "function",
+      "call": [
+        "(value: UmlAttribute, { keywords }?: { keywords?: boolean; }) => string"
+      ]
+    },
+    "formatUmlMultiplicity": {
+      "kind": "function",
+      "call": [
+        "(value: UmlMultiplicity) => string"
+      ]
+    },
+    "formatUmlOperation": {
+      "kind": "function",
+      "call": [
+        "(value: UmlOperation, { keywords }?: { keywords?: boolean; }) => string"
+      ]
+    },
+    "grafcetDiagnostics": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => SemanticIssue[]"
+      ]
+    },
+    "grafcetEdgeVisual": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+      ]
+    },
+    "grafcetIssues": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => SemanticIssue[]"
+      ]
+    },
+    "grafcetLibrary": {
+      "kind": "const"
+    },
+    "organizationLibrary": {
+      "kind": "const"
+    },
+    "parseUmlAttribute": {
+      "kind": "function",
+      "call": [
+        "(line: string) => UmlAttribute"
+      ]
+    },
+    "parseUmlLiteral": {
+      "kind": "function",
+      "call": [
+        "(line: string) => string"
+      ]
+    },
+    "parseUmlMultiplicity": {
+      "kind": "function",
+      "call": [
+        "(text: string) => UmlMultiplicity"
+      ]
+    },
+    "parseUmlOperation": {
+      "kind": "function",
+      "call": [
+        "(line: string) => UmlOperation"
+      ]
+    },
+    "parseUmlRole": {
+      "kind": "function",
+      "call": [
+        "(text: string) => { visibility?: UmlVisibility; isDerived: boolean; name: string; }"
+      ]
+    },
+    "sipocLibrary": {
+      "kind": "const"
+    },
+    "UmlAttribute": {
+      "kind": "type",
+      "members": [
+        "defaultValue",
+        "isDerived",
+        "isStatic",
+        "modifiers",
+        "multiplicity",
+        "name",
+        "type",
+        "visibility"
+      ]
+    },
+    "umlClassifierShapes": {
+      "kind": "const"
+    },
+    "umlEdgePropertyFields": {
+      "kind": "const"
+    },
+    "umlEdgeVisual": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, edge: DiagramEdge, _registry?: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+      ]
+    },
+    "umlIssues": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, _registry?: ShapeRegistry) => SemanticIssue[]"
+      ]
+    },
+    "umlKeys": {
+      "kind": "const"
+    },
+    "umlLibrary": {
+      "kind": "const"
+    },
+    "umlLines": {
+      "kind": "function",
+      "call": [
+        "(text: unknown) => string[]"
+      ]
+    },
+    "umlMetaclass": {
+      "kind": "const"
+    },
+    "UmlMultiplicity": {
+      "kind": "type",
+      "members": [
+        "lower",
+        "upper"
+      ]
+    },
+    "UmlOperation": {
+      "kind": "type",
+      "members": [
+        "isAbstract",
+        "isStatic",
+        "modifiers",
+        "name",
+        "parameters",
+        "returnMultiplicity",
+        "returnType",
+        "visibility"
+      ]
+    },
+    "UmlParameter": {
+      "kind": "type",
+      "members": [
+        "defaultValue",
+        "direction",
+        "multiplicity",
+        "name",
+        "type"
+      ]
+    },
+    "UmlParameterDirection": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "umlRelationship": {
+      "kind": "function",
+      "call": [
+        "(edge: DiagramEdge) => \"Composition\" | \"Aggregation\" | \"Realization\" | \"Association\" | \"Generalization\" | \"Dependency\" | \"Usage\""
+      ]
+    },
+    "UmlRelationshipType": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "umlRelationshipTypes": {
+      "kind": "const"
+    },
+    "UmlVisibility": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "umlVisibilitySymbol": {
+      "kind": "const"
+    }
+  },
+  "bpmn": {
+    "bpmnCodec": {
+      "kind": "const"
+    },
+    "prepareBpmnExport": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => CodecProjection"
+      ]
+    }
+  },
+  "diagram-xml": {
+    "diagramXmlCodec": {
+      "kind": "const"
+    }
+  },
+  "archimate": {
+    "archimateCodec": {
+      "kind": "const"
+    }
+  },
+  "uml": {
+    "DC_NS": {
+      "kind": "const"
+    },
+    "DI_NS": {
+      "kind": "const"
+    },
+    "PRIMITIVE_TYPES": {
+      "kind": "const"
+    },
+    "UML_NS": {
+      "kind": "const"
+    },
+    "UMLDI_NS": {
+      "kind": "const"
+    },
+    "umlPrimitiveTypes": {
+      "kind": "const"
+    },
+    "umlXmiCodec": {
+      "kind": "const"
+    },
+    "XMI_NS": {
+      "kind": "const"
+    }
+  },
+  "react": {
+    "AnimatedMenu": {
+      "kind": "function",
+      "call": [
+        "({ children, className, ...props }: Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, \"onPointerOver\" | \"onPointerLeave\" | \"onFocusCapture\" | \"onBlurCapture\" | \"onScrollCapture\">) => Element"
+      ]
+    },
+    "AnimatedSurface": {
+      "kind": "function",
+      "call": [
+        "({ open, asChild, layoutKey, className, children, ...attributes }: HTMLAttributes<HTMLDivElement> & { open?: boolean; layoutKey?: string; asChild?: boolean; }) => Element"
+      ]
+    },
+    "CollaborativeDiagramProvider": {
+      "kind": "function",
+      "call": [
+        "({ session, ...props }: Omit<DiagramProviderProps, \"onChange\" | \"document\" | \"revision\"> & { session: DiagramSession; }) => Element"
+      ]
+    },
+    "CollaborativeDiagramWorkbench": {
+      "kind": "function",
+      "call": [
+        "({ session, ...props }: Omit<DiagramWorkbenchProps, \"onChange\" | \"document\" | \"revision\"> & { session: DiagramSession; }) => Element"
+      ]
+    },
+    "createModelingTranslator": {
+      "kind": "function",
+      "call": [
+        "(locale?: string, overrides?: Readonly<Record<string, string>>) => ModelingTranslator"
+      ]
+    },
+    "DiagramAccess": {
+      "kind": "type",
+      "members": [
+        "lockedElementIds",
+        "locks",
+        "readOnly"
+      ]
+    },
+    "DiagramCanvas": {
+      "kind": "function",
+      "call": [
+        "({ children }: { children?: ReactNode; }) => Element"
+      ]
+    },
+    "DiagramChangeContext": {
+      "kind": "type",
+      "members": [
+        "basis",
+        "historyGroup"
+      ]
+    },
+    "DiagramColorPresets": {
+      "kind": "function",
+      "call": [
+        "({ value, onChange, disabled, compact, }: { value: ElementStyle; onChange: (style: ElementStyle) => void; disabled?: boolean; compact?: boolean; }) => Element"
+      ]
+    },
+    "DiagramController": {
+      "kind": "type",
+      "members": [
+        "addAdjacent",
+        "addShape",
+        "alignmentGuides",
+        "canCreate",
+        "canEdit",
+        "canRedo",
+        "canUndo",
+        "clearHistory",
+        "connect",
+        "dismissNotice",
+        "document",
+        "favoriteShapeIds",
+        "fitView",
+        "libraryOpen",
+        "mode",
+        "notice",
+        "readOnly",
+        "redo",
+        "registry",
+        "removeSelection",
+        "rename",
+        "resetRoute",
+        "select",
+        "selectedElementIds",
+        "setAlignmentGuides",
+        "setLibraryOpen",
+        "setMode",
+        "setProperties",
+        "setStyle",
+        "startShapeDrag",
+        "toggleFavoriteShape",
+        "undo"
+      ]
+    },
+    "DiagramEditor": {
+      "kind": "function",
+      "call": [
+        "(props: DiagramEditorProps) => Element"
+      ]
+    },
+    "DiagramEditorProps": {
+      "kind": "type",
+      "members": [
+        "access",
+        "alignmentGuides",
+        "background",
+        "bpmnGuidance",
+        "controls",
+        "decorations",
+        "document",
+        "history",
+        "historyController",
+        "historyKey",
+        "interactions",
+        "locale",
+        "messages",
+        "minimap",
+        "mode",
+        "onChange",
+        "onInteractionChange",
+        "onPresenceChange",
+        "onSelectEdge",
+        "onSelectNode",
+        "onSelectionChange",
+        "paletteLibraryIds",
+        "presence",
+        "quickAdd",
+        "registry",
+        "renderShape",
+        "selectedElementIds",
+        "viewportRequest"
+      ]
+    },
+    "DiagramHistoryController": {
+      "kind": "type",
+      "members": [
+        "canRedo",
+        "canUndo",
+        "clearHistory",
+        "redo",
+        "redoCount",
+        "undo",
+        "undoCount"
+      ]
+    },
+    "DiagramHistoryProps": {
+      "kind": "type",
+      "members": [
+        "history",
+        "historyController",
+        "historyKey"
+      ]
+    },
+    "DiagramInspector": {
+      "kind": "function",
+      "call": [
+        "({ inspector, panel, topInset, }: { inspector?: ReactNode; panel?: DiagramInspectorPanel; topInset?: number; }) => string | number | bigint | boolean | Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | ReactPortal | Iterable<ReactNode> | ReactElement<unknown, string | JSXElementConstructor<any>>>"
+      ]
+    },
+    "DiagramInspectorPanel": {
+      "kind": "type",
+      "members": [
+        "closeLabel",
+        "content",
+        "id",
+        "label",
+        "onClose",
+        "title"
+      ]
+    },
+    "DiagramMode": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "DiagramPalette": {
+      "kind": "function",
+      "call": [
+        "({ alwaysOpen, size: controlledSize, defaultSize, onSizeChange, }: { alwaysOpen?: boolean; size?: DiagramPaletteSize; defaultSize?: DiagramPaletteSize; onSizeChange?: (size: DiagramPaletteSize) => void; }) => Element"
+      ]
+    },
+    "DiagramPaletteSize": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "DiagramPresence": {
+      "kind": "type",
+      "members": [
+        "color",
+        "cursor",
+        "name",
+        "selectedElementIds",
+        "sessionId"
+      ]
+    },
+    "DiagramProvider": {
+      "kind": "function",
+      "call": [
+        "(props: DiagramProviderProps) => Element"
+      ]
+    },
+    "DiagramProviderProps": {
+      "kind": "type",
+      "members": [
+        "access",
+        "alignmentGuides",
+        "background",
+        "bpmnGuidance",
+        "children",
+        "className",
+        "controls",
+        "decorations",
+        "document",
+        "favoriteShapeIds",
+        "history",
+        "historyController",
+        "historyKey",
+        "interactions",
+        "locale",
+        "messages",
+        "minimap",
+        "mode",
+        "onAlignmentGuidesChange",
+        "onChange",
+        "onFavoriteShapeIdsChange",
+        "onInteractionChange",
+        "onModeChange",
+        "onPresenceChange",
+        "onSelectionChange",
+        "onShare",
+        "paletteLibraryIds",
+        "presence",
+        "quickAdd",
+        "registry",
+        "renderElementProperties",
+        "renderShape",
+        "renderTextProperties",
+        "revision",
+        "selectedElementIds",
+        "viewportRequest"
+      ]
+    },
+    "DiagramToolbar": {
+      "kind": "function",
+      "call": [
+        "() => Element"
+      ]
+    },
+    "DiagramToolDock": {
+      "kind": "function",
+      "call": [
+        "({ children }: { children: ReactNode; }) => Element"
+      ]
+    },
+    "DiagramViewportRequest": {
+      "kind": "type",
+      "members": [
+        "duration",
+        "effect",
+        "key",
+        "nodeId",
+        "onComplete",
+        "onStart"
+      ]
+    },
+    "DiagramWorkbench": {
+      "kind": "function",
+      "call": [
+        "({ inspector, ...props }: DiagramWorkbenchProps) => Element"
+      ]
+    },
+    "DiagramWorkbenchProps": {
+      "kind": "type",
+      "members": [
+        "access",
+        "alignmentGuides",
+        "background",
+        "bpmnGuidance",
+        "className",
+        "controls",
+        "decorations",
+        "document",
+        "favoriteShapeIds",
+        "history",
+        "historyController",
+        "historyKey",
+        "inspector",
+        "interactions",
+        "locale",
+        "messages",
+        "minimap",
+        "mode",
+        "onAlignmentGuidesChange",
+        "onChange",
+        "onFavoriteShapeIdsChange",
+        "onInteractionChange",
+        "onModeChange",
+        "onPresenceChange",
+        "onSelectionChange",
+        "onShare",
+        "paletteLibraryIds",
+        "presence",
+        "quickAdd",
+        "registry",
+        "renderElementProperties",
+        "renderShape",
+        "renderTextProperties",
+        "revision",
+        "selectedElementIds",
+        "viewportRequest"
+      ]
+    },
+    "ElementDecoration": {
+      "kind": "type",
+      "members": [
+        "content",
+        "id",
+        "placement"
+      ]
+    },
+    "ElementDecorationSource": {
+      "kind": "type",
+      "members": [
+        "getSnapshot",
+        "subscribe"
+      ]
+    },
+    "ElementPropertiesContext": {
+      "kind": "type",
+      "members": [
+        "element",
+        "parentId",
+        "reference",
+        "semanticType"
+      ]
+    },
+    "ElementPropertiesExtension": {
+      "kind": "type"
+    },
+    "ElementReference": {
+      "kind": "type",
+      "members": [
+        "documentId",
+        "elementId",
+        "kind"
+      ]
+    },
+    "exportDiagramPng": {
+      "kind": "function",
+      "call": [
+        "(root: HTMLElement, document: DiagramDocument) => Promise<string>"
+      ]
+    },
+    "exportDiagramSvg": {
+      "kind": "function",
+      "call": [
+        "(root: HTMLElement, document: DiagramDocument) => Promise<string>"
+      ]
+    },
+    "LocalPresence": {
+      "kind": "type",
+      "members": [
+        "cursor",
+        "selectedElementIds"
+      ]
+    },
+    "ModelingLocale": {
+      "kind": "type",
+      "members": [
+        "__@iterator@110",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "ModelingLocaleOptions": {
+      "kind": "type",
+      "members": [
+        "locale",
+        "messages"
+      ]
+    },
+    "ModelingLocaleProvider": {
+      "kind": "function",
+      "call": [
+        "({ locale, messages, children, }: ModelingLocaleOptions & { children: ReactNode; }) => Element"
+      ]
+    },
+    "modelingLocales": {
+      "kind": "const"
+    },
+    "ModelingMessages": {
+      "kind": "type"
+    },
+    "ModelingTranslator": {
+      "kind": "type"
+    },
+    "RemoteDiagramInteraction": {
+      "kind": "type",
+      "members": [
+        "color",
+        "interaction",
+        "name",
+        "sessionId"
+      ]
+    },
+    "resolveModelingLocale": {
+      "kind": "function",
+      "call": [
+        "(locale?: string) => ModelingLocale"
+      ]
+    },
+    "ShapeGlyph": {
+      "kind": "function",
+      "call": [
+        "({ shape }: { shape: ShapeDefinition; }) => Element"
+      ]
+    },
+    "TextExtension": {
+      "kind": "type"
+    },
+    "translateDiagnostic": {
+      "kind": "function",
+      "call": [
+        "(t: ModelingTranslator, value: unknown, fallback?: string) => string"
+      ]
+    },
+    "useDiagramEditor": {
+      "kind": "function",
+      "call": [
+        "() => DiagramController"
+      ]
+    },
+    "useModelingLocale": {
+      "kind": "function",
+      "call": [
+        "() => { locale: ModelingLocale; t: ModelingTranslator; }"
+      ]
+    }
+  }
+}

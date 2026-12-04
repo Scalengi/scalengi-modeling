@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Containers other BPMN 2.0 modelers draw: an expanded sub-process that
+     holds its own flow and a nested expanded sub-process, inside a
+     horizontal pool; a vertical pool (isHorizontal="false") with two lanes
+     side by side and a narrow title band. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs" targetNamespace="http://example.com/bpmn">
+  <bpmn:collaboration id="Collab">
+    <bpmn:participant id="H" name="Atelier" processRef="ProcH" />
+    <bpmn:participant id="V" name="Entrepôt" processRef="ProcV" />
+  </bpmn:collaboration>
+  <bpmn:process id="ProcH" isExecutable="false">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:subProcess id="Sub" name="Fabriquer">
+      <bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing>
+      <bpmn:startEvent id="SubStart"><bpmn:outgoing>S1</bpmn:outgoing></bpmn:startEvent>
+      <bpmn:task id="Cut" name="Découper"><bpmn:incoming>S1</bpmn:incoming><bpmn:outgoing>S2</bpmn:outgoing></bpmn:task>
+      <bpmn:subProcess id="Inner" name="Assembler">
+        <bpmn:incoming>S2</bpmn:incoming><bpmn:outgoing>S3</bpmn:outgoing>
+        <bpmn:task id="Glue" name="Coller" />
+      </bpmn:subProcess>
+      <bpmn:endEvent id="SubEnd"><bpmn:incoming>S3</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="S1" sourceRef="SubStart" targetRef="Cut" />
+      <bpmn:sequenceFlow id="S2" sourceRef="Cut" targetRef="Inner" />
+      <bpmn:sequenceFlow id="S3" sourceRef="Inner" targetRef="SubEnd" />
+      <bpmn:textAnnotation id="SubNote"><bpmn:text>Atelier 2</bpmn:text></bpmn:textAnnotation>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="End"><bpmn:incoming>F2</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Sub" />
+    <bpmn:sequenceFlow id="F2" sourceRef="Sub" targetRef="End" />
+  </bpmn:process>
+  <bpmn:process id="ProcV" isExecutable="false">
+    <bpmn:laneSet id="LSV">
+      <bpmn:lane id="VL1" name="Réception"><bpmn:flowNodeRef>Receive</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="VL2" name="Stock"><bpmn:flowNodeRef>Store</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:task id="Receive" name="Recevoir"><bpmn:outgoing>V1</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Store" name="Ranger"><bpmn:incoming>V1</bpmn:incoming></bpmn:task>
+    <bpmn:sequenceFlow id="V1" sourceRef="Receive" targetRef="Store" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="D">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="H_di" bpmnElement="H" isHorizontal="true"><dc:Bounds x="0" y="0" width="1000" height="300" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="130" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_di" bpmnElement="Sub" isExpanded="true"><dc:Bounds x="200" y="40" width="660" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubStart_di" bpmnElement="SubStart"><dc:Bounds x="220" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cut_di" bpmnElement="Cut"><dc:Bounds x="290" y="110" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inner_di" bpmnElement="Inner" isExpanded="true"><dc:Bounds x="430" y="80" width="260" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Glue_di" bpmnElement="Glue"><dc:Bounds x="510" y="110" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEnd_di" bpmnElement="SubEnd"><dc:Bounds x="780" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubNote_di" bpmnElement="SubNote"><dc:Bounds x="220" y="60" width="100" height="30" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End"><dc:Bounds x="920" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="166" y="150" /><di:waypoint x="200" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1_di" bpmnElement="S1"><di:waypoint x="256" y="150" /><di:waypoint x="290" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S2_di" bpmnElement="S2"><di:waypoint x="390" y="150" /><di:waypoint x="430" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S3_di" bpmnElement="S3"><di:waypoint x="690" y="150" /><di:waypoint x="780" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="860" y="150" /><di:waypoint x="920" y="150" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="V_di" bpmnElement="V" isHorizontal="false"><dc:Bounds x="0" y="400" width="400" height="500" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="VL1_di" bpmnElement="VL1" isHorizontal="false"><dc:Bounds x="0" y="430" width="200" height="470" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="VL2_di" bpmnElement="VL2" isHorizontal="false"><dc:Bounds x="200" y="430" width="200" height="470" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive"><dc:Bounds x="50" y="500" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Store_di" bpmnElement="Store"><dc:Bounds x="250" y="700" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="V1_di" bpmnElement="V1"><di:waypoint x="100" y="580" /><di:waypoint x="100" y="740" /><di:waypoint x="250" y="740" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

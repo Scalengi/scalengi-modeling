@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes for hosts and users. Versions follow semantic versioning
+from 1.0.0: a breaking change of the public API needs a new major version.
+
+## 1.0.0 (2026-12-04)
+
+First stable version. Compared with 0.1.0-alpha.27:
+
+### Breaking changes
+
+- The archive is named `@scalengi/modeling` and is distributed as a GitHub
+  release asset with `SHA256SUMS`, not through a package registry.
+- Engine and converter errors are `ModelingError { code, message, params }`;
+  `message` keeps the French default text. `CodecResult.warnings` is
+  `ModelingDiagnostic[]` instead of `string[]`. Diagnostics are translated and
+  overridden by code; see [the list of codes](docs/diagnostics.md).
+- The diagram XML converter is `diagramXmlCodec` only, with id `diagram-xml`,
+  extension `.xml` and subpath `/diagram-xml`. Its former aliases are removed.
+- `DiagramController.notice` is a string or a `ModelingDiagnostic`.
+- Native JSON documents are a closed contract: a field outside the document,
+  node, edge, position or size is refused at import. Business data goes in
+  `properties`.
+
+### Added
+
+- English and Spanish interface, switched by the host (`locale`, `messages`).
+- Personal undo and redo, also in collaboration, with limits by count and size.
+- Visual BPMN properties: event, task, gateway and pool choices as previews.
+- `translateDiagnostic`, `assertXmlInput` and `utf8ByteLength`.
+- Keyboard navigation of the library switcher and quick-add palettes,
+  following the WAI-ARIA menu button pattern.
+- Browser-only preview application (`apps/demo`).
+- A double-click anywhere on a shape or a link types its text, wherever the
+  text is drawn; `renameEdge`.
+- Text outside a symbol (events, gateways, data items) slides on its own
+  (`DiagramNode.labelOffset`, `moveNodeLabel`). A link's text sits at the
+  start, middle or end, over or beside the line, and slides by hand
+  (`DiagramEdge.labelPosition`, `placeLinkLabel`, `linkLabelCenter`). BPMN
+  reads and writes both as `BPMNLabel` bounds.
+- A link's text goes to the next line past 160 px (`wrapLinkLabel`,
+  `LINK_LABEL_MAX_WIDTH`).
+- BPMN reads and writes shape, link and text colors with the OMG's
+  non-normative « BPMN in Color » attributes; the older `bioc` attributes
+  are read too.
+- A shape dragged from the library is drawn on the canvas, at the canvas
+  zoom, exactly where it will land.
+
+### Fixed
+
+- A small JSON file with a deeply nested unknown field could pass import and
+  then break export and sessions.
+- The ArchiMate converter measured its 5 MB limit in characters, not bytes.
+- XML converters bound the nesting and element count of the whole file before
+  building the DOM, unused parts included.
+- Escape now closes the library switcher and returns the focus.
+- Cancelling a lane resize no longer announces the next move as a resize.
+- BPMN import: square routes stay orthogonal instead of becoming straight
+  lines; text annotations grow to show their whole text; data items and
+  annotations drawn inside a lane or pool now move with it.
+- BPMN import no longer reports what belongs to the tool that wrote the file
+  (execution platform, extensions, declared XML types, executable flag):
+  nothing of the drawing is lost. Their four diagnostic codes are removed.
+- Text annotations read as running text (left, regular weight, close to the
+  bracket), so imported notes keep about their original height.
+- A shape moved inside a pool, lane or group no longer draws an alignment
+  guide to that frame.
+- Changing library no longer flashes a scrollbar; favourites are starred in
+  the large library only.
+
+### Internal
+
+- Lint with React Hooks rules and module import boundaries; no suppressions.
+- Public API snapshot test; BPMN exports validated against the OMG schemas.
+- The canvas is split into modules with explicit inputs; the projection is
+  tested without a browser.
+
+## 0.1.0-alpha.1 to 0.1.0-alpha.27
+
+Pre-releases used by Scalengi while the engine, libraries, converters,
+collaboration contract and editor interface were built.

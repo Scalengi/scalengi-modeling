@@ -1,0 +1,48 @@
+# Working on Scalengi Modeling
+
+Instructions for AI coding assistants and for people. Read
+[PUBLICATION.md](PUBLICATION.md) first: everything here is public.
+
+## Ground rules
+
+- **Never write on GitHub on the user's behalf.** No comment, review, reply,
+  label or issue edit. The only GitHub text an assistant writes is the title and
+  description of a pull request the user asked for, once. Anything else is said
+  to the user, who posts it if they want.
+- Run `pnpm install` once, so the Git hooks in `.githooks` are active. Never
+  skip them (`--no-verify`) and never push to `main`: open a pull request.
+- Before you say a change works, run the checks listed in
+  [CONTRIBUTING.md](CONTRIBUTING.md) that cover it, and say what you did not run.
+
+## Architecture
+
+- `packages/core` stays independent of React, the browser and any database.
+  `packages/react` is the embeddable interface; `apps/studio` is only its
+  development bench; `apps/demo` is the browser-only preview.
+- The host application owns identity, permissions, business data and network
+  collaboration. Never import a host route or API into a package, and never put
+  an editor feature only in the studio.
+- `tests/api-surface.json` is the 1.x public contract. Change it only on purpose
+  (`UPDATE_API_SURFACE=1 pnpm test:unit`) and say so in the pull request.
+- Errors are `ModelingError` with a stable code; a new code needs its English and
+  Spanish texts. Interface labels are French in the source and translated in
+  `packages/react/src/locales/{en,es}.ts`.
+
+## Security
+
+Read [SECURITY.md](SECURITY.md) and
+[.github/SECURITY_PIPELINE.md](.github/SECURITY_PIPELINE.md) before changing
+imports, dependencies or workflows. Imported XML, JSON and files are untrusted:
+call `assertXmlInput` before parsing and `validateDocument` before returning a
+document. Keep every action pinned to a commit and every workflow's permissions
+minimal.
+
+## Notations and visuals
+
+- BPMN follows the OMG specification (`pnpm test:bpmn-xsd`). Study other tools'
+  behaviour if useful, but never copy their code, shapes or icons.
+- Read `docs/design` before any visual change. A new library reuses
+  `ShapeDefinition.appearance` and the public tokens. White fill and neutral
+  outlines by default; automatic colours only with
+  `appearance.colorPolicy = "notation"` and a documented convention. A user's
+  explicit style always wins, and interaction halos never reach exports.

@@ -1,0 +1,264 @@
+:root[data-theme="dark"] {
+  --card: 0 0% 11.8%;
+  --foreground: 0 0% 98%;
+  --border: 0 0% 18%;
+  color-scheme: dark;
+}
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #1b2434;
+  background: #f8f9fc;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.studio-shell {
+  height: 100dvh;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+.studio-header {
+  height: 66px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 24px;
+  background: #fff;
+  border-bottom: 1px solid #e7e9ee;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  background: #4f46e5;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 800;
+}
+.brand strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+}
+.brand strong em {
+  font-style: normal;
+  font-weight: 500;
+  color: #6d7483;
+}
+.brand small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #9299a6;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.local-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8b93a0;
+  font-size: 11px;
+  margin-right: 10px;
+}
+.local-badge span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3bb89f;
+}
+.header-button {
+  border: 1px solid #e1e4eb;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: #4b5565;
+  font-weight: 600;
+  font-size: 11px;
+}
+.header-button:hover {
+  background: #f5f6f8;
+}
+.header-button.primary {
+  background: #4f46e5;
+  color: #fff;
+  border-color: #4f46e5;
+}
+.studio-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.canvas-toolbar {
+  height: 50px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  border-bottom: 1px solid #ebedf2;
+  background: #fff;
+}
+.canvas-toolbar > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.crumb {
+  color: #a2a9b4;
+  font-size: 12px;
+}
+.canvas-toolbar input {
+  min-width: 0;
+  width: 260px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #303a4b;
+  font-weight: 650;
+  font-size: 13px;
+}
+.canvas-toolbar input:focus {
+  box-shadow: 0 2px #7670e9;
+}
+.toolbar-counts {
+  display: flex;
+  gap: 12px;
+  color: #9aa2ae;
+  font-size: 11px;
+}
+.canvas-wrap {
+  flex: 1;
+  min-height: 0;
+}
+.canvas-bottom {
+  height: 29px;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-top: 1px solid #ebedf2;
+  color: #9da5b1;
+  font-size: 10px;
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .studio-shell {
+    min-height: 0;
+  }
+  .studio-header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .local-badge {
+    display: none;
+  }
+  .header-button {
+    font-size: 10px;
+  }
+  .brand small {
+    display: none;
+  }
+  .canvas-toolbar {
+    height: 44px;
+    padding: 0 12px;
+  }
+  .canvas-toolbar input {
+    width: 155px;
+  }
+  .toolbar-counts {
+    display: none;
+  }
+  .canvas-bottom span:last-child {
+    display: none;
+  }
+}
+
+.canvas-bottom {
+  height: auto;
+  min-height: 29px;
+  padding-block: 6px;
+}
+.canvas-bottom span:first-child {
+  max-width: 75%;
+  color: #64748b;
+}
+.header-button {
+  font-size: 12px;
+}
+.brand small {
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  .canvas-bottom span:first-child {
+    max-width: 100%;
+  }
+}
+
+.bpmn-export-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.bpmn-export-warning div {
+  flex: 1;
+  min-width: 220px;
+}
+.bpmn-export-warning p {
+  margin: 4px 0;
+}
+.bpmn-export-warning button {
+  padding: 8px;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  white-space: nowrap;
+}

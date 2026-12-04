@@ -1,0 +1,42 @@
+{
+  "name": "scalengi-modeling-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@10.17.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @scalengi/modeling-studio dev",
+    "build": "pnpm --filter @scalengi/modeling-core build && pnpm --filter @scalengi/modeling-libraries build && pnpm --filter @scalengi/modeling-bpmn build && pnpm --filter @scalengi/modeling-diagram-xml build && pnpm --filter @scalengi/modeling-archimate build && pnpm --filter @scalengi/modeling-uml build && pnpm --filter @scalengi/modeling-react build && pnpm --filter @scalengi/modeling-studio build && pnpm --filter @scalengi/modeling-demo build",
+    "typecheck": "pnpm build && pnpm -r typecheck",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,css}\" \"apps/*/src/**/*.{ts,tsx,css}\" \"tests/*.{mjs,ts}\" \"tests/e2e/*.ts\" \"tests/demo/*.ts\" \"scripts/*.mjs\" \"playwright*.ts\"",
+    "lint": "eslint .",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "docs:screenshots": "UPDATE_DOC_SCREENSHOTS=1 playwright test notations grafcet composition compact-style atelier uml dark-theme",
+    "test:packed": "node scripts/test-packed.mjs",
+    "test:release": "node scripts/test-release.mjs",
+    "test:bpmn-xsd": "node scripts/test-bpmn-xsd.mjs",
+    "version:set": "node scripts/set-version.mjs",
+    "benchmark:canvas": "node scripts/benchmark-canvas.mjs",
+    "demo": "pnpm --filter @scalengi/modeling-demo^... build && pnpm --filter @scalengi/modeling-demo dev",
+    "build:demo": "pnpm --filter @scalengi/modeling-demo... build",
+    "preview:demo": "pnpm --filter @scalengi/modeling-demo preview",
+    "test:demo": "pnpm build:demo && node scripts/check-demo-size.mjs && playwright test --config playwright.demo.config.ts",
+    "notices": "node scripts/third-party-notices.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:publication": "node scripts/check-publication.mjs",
+    "verify:push": "node scripts/check-security.mjs && prettier --check \"packages/*/src/**/*.{ts,tsx,css}\" \"apps/*/src/**/*.{ts,tsx,css}\" \"tests/*.{mjs,ts}\" \"tests/e2e/*.ts\" \"playwright*.ts\" \"tests/demo/*.ts\" \"scripts/*.mjs\" && pnpm lint"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "8.72.2"
+  },
+  "license": "BUSL-1.1"
+}

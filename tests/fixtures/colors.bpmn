@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Colors written by other BPMN 2.0 modelers: the OMG's non-normative
+     « BPMN in Color » attributes on a task, a flow and a text, an older
+     vocabulary on an end event, and values that are not plain hex colors. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Defs" targetNamespace="http://example.com/bpmn">
+  <bpmn:process id="Proc" isExecutable="true">
+    <bpmn:startEvent id="Start" name="Reçue"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:task id="Check" name="Vérifier"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="Done" name="Close"><bpmn:incoming>F2</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Check" />
+    <bpmn:sequenceFlow id="F2" name="Conforme" sourceRef="Check" targetRef="Done" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="D">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Proc">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start" color:background-color="red" color:border-color="#12345"><dc:Bounds x="100" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check" color:background-color="#BBDEFB" color:border-color="#1e88e5"><dc:Bounds x="200" y="78" width="100" height="80" /><bpmndi:BPMNLabel color:color="#0d47a1" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done" bioc:fill="#fce" bioc:stroke="#e53935"><dc:Bounds x="400" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="136" y="118" /><di:waypoint x="200" y="118" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2" color:border-color="#43a047"><di:waypoint x="300" y="118" /><di:waypoint x="400" y="118" /><bpmndi:BPMNLabel color:color="#1b5e20"><dc:Bounds x="320" y="100" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

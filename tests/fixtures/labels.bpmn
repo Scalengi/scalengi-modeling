@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Text placed by hand in another BPMN 2.0 modeler: label bounds on a start
+     event (moved above it), a gateway (moved to its right), a data store
+     (moved left) and two flows; an end event whose label sits at the usual
+     place under its symbol. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs" targetNamespace="http://example.com/bpmn">
+  <bpmn:process id="Proc" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Demande reçue"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Check" name="Conforme ?"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>Yes</bpmn:outgoing><bpmn:outgoing>No</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Done" name="Traitée"><bpmn:incoming>Yes</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Refused" name="Refusée"><bpmn:incoming>No</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Check" />
+    <bpmn:sequenceFlow id="Yes" name="Oui" sourceRef="Check" targetRef="Done" />
+    <bpmn:sequenceFlow id="No" name="Non" sourceRef="Check" targetRef="Refused" />
+    <bpmn:dataStoreReference id="Archive" name="Archives" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="D">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Proc">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="100" y="100" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="78" y="60" width="80" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check" isMarkerVisible="true"><dc:Bounds x="200" y="93" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="260" y="80" width="60" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done"><dc:Bounds x="400" y="100" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="398" y="136" width="40" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refused_di" bpmnElement="Refused"><dc:Bounds x="400" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Archive_di" bpmnElement="Archive"><dc:Bounds x="200" y="300" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="120" y="318" width="60" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="136" y="118" /><di:waypoint x="200" y="118" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Yes_di" bpmnElement="Yes"><di:waypoint x="250" y="118" /><di:waypoint x="400" y="118" /><bpmndi:BPMNLabel><dc:Bounds x="262" y="98" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="No_di" bpmnElement="No"><di:waypoint x="225" y="143" /><di:waypoint x="225" y="238" /><di:waypoint x="400" y="238" /><bpmndi:BPMNLabel><dc:Bounds x="231" y="180" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
