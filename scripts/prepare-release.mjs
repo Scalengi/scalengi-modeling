@@ -110,6 +110,10 @@ writeFileSync(
   join(destination, "dist", "style.css"),
   '@import "./react/style.css";\n',
 );
+// Types for the side-effect import: TypeScript 6 checks that
+// `import "@scalengi/modeling/style.css"` resolves, even without a bundler's
+// CSS declarations.
+writeFileSync(join(destination, "dist", "style.css.d.ts"), "export {};\n");
 const moduleExport = (name) => ({
   types: `./dist/${name ? `${name}/` : ""}index.d.ts`,
   import: `./dist/${name ? `${name}/` : ""}index.js`,
@@ -143,7 +147,10 @@ const manifest = {
   types: "./dist/index.d.ts",
   exports: {
     ".": moduleExport(),
-    "./style.css": "./dist/style.css",
+    "./style.css": {
+      types: "./dist/style.css.d.ts",
+      default: "./dist/style.css",
+    },
     ...Object.fromEntries(
       names.map((name) => [`./${name}`, moduleExport(name)]),
     ),
