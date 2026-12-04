@@ -1,82 +1,77 @@
-# Aperçu statique
+# Browser-only preview
 
-Lancer `pnpm demo` pour développer, ou `pnpm build` puis `pnpm preview:demo` pour
-servir le build de production sur http://127.0.0.1:4180. `apps/demo/dist` contient
-tous les fichiers nécessaires à un hébergement statique. Aucun runtime Node ou
-serveur de données n'est nécessaire en production.
+`pnpm demo` starts the preview for development. `pnpm build:demo` then
+`pnpm preview:demo` serves the production build on http://127.0.0.1:4180.
+`apps/demo/dist` holds every file a static host needs: no Node runtime and no
+data server are required in production.
 
-Le même package et ses API publiques pilotent le studio, cet aperçu et Scalengi.
-L'aperçu ne contient ni scénario de test ni accès à une API de plateforme. Les
-convertisseurs nécessaires sont chargés avec l'application afin que les imports
-et exports fonctionnent hors connexion après le chargement initial.
+The studio, this preview and the Scalengi platform drive the same package
+through its public API. The preview has no test scenario and no access to a
+platform API. The converters are bundled with the application, so imports and
+exports keep working offline once the page has loaded.
 
-La modélisation BPMN est libre : l’aperçu désactive l’aide aux règles BPMN via
-l’API publique. Le réglage du host Scalengi est indépendant.
-L’accent autonome est orange, partagé entre les commandes et le contour de
-sélection renforcé. La couleur des formes et des fichiers exportés reste celle du document.
-L’aperçu demande explicitement les animations complètes avec `data-motion="full"`
-sur son shell, même si le système réduit les mouvements. Ce choix est propre à
-l’aperçu ; le host Scalengi conserve sa préférence d’animations.
+## Behaviour
 
-Les flèches d’ajout rapide n’apparaissent que sur une forme sélectionnée et
-modifiable. Leur survol n’ouvre aucun choix ; il faut cliquer sur la flèche.
-La désélection et le déplacement ferment les choix. Le tracé d’une relation
-depuis le contour reste disponible sans sélection préalable.
+- **BPMN modelling is free:** the preview turns off the BPMN rule guidance
+  through the public API. Hosts choose their own setting.
+- **Accent colour:** the preview uses an orange accent for its commands and the
+  reinforced selection outline. Shape colours, and the colours of exported
+  files, stay those of the document.
+- **Motion:** the preview asks for full animations with `data-motion="full"`
+  on its shell, even when the system reduces motion. This is the preview's own
+  choice; hosts keep their motion preference.
+- **Quick-add arrows** appear only on a selected, editable shape. Hovering them
+  opens nothing: click an arrow to choose. Deselecting or moving closes the
+  choices. Drawing a link from a shape's outline works without selecting it
+  first.
+- **Getting-started tip:** a bubble at the bottom right on arrival, which goes
+  away at the first action (click, touch, keyboard or wheel navigation). It
+  does not move the canvas and stores no preference. On mobile it sits above
+  the commands so it never covers them.
+- **BPMN properties** show symbols from the same registry as the canvas:
+  variants, positions, triggers and repetition are visual choices; the family
+  is only shown. Documentation and advanced options are folded, with a marker
+  when they hold content. A pool offers horizontal or vertical orientation, and
+  its lanes follow it. BPMN expressions are model data and are never executed in
+  the browser.
+- **Language:** the footer offers Français, English and Español. The choice
+  lives in the tab's memory, without storage or network request. It updates the
+  editor and its properties; text already typed or imported into the diagram is
+  kept. Hosts set the same option with `locale` on `DiagramProvider` or
+  `DiagramWorkbench` (see [integration](integration.md)).
+- **Undo and redo** are in the toolbar and on the keyboard shortcuts. The
+  document history lives in memory (100 actions or 10 MiB by default), is reset
+  when the document is replaced or imported, and is lost on reload. Text fields
+  keep their native undo. On mobile the buttons stay reachable above the
+  properties. The package adds no persistence.
 
-## Données
+## Data
 
-Les documents, favoris, sélection et messages restent en mémoire. Aucune écriture
-en localStorage, sessionStorage, IndexedDB ou cookie. Les favoris sont contrôlés
-par l'application ; le package ne lit pas sa préférence persistante dans ce cas.
-Il n'y a pas de service worker ou de cache des documents.
+Documents, favourites, selection and messages stay in memory. Nothing is
+written to localStorage, sessionStorage, IndexedDB or cookies. Favourites are
+controlled by the application, so the package does not read its own stored
+preference. There is no service worker and no document cache.
 
-La fermeture ou le rechargement perd les changements non exportés. Une modification
-déclenche l'avertissement de fermeture du navigateur. Nouveau/import demandent
-confirmation avant de remplacer un travail modifié. JSON est la copie complète ;
-les exports partiels de notation demandent une confirmation chiffrée.
+Closing or reloading the page loses changes that were not exported; any change
+turns on the browser's leave-page warning. New and Import ask for confirmation
+before replacing modified work. JSON is the complete copy; partial notation
+exports ask for confirmation and say how many items they leave out.
 
-## Hébergement
+## Hosting
 
-La démo de la version 1.0.0 est servie sur https://scalengi.com/modeling/.
-Le fichier `_headers` est fourni pour
-les hébergeurs qui l'appliquent ; pour les autres, reporter ces en-têtes dans leur
-configuration réelle et vérifier la réponse HTTP après déploiement. La CSP HTML
-complète cette configuration, mais ne remplace pas `frame-ancestors` HTTP.
-Le fournisseur peut journaliser l'accès aux fichiers statiques, jamais les
-documents qui ne lui sont pas envoyés. La démo reste `noindex`.
+The 1.0.0 preview is served at https://scalengi.com/modeling/. The `_headers`
+file is provided for hosts that apply it; elsewhere, copy these headers into
+the host's real configuration and check the HTTP response after deployment.
+The HTML content security policy complements this configuration but does not
+replace the HTTP `frame-ancestors` directive. A static host may log access to
+the files; it never receives documents, which are never sent to it. The preview
+is `noindex`.
 
-Le lien vers la plateforme utilise le domaine `scalengi.com` déclaré par le site
-existant. Aucun changement de DNS ou migration du site vitrine n'est effectué.
+## Checks
 
-## Vérifications
-
-`pnpm test:demo` utilise le build statique de production et Chromium en bureau et
-mobile. Il contrôle l'absence de requêtes externes et d'accès aux stockages,
-édition et export hors connexion, réimport BPMN, identités JSON, conservation du
-document après import refusé, convertisseur XML historique et confirmations de
-perte. Cela ne remplace pas la recette réseau de collaboration du Core.
-
-L’aide de prise en main s’affiche à l’arrivée dans une bulle en bas à droite,
-puis disparaît à la première action (clic, toucher, clavier ou navigation à la
-molette). Elle ne déplace pas le canevas et ne conserve aucune préférence. La
-barre de contexte et le bandeau d’aide permanent ont été retirés. Sur mobile,
-la bulle est placée au-dessus des commandes pour ne pas les recouvrir.
-
-Les propriétés BPMN utilisent les symboles du même registre que le canevas :
-variantes, positions/déclencheurs et répétition sont des choix visuels. La famille
-est seulement indiquée. Documentation et options avancées sont repliées, avec
-indicateur de contenu. Une pool propose Horizontale/Verticale ; les couloirs
-héritent de son orientation. Les expressions BPMN restent des données décrivant
-le modèle, sans exécution dans le navigateur.
-
-Le pied de page propose Français, English et Español. Le choix reste en mémoire
-dans l’onglet, sans stockage ni requête réseau. Il actualise l’éditeur et ses
-propriétés ; les textes déjà saisis ou importés dans le diagramme sont conservés.
-L’intégrateur pilote la même option via `locale` sur `DiagramProvider` ou
-`DiagramWorkbench` (voir `integration.md`).
-
-L’aperçu propose Annuler/Rétablir dans la barre et via les raccourcis clavier.
-L’historique du document reste en mémoire (100 actions / 10 MiB par défaut), est
-réinitialisé lors d’un remplacement/import et disparaît au rechargement. Les
-champs de texte conservent leur annulation native. Sur mobile, les boutons restent
-accessibles au-dessus des propriétés. Le package n’ajoute aucune persistance.
+`pnpm test:demo` runs against the static production build, in desktop and
+mobile Chromium. It checks that no external request is made and no storage is
+touched, editing and export offline, BPMN re-import, JSON identities, that a
+refused import leaves the open document untouched, the diagram XML converter
+and the confirmations before losing work. It does not replace the network tests
+of a host's collaboration.

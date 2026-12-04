@@ -8,7 +8,7 @@ collaboration transport belong to the application that embeds the editor.
 **Licence: source-available.** Business Source License 1.1, converting to
 AGPL-3.0-only four years after the first public distribution of each version.
 Internal business use, producing diagrams for clients and professional
-services are allowed; see [LICENSE](LICENSE) and [the licence notes](docs/licensing.md) (in French).
+services are allowed; see [LICENSE](LICENSE) and [the licence notes](docs/licensing.md).
 
 ## What is included
 

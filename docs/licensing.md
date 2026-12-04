@@ -1,45 +1,43 @@
-# Licence et publication
+# Licence notes
 
-Scalengi Modeling et le Core adoptent BUSL-1.1, avec conversion de chaque version
-en AGPL-3.0-only quatre ans après sa première distribution publique. Les textes
-de l'autorisation de production sont identiques. Les dépendances tierces gardent
-leurs propres licences.
+Scalengi Modeling is licensed under the Business Source License 1.1 (BUSL-1.1).
+Each version converts to AGPL-3.0-only four years after its first public
+distribution. Third-party dependencies keep their own licences, listed in
+`THIRD_PARTY_NOTICES.txt`.
 
-L'usage interne en entreprise, la production de diagrammes pour des clients et
-les prestations de conseil, installation, intégration, formation et support sont
-autorisés dans les conditions du fichier LICENSE. Certaines offres concurrentes
-en production nécessitent une licence commerciale. La BSL accorde déjà la copie,
-la modification et la redistribution : ne pas annoncer une interdiction générale
-de revendre des copies.
+Internal business use, producing diagrams for clients, and professional
+services (consulting, installation, integration, training and support) are
+allowed under the terms of [LICENSE](../LICENSE). Some competing production
+offerings need a commercial licence. The BSL already grants copying,
+modification and redistribution: there is no general ban on redistributing
+copies.
 
 ## Version 1.0.0
 
-La version 1.0.0 est distribuée publiquement depuis le 4 décembre 2026, date de
-création du dépôt public. Elle passe en AGPL-3.0-only le 4 décembre 2030. Ces
-dates sont enregistrées dans `licensing/policy.json`, vérifiées par
-`node scripts/check-release-policy.mjs` à chaque tag, et conservées pour toute
-reconstruction de cette version. Le texte AGPL est fourni pour cette échéance,
-sans droit de choisir l'AGPL avant.
+Version 1.0.0 has been publicly distributed since 4 December 2026, the day the
+public repository was created. It converts to AGPL-3.0-only on
+4 December 2030. These dates are recorded in `licensing/policy.json`, checked by
+`node scripts/check-release-policy.mjs` on every release tag, and kept for any
+rebuild of this version. The AGPL text is provided for that date; it gives no
+right to choose the AGPL before it.
 
-Chaque nouvelle version a ses propres dates : elle ne repousse jamais
-l'échéance des versions déjà distribuées.
+Each new version has its own dates and never moves the change date of a
+version already distributed.
 
-## Synchronisation avec le Core
+## Hosts
 
-Chaque release Core enregistre la version exacte de Modeling et son empreinte.
-La conversion de ce Modeling doit intervenir au plus tard à celle de ce Core.
-Les composants séparément licenciés du Core, dont l'identité actuellement sous
-PolyForm, restent à traiter avant publication : l'ajout d'une licence racine ne
-les relicencie pas implicitement.
+The Scalengi platform records the exact Modeling version it embeds and the
+SHA-256 of its archive. A Modeling version converts no later than the platform
+version that embeds it.
 
 ## Distribution
 
-Les workspaces restent privés pour éviter de publier sept paquets par erreur.
-Le script de préparation produit une archive installable unique et copie LICENSE,
-NOTICE, les notices des dépendances, la licence future et les métadonnées de
-conversion. Les tests vérifient le contenu réel de l'archive et les deux points
-d'entrée du convertisseur (`/diagram-xml` et l'alias historique).
+The workspace packages stay private so that no single module is published by
+mistake. The release script builds one installable archive, `@scalengi/modeling`,
+and copies into it LICENSE, NOTICE, the third-party notices, the future licence
+and the conversion metadata. Tests check the real content of the archive and its
+entry points, including `/diagram-xml`.
 
-Le champ npm est `BUSL-1.1`, jamais `BUSL-1.1 OR AGPL-3.0-only`. Les versions
-historiques et leurs archives ne sont pas remplacées. Les noms et marques ne
-sont pas concédés par la licence du code.
+The package `license` field is `BUSL-1.1`, never `BUSL-1.1 OR AGPL-3.0-only`.
+Published versions and their archives are never replaced. The licence of the
+code grants no right to the Scalengi names or trademarks.
