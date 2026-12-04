@@ -62,7 +62,9 @@ test("one published package embeds all modules and resolves internal imports loc
       assert.ok(existsSync(join(packageDir, entry.import)));
       assert.ok(existsSync(join(packageDir, entry.types)));
     }
-    assert.ok(existsSync(join(packageDir, manifest.exports["./style.css"])));
+    const stylesheet = manifest.exports["./style.css"];
+    assert.ok(existsSync(join(packageDir, stylesheet.default)));
+    assert.ok(existsSync(join(packageDir, stylesheet.types)));
     // Exactly these entry points: no compatibility alias remains in 1.0.
     assert.deepEqual(Object.keys(manifest.exports).sort(), [
       ".",

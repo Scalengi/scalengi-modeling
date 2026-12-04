@@ -15,7 +15,7 @@
     "addNode": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, registry: ShapeRegistry, shapeId: string, position: Point, label?: string) => DiagramDocument"
+        "(document: DiagramDocument, registry: ShapeRegistry, shapeId: string, position: Point, label?: string | undefined) => DiagramDocument"
       ]
     },
     "addPartition": {
@@ -39,25 +39,25 @@
     "applyTransaction": {
       "kind": "function",
       "call": [
-        "(snapshot: DiagramSnapshot, input: DiagramTransaction, registry: ShapeRegistry, policy?: SemanticPolicy) => DiagramSnapshot"
+        "(snapshot: DiagramSnapshot, input: DiagramTransaction, registry: ShapeRegistry, policy?: SemanticPolicy | undefined) => DiagramSnapshot"
       ]
     },
     "assertSemanticChange": {
       "kind": "function",
       "call": [
-        "(before: DiagramDocument, after: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy) => void"
+        "(before: DiagramDocument, after: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy | undefined) => void"
       ]
     },
     "assertXmlInput": {
       "kind": "function",
       "call": [
-        "(source: unknown, limits?: XmlInputLimits) => asserts source is string"
+        "(source: unknown, limits?: XmlInputLimits | undefined) => asserts source is string"
       ]
     },
     "assignContainer": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, registry: ShapeRegistry, id: string, parentId?: string) => DiagramDocument"
+        "(document: DiagramDocument, registry: ShapeRegistry, id: string, parentId?: string | undefined) => DiagramDocument"
       ]
     },
     "attachedTo": {
@@ -69,7 +69,7 @@
     "attachmentHostAt": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => { host: DiagramNode; point: Point; }"
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => { host: DiagramNode; point: Point; } | undefined"
       ]
     },
     "attachNode": {
@@ -144,13 +144,13 @@
     "connectNodes": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, sourceNodeId: string, targetNodeId: string, sourcePort?: string, targetPort?: string) => DiagramDocument"
+        "(document: DiagramDocument, sourceNodeId: string, targetNodeId: string, sourcePort?: string | undefined, targetPort?: string | undefined) => DiagramDocument"
       ]
     },
     "containerFor": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => DiagramNode"
+        "(document: DiagramDocument, registry: ShapeRegistry, node: DiagramNode) => DiagramNode | undefined"
       ]
     },
     "containerHeader": {
@@ -174,7 +174,7 @@
     "createDocument": {
       "kind": "function",
       "call": [
-        "(title?: string) => DiagramDocument"
+        "(title?: string | undefined) => DiagramDocument"
       ]
     },
     "createRegistryFromLibraries": {
@@ -192,7 +192,7 @@
     "createTransaction": {
       "kind": "function",
       "call": [
-        "(before: DiagramDocument, after: DiagramDocument, metadata: { id: string; baseRevision: number; }) => DiagramTransaction"
+        "(before: DiagramDocument, after: DiagramDocument, metadata: { id: string; baseRevision: number; }) => DiagramTransaction | null"
       ]
     },
     "declaredRelationIssues": {
@@ -210,7 +210,7 @@
     "diagnostic": {
       "kind": "function",
       "call": [
-        "(code: string, template: string, params?: Readonly<Record<string, string | number>>) => ModelingDiagnostic"
+        "(code: string, template: string, params?: Readonly<Record<string, string | number>> | undefined) => ModelingDiagnostic"
       ]
     },
     "DiagnosticParams": {
@@ -289,7 +289,7 @@
     "DiagramHistory": {
       "kind": "class",
       "new": [
-        "(options?: false | DiagramHistoryOptions) => DiagramHistory"
+        "(options?: false | DiagramHistoryOptions | undefined) => DiagramHistory"
       ],
       "members": [
         "capture",
@@ -315,7 +315,7 @@
     "DiagramHistoryDirection": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -438,7 +438,7 @@
     "DiagramSession": {
       "kind": "class",
       "new": [
-        "(snapshot: DiagramSnapshot, registry: ShapeRegistry, policy?: SemanticPolicy, history?: false | DiagramHistoryOptions) => DiagramSession"
+        "(snapshot: DiagramSnapshot, registry: ShapeRegistry, policy?: SemanticPolicy | undefined, history?: false | DiagramHistoryOptions | undefined) => DiagramSession"
       ],
       "members": [
         "checkSnapshot",
@@ -502,7 +502,7 @@
     "edgeEndAnchor": {
       "kind": "function",
       "call": [
-        "(edge: DiagramEdge, end: \"source\" | \"target\") => RelativeAnchor"
+        "(edge: DiagramEdge, end: \"source\" | \"target\") => RelativeAnchor | undefined"
       ]
     },
     "EdgeRoutePatch": {
@@ -518,13 +518,13 @@
     "edgeVisual": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode> | undefined) => RelationVisual | undefined"
       ]
     },
     "ElementKind": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -596,7 +596,7 @@
     "estimateLinkLabelBox": {
       "kind": "function",
       "call": [
-        "(text: string, fontSize?: number) => { width: number; height: number; }"
+        "(text: string, fontSize?: number | undefined) => { width: number; height: number; }"
       ]
     },
     "exportDocument": {
@@ -614,7 +614,7 @@
     "fillTemplate": {
       "kind": "function",
       "call": [
-        "(template: string, params?: Readonly<Record<string, string | number>>) => string"
+        "(template: string, params?: Readonly<Record<string, string | number>> | undefined) => string"
       ]
     },
     "followHostContainer": {
@@ -632,7 +632,7 @@
     "followWaypoints": {
       "kind": "function",
       "call": [
-        "(waypoints: readonly Point[], sourceDelta: Point, targetDelta: Point, routing?: LinkRouting) => Point[]"
+        "(waypoints: readonly Point[], sourceDelta: Point, targetDelta: Point, routing?: LinkRouting | undefined) => Point[]"
       ]
     },
     "importDocument": {
@@ -693,7 +693,7 @@
     "linkLabelCenter": {
       "kind": "function",
       "call": [
-        "(route: Pick<LinkRoute, \"points\" | \"label\">, position: LinkLabelPosition, box: { width: number; height: number; }) => Point"
+        "(route: Pick<LinkRoute, \"points\" | \"label\">, position: LinkLabelPosition | undefined, box: { width: number; height: number; }) => Point"
       ]
     },
     "LinkLabelPosition": {
@@ -718,7 +718,7 @@
     "LinkRouting": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -808,7 +808,7 @@
     "ModelingError": {
       "kind": "class",
       "new": [
-        "(code: string, template: string, params?: Readonly<Record<string, string | number>>) => ModelingError"
+        "(code: string, template: string, params?: Readonly<Record<string, string | number>> | undefined) => ModelingError"
       ],
       "members": [
         "cause",
@@ -828,7 +828,7 @@
     "moveNodeLabel": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, nodeId: string, offset: Point) => DiagramDocument"
+        "(document: DiagramDocument, nodeId: string, offset: Point | null) => DiagramDocument"
       ]
     },
     "moveOrthogonalSegment": {
@@ -858,7 +858,7 @@
     "outlineFor": {
       "kind": "function",
       "call": [
-        "(kind: string) => OutlineKind"
+        "(kind: string | undefined) => OutlineKind"
       ]
     },
     "outlineIntersection": {
@@ -870,7 +870,7 @@
     "OutlineKind": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -925,7 +925,7 @@
     "OutlineSide": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -992,19 +992,19 @@
     "placeDocument": {
       "kind": "function",
       "call": [
-        "(base: DiagramDocument, imported: DiagramDocument, registry: ShapeRegistry, mode: PlacementMode, options?: PlacementOptions) => DiagramDocument"
+        "(base: DiagramDocument, imported: DiagramDocument, registry: ShapeRegistry, mode: PlacementMode, options?: PlacementOptions | undefined) => DiagramDocument"
       ]
     },
     "placeLinkLabel": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, edgeId: string, position: LinkLabelPosition) => DiagramDocument"
+        "(document: DiagramDocument, edgeId: string, position: LinkLabelPosition | null) => DiagramDocument"
       ]
     },
     "PlacementMode": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1079,7 +1079,7 @@
     "portAnchor": {
       "kind": "function",
       "call": [
-        "(port: string) => RelativeAnchor"
+        "(port: string | undefined) => RelativeAnchor | undefined"
       ]
     },
     "projectForCodec": {
@@ -1104,17 +1104,12 @@
       ]
     },
     "PropertyValue": {
-      "kind": "type",
-      "members": [
-        "toLocaleString",
-        "toString",
-        "valueOf"
-      ]
+      "kind": "type"
     },
     "receiveInteractionPreview": {
       "kind": "function",
       "call": [
-        "(previous: InteractionPreview, event: DiagramInteraction, document: DiagramDocument, receivedAt: number) => InteractionPreview"
+        "(previous: InteractionPreview | undefined, event: DiagramInteraction, document: DiagramDocument, receivedAt: number) => InteractionPreview"
       ]
     },
     "RelationDefinition": {
@@ -1137,7 +1132,7 @@
     "RelationMarkerKind": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1281,7 +1276,7 @@
     "resolveShapeAppearance": {
       "kind": "function",
       "call": [
-        "(shape: ShapeDefinition, style?: ElementStyle) => { fill: string; stroke: string; strokeWidth: number; dashed?: boolean; opacity?: number; textColor: string; fontSize: number; bold?: boolean; italic?: boolean; textAlign?: \"right\" | \"left\" | \"center\"; routing?: \"smoothstep\" | \"straight\" | \"default\"; animated?: boolean; cornerRadius: number; }"
+        "(shape: ShapeDefinition, style?: ElementStyle | undefined) => { fill: string; stroke: string; strokeWidth: number; dashed?: boolean | undefined; opacity?: number | undefined; textColor: string; fontSize: number; bold?: boolean | undefined; italic?: boolean | undefined; textAlign?: \"right\" | \"left\" | \"center\" | undefined; routing?: \"smoothstep\" | \"straight\" | \"default\" | undefined; animated?: boolean | undefined; cornerRadius: number; }"
       ]
     },
     "RouteEnd": {
@@ -1294,7 +1289,7 @@
     "routeLink": {
       "kind": "function",
       "call": [
-        "(source: RouteEnd, target: RouteEnd, waypoints?: readonly Point[], routing?: LinkRouting) => LinkRoute"
+        "(source: RouteEnd, target: RouteEnd, waypoints?: readonly Point[] | undefined, routing?: LinkRouting | undefined) => LinkRoute"
       ]
     },
     "RouteShape": {
@@ -1313,7 +1308,7 @@
     "ScalengiTone": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1389,7 +1384,7 @@
     "semanticIssues": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy) => readonly SemanticIssue[]"
+        "(document: DiagramDocument, registry: ShapeRegistry, policy?: SemanticPolicy | undefined) => readonly SemanticIssue[]"
       ]
     },
     "SemanticPolicy": {
@@ -1459,7 +1454,7 @@
     "ShapeRegistry": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "entries",
         "forEach",
         "get",
@@ -1472,7 +1467,7 @@
     "Side": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1593,7 +1588,7 @@
     "utf8ByteLength": {
       "kind": "function",
       "call": [
-        "(value: string, limit?: number) => number"
+        "(value: string, limit?: number | undefined) => number"
       ]
     },
     "validAnchor": {
@@ -1647,7 +1642,7 @@
     "visibleInteractionNodes": {
       "kind": "function",
       "call": [
-        "(preview: InteractionPreview, document: DiagramDocument, now: number, ttlMs?: number) => readonly { id: string; position: Point; size: Size; }[]"
+        "(preview: InteractionPreview, document: DiagramDocument, now: number, ttlMs?: number | undefined) => readonly { id: string; position: Point; size: Size; }[]"
       ]
     },
     "VisualCaption": {
@@ -1664,7 +1659,7 @@
     "wrapLinkLabel": {
       "kind": "function",
       "call": [
-        "(text: string, fontSize?: number) => string[]"
+        "(text: string, fontSize?: number | undefined) => string[]"
       ]
     },
     "XmlInputLimits": {
@@ -1710,7 +1705,7 @@
     "formatUmlAttribute": {
       "kind": "function",
       "call": [
-        "(value: UmlAttribute, { keywords }?: { keywords?: boolean; }) => string"
+        "(value: UmlAttribute, { keywords }?: { keywords?: boolean | undefined; } | undefined) => string"
       ]
     },
     "formatUmlMultiplicity": {
@@ -1722,7 +1717,7 @@
     "formatUmlOperation": {
       "kind": "function",
       "call": [
-        "(value: UmlOperation, { keywords }?: { keywords?: boolean; }) => string"
+        "(value: UmlOperation, { keywords }?: { keywords?: boolean | undefined; } | undefined) => string"
       ]
     },
     "grafcetDiagnostics": {
@@ -1734,7 +1729,7 @@
     "grafcetEdgeVisual": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+        "(document: DiagramDocument, edge: DiagramEdge, registry: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode> | undefined) => RelationVisual"
       ]
     },
     "grafcetIssues": {
@@ -1752,31 +1747,31 @@
     "parseUmlAttribute": {
       "kind": "function",
       "call": [
-        "(line: string) => UmlAttribute"
+        "(line: string) => UmlAttribute | undefined"
       ]
     },
     "parseUmlLiteral": {
       "kind": "function",
       "call": [
-        "(line: string) => string"
+        "(line: string) => string | undefined"
       ]
     },
     "parseUmlMultiplicity": {
       "kind": "function",
       "call": [
-        "(text: string) => UmlMultiplicity"
+        "(text: string | undefined) => UmlMultiplicity | undefined"
       ]
     },
     "parseUmlOperation": {
       "kind": "function",
       "call": [
-        "(line: string) => UmlOperation"
+        "(line: string) => UmlOperation | undefined"
       ]
     },
     "parseUmlRole": {
       "kind": "function",
       "call": [
-        "(text: string) => { visibility?: UmlVisibility; isDerived: boolean; name: string; }"
+        "(text: string | undefined) => { visibility?: UmlVisibility | undefined; isDerived: boolean; name: string; } | undefined"
       ]
     },
     "sipocLibrary": {
@@ -1804,13 +1799,13 @@
     "umlEdgeVisual": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, edge: DiagramEdge, _registry?: ShapeRegistry, nodesById?: ReadonlyMap<string, DiagramNode>) => RelationVisual"
+        "(document: DiagramDocument, edge: DiagramEdge, _registry?: ShapeRegistry | undefined, nodesById?: ReadonlyMap<string, DiagramNode> | undefined) => RelationVisual"
       ]
     },
     "umlIssues": {
       "kind": "function",
       "call": [
-        "(document: DiagramDocument, _registry?: ShapeRegistry) => SemanticIssue[]"
+        "(document: DiagramDocument, _registry?: ShapeRegistry | undefined) => SemanticIssue[]"
       ]
     },
     "umlKeys": {
@@ -1861,7 +1856,7 @@
     "UmlParameterDirection": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1922,7 +1917,7 @@
     "UmlRelationshipType": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -1980,7 +1975,7 @@
     "UmlVisibility": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -2093,7 +2088,7 @@
     "AnimatedSurface": {
       "kind": "function",
       "call": [
-        "({ open, asChild, layoutKey, className, children, ...attributes }: HTMLAttributes<HTMLDivElement> & { open?: boolean; layoutKey?: string; asChild?: boolean; }) => Element"
+        "({ open, asChild, layoutKey, className, children, ...attributes }: HTMLAttributes<HTMLDivElement> & { open?: boolean | undefined; layoutKey?: string | undefined; asChild?: boolean | undefined; }) => Element | null"
       ]
     },
     "CollaborativeDiagramProvider": {
@@ -2111,7 +2106,7 @@
     "createModelingTranslator": {
       "kind": "function",
       "call": [
-        "(locale?: string, overrides?: Readonly<Record<string, string>>) => ModelingTranslator"
+        "(locale?: string | undefined, overrides?: Readonly<Record<string, string>> | undefined) => ModelingTranslator"
       ]
     },
     "DiagramAccess": {
@@ -2138,7 +2133,7 @@
     "DiagramColorPresets": {
       "kind": "function",
       "call": [
-        "({ value, onChange, disabled, compact, }: { value: ElementStyle; onChange: (style: ElementStyle) => void; disabled?: boolean; compact?: boolean; }) => Element"
+        "({ value, onChange, disabled, compact, }: { value: ElementStyle; onChange: (style: ElementStyle) => void; disabled?: boolean | undefined; compact?: boolean | undefined; }) => Element"
       ]
     },
     "DiagramController": {
@@ -2240,7 +2235,7 @@
     "DiagramInspector": {
       "kind": "function",
       "call": [
-        "({ inspector, panel, topInset, }: { inspector?: ReactNode; panel?: DiagramInspectorPanel; topInset?: number; }) => string | number | bigint | boolean | Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | ReactPortal | Iterable<ReactNode> | ReactElement<unknown, string | JSXElementConstructor<any>>>"
+        "({ inspector, panel, topInset, }: { inspector?: ReactNode; panel?: DiagramInspectorPanel | undefined; topInset?: number | undefined; }) => string | number | bigint | boolean | Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | ReactPortal | Iterable<ReactNode> | ReactElement<unknown, string | JSXElementConstructor<any>> | null | undefined> | null"
       ]
     },
     "DiagramInspectorPanel": {
@@ -2257,7 +2252,7 @@
     "DiagramMode": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -2312,13 +2307,13 @@
     "DiagramPalette": {
       "kind": "function",
       "call": [
-        "({ alwaysOpen, size: controlledSize, defaultSize, onSizeChange, }: { alwaysOpen?: boolean; size?: DiagramPaletteSize; defaultSize?: DiagramPaletteSize; onSizeChange?: (size: DiagramPaletteSize) => void; }) => Element"
+        "({ alwaysOpen, size: controlledSize, defaultSize, onSizeChange, }: { alwaysOpen?: boolean | undefined; size?: DiagramPaletteSize | undefined; defaultSize?: DiagramPaletteSize | undefined; onSizeChange?: ((size: DiagramPaletteSize) => void) | undefined; }) => Element"
       ]
     },
     "DiagramPaletteSize": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -2554,7 +2549,7 @@
     "ModelingLocale": {
       "kind": "type",
       "members": [
-        "__@iterator@110",
+        "[Symbol.iterator]",
         "anchor",
         "at",
         "big",
@@ -2640,7 +2635,7 @@
     "resolveModelingLocale": {
       "kind": "function",
       "call": [
-        "(locale?: string) => ModelingLocale"
+        "(locale?: string | undefined) => ModelingLocale"
       ]
     },
     "ShapeGlyph": {
@@ -2655,7 +2650,7 @@
     "translateDiagnostic": {
       "kind": "function",
       "call": [
-        "(t: ModelingTranslator, value: unknown, fallback?: string) => string"
+        "(t: ModelingTranslator, value: unknown, fallback?: string | undefined) => string"
       ]
     },
     "useDiagramEditor": {

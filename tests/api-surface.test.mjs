@@ -28,12 +28,19 @@ const program = ts.createProgram(entries, {
   jsx: ts.JsxEmit.ReactJSX,
   skipLibCheck: true,
   noEmit: true,
+  // Explicit, so the snapshot does not depend on the compiler's defaults
+  // (TypeScript 6 turned strict on), and nullability changes are visible.
+  strict: true,
 });
 const checker = program.getTypeChecker();
 const flags =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.WriteArrowStyleSignature;
 // Signatures name types without the machine-specific path of the build.
 const portable = (text) => text.replace(/import\("[^"]*"\)\./g, "");
+// Well-known symbols get a compiler-internal number (`__@iterator@110`) that
+// changes between TypeScript versions; keep only their name.
+const memberName = (member) =>
+  member.name.replace(/^__@(\w+)@\d+$/, "[Symbol.$1]");
 
 function describe(symbol, declaration) {
   const target =
@@ -51,7 +58,7 @@ function describe(symbol, declaration) {
     const members = checker
       .getPropertiesOfType(checker.getDeclaredTypeOfSymbol(target))
       .filter((m) => !m.name.startsWith("#"))
-      .map((m) => m.name)
+      .map(memberName)
       .sort();
     return {
       kind: "class",
@@ -65,7 +72,7 @@ function describe(symbol, declaration) {
     const declared = checker.getDeclaredTypeOfSymbol(target);
     const members = checker
       .getPropertiesOfType(declared)
-      .map((m) => m.name)
+      .map(memberName)
       .sort();
     return members.length ? { kind: "type", members } : { kind: "type" };
   }

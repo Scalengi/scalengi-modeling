@@ -3,6 +3,14 @@
 All notable changes for hosts and users. Versions follow semantic versioning
 from 1.0.0: a breaking change of the public API needs a new major version.
 
+## Unreleased
+
+### Fixed
+
+- `import "@scalengi/modeling/style.css"` type-checks with TypeScript 6 and
+  `noUncheckedSideEffectImports`: the archive declares types for the
+  stylesheet entry point.
+
 ## 1.0.0 (2026-12-04)
 
 First stable version. Compared with 0.1.0-alpha.27:
