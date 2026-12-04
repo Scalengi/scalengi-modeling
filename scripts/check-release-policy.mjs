@@ -1,7 +1,8 @@
 // Run by the release workflow on a version tag: the licence metadata must
-// date the first public distribution, and the change date must be exactly
-// `conversionYears` later. An unpublished candidate keeps both null.
-import { readFileSync } from "node:fs";
+// date the first public distribution, the change date must be exactly
+// `conversionYears` later, and the version needs its release notes in
+// docs/release-notes/<version>.md.
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -33,3 +34,13 @@ if (policy.changeDate !== expected)
 console.log(
   `Licence metadata: first public release ${policy.firstPublicRelease}, AGPL-3.0-only from ${policy.changeDate}`,
 );
+
+const { version } = JSON.parse(
+  readFileSync(resolve(root, "package.json"), "utf8"),
+);
+const notes = resolve(root, "docs/release-notes", `${version}.md`);
+if (!existsSync(notes) || !readFileSync(notes, "utf8").trim())
+  throw new Error(
+    `docs/release-notes/${version}.md is missing or empty: write the release notes in English before tagging. See docs/releasing.md.`,
+  );
+console.log(`Release notes: docs/release-notes/${version}.md`);
