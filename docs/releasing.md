@@ -5,6 +5,15 @@ and its `SHA256SUMS`. Nothing is published to a package registry. The tag
 workflow (`.github/workflows/publish.yml`) refuses to run unless the licence
 metadata dates the version's first public distribution.
 
+## Dependency updates
+
+Dependabot pull requests are merged as they come, once every check is green;
+merging one never publishes anything. Minor and patch updates arrive grouped.
+A major update arrives alone and is treated as a change of its own: read its
+release notes and adapt the code in that pull request. Production dependencies
+end up in the archive: the release pull request lists their new versions in
+`CHANGELOG.md`. They ship with the next release.
+
 ## How a release is made
 
 1. **Prepare on a branch.** Move the changes listed under "Unreleased" in
