@@ -590,7 +590,7 @@ export function wrapLinkLabel(text: string, fontSize = 11.5): string[] {
   for (const paragraph of text.split("\n")) {
     let line = "";
     for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      for (let rest = word; rest; ) {
+      for (let rest = word; rest;) {
         const candidate = line ? `${line} ${rest}` : rest;
         if (candidate.length <= perLine) {
           line = candidate;

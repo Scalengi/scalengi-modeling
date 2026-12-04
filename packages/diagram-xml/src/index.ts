@@ -51,9 +51,9 @@ export const diagramXmlCodec: DiagramCodec = {
     const shape = registry.get(node.shapeId);
     return Boolean(
       shape &&
-        !shape.semanticType &&
-        shape.kind !== "custom" &&
-        !shape.container,
+      !shape.semanticType &&
+      shape.kind !== "custom" &&
+      !shape.container,
     );
   },
   async decode(source, registry) {

@@ -167,9 +167,8 @@ test("quick add works for each side without overlapping the source", () => {
 });
 
 test("simple diagram XML exchanges labels, shapes, colors and references", async () => {
-  const { diagramXmlCodec } = await import(
-    "../packages/diagram-xml/dist/index.js"
-  );
+  const { diagramXmlCodec } =
+    await import("../packages/diagram-xml/dist/index.js");
   let d = addNode(
     createDocument("Échange <Scalengi>"),
     registry,

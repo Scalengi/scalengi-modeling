@@ -185,9 +185,8 @@ test("orientation does not modify another pool or its links", () => {
 });
 
 test("attached events follow their activity and orientation transactions include every moved element", async () => {
-  const { transactionElementIds } = await import(
-    "../packages/core/dist/index.js"
-  );
+  const { transactionElementIds } =
+    await import("../packages/core/dist/index.js");
   const f = fixture();
   const task = f.doc.nodes.find((n) => n.label === "A");
   const doc = addNode(

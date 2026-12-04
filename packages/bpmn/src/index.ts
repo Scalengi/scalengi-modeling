@@ -282,8 +282,7 @@ function edgeRoute(
 type LabelBounds = { x: number; y: number; width: number; height: number };
 const labelBoundsOf = (di: Element | undefined): LabelBounds | undefined => {
   const bounds = (di?.label as Element | undefined)?.bounds as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
   if (!bounds) return undefined;
   const box = {
     x: Number(bounds.x),
@@ -863,8 +862,7 @@ export const bpmnCodec: DiagramCodec = {
     const byNode = new Map(doc.nodes.map((n) => [n.id, n]));
     for (const edge of doc.edges) {
       const waypoints = shown.get(edge.id)?.waypoint as
-        | { x?: unknown; y?: unknown }[]
-        | undefined;
+        { x?: unknown; y?: unknown }[] | undefined;
       if (!Array.isArray(waypoints) || waypoints.length < 2) continue;
       const points = waypoints
         .map((p) => ({ x: Number(p.x), y: Number(p.y) }))
