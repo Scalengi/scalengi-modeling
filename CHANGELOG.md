@@ -5,6 +5,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+## 1.0.1 (2026-12-09)
+
 ### Added
 
 - When the properties panel opens over the selected shape, or narrows the

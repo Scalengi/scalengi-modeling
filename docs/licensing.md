@@ -21,6 +21,11 @@ public repository was created. It converts to AGPL-3.0-only on
 rebuild of this version. The AGPL text is provided for that date; it gives no
 right to choose the AGPL before it.
 
+## Version 1.0.1
+
+Version 1.0.1 was first publicly distributed on 9 December 2026 and converts
+to AGPL-3.0-only on 9 December 2030. Version 1.0.0 keeps its own dates.
+
 Each new version has its own dates and never moves the change date of a
 version already distributed.
 
