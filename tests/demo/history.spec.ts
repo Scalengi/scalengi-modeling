@@ -116,8 +116,9 @@ test("reloading or replacing a document resets its in-memory history", async ({
   await add(page);
   await expect(undo(page)).toBeEnabled();
   await page.reload();
+  // The diagram comes back from this browser's copy; its history does not.
+  await expect(page.locator(".react-flow__node")).toHaveCount(5);
   await expect(undo(page)).toBeDisabled();
-  await expect(page.locator(".react-flow__node")).toHaveCount(4);
   const doc = await save(page);
   await add(page);
   await page.locator('input[type="file"]').setInputFiles({

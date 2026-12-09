@@ -10,7 +10,9 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 - The BPMN schema check runs offline from the OMG schemas kept in
   `tests/schemas/omg-bpmn`, still pinned by SHA-256: omg.org now refuses the
   download, which failed CI (#18).
-
+- Preview: the open diagram is saved in this browser and restored after a
+  reload. "New" forgets it after confirmation, and the footer says to export
+  the diagram to keep it elsewhere (#12).
 - `import "@scalengi/modeling/style.css"` type-checks with TypeScript 6 and
   `noUncheckedSideEffectImports`: the archive declares types for the
   stylesheet entry point.

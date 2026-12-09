@@ -189,10 +189,14 @@ export const messages = {
   Langue: "Language",
   "Ouvrez la bibliothèque pour ajouter un élément. Double-cliquez sur un libellé pour le modifier.":
     "Open the library to add an element. Double-click a label to edit it.",
-  "Vos diagrammes restent dans cet onglet. Exportez-les pour les conserver.":
-    "Your diagrams stay in this tab. Export them to keep them.",
-  "Vos modifications restent dans cet onglet. Exportez-les avant de remplacer le document si vous souhaitez les conserver.":
-    "Your changes stay in this tab. Export them before replacing the document if you want to keep them.",
+  "Enregistré dans ce navigateur uniquement. Exportez votre diagramme pour le conserver.":
+    "Saved in this browser only. Export your diagram to keep it.",
+  "Le document actuel et sa copie enregistrée dans ce navigateur seront remplacés. Exportez-le avant si vous souhaitez le conserver.":
+    "The current document and its copy saved in this browser will be replaced. Export it first if you want to keep it.",
+  "La copie enregistrée dans ce navigateur n’a pas pu être ouverte. Le diagramme d’exemple est affiché.":
+    "The copy saved in this browser could not be opened. The sample diagram is shown.",
+  "Ce diagramme n’a pas pu être enregistré dans ce navigateur. Exportez-le pour le conserver.":
+    "This diagram could not be saved in this browser. Export it to keep it.",
   "Ce format exclura {0} forme(s) et {1} lien(s). Votre document reste intact. Le format JSON conserve tous les éléments.":
     "This format will exclude {0} shape(s) and {1} link(s). Your document is unchanged. JSON keeps all elements.",
   "Supprimer ce couloir ? Les activités et leurs liens seront conservés dans le couloir voisin.":
