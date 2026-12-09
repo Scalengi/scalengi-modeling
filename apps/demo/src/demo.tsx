@@ -38,6 +38,12 @@ import {
 } from "@scalengi/modeling-react";
 import { exampleDocument, registry } from "./document";
 import { download, importFile, fileCodecs } from "./files";
+import {
+  AUTOSAVE_DELAY_MS,
+  forgetDocument,
+  restoreDocument,
+  saveDocument,
+} from "./autosave";
 import logo from "./logo-scalengi.png";
 
 type Format = "json" | "bpmn" | "diagram-xml" | "svg" | "png";
@@ -106,7 +112,19 @@ function DemoContent({
   onLocaleChange: (locale: ModelingLocale) => void;
 }) {
   const { t } = useModelingLocale();
-  const [diagram, setDiagram] = useState(() => exampleDocument(locale));
+  // A copy saved in this browser wins over the sample; an unusable one is dropped.
+  const [initial] = useState(() => {
+    const restored = restoreDocument();
+    return {
+      document:
+        restored.status === "restored"
+          ? restored.document
+          : exampleDocument(locale),
+      restored: restored.status === "restored",
+      invalid: restored.status === "invalid",
+    };
+  });
+  const [diagram, setDiagram] = useState(initial.document);
   useEffect(() => {
     window.document.title = t("Scalengi Modeling — Aperçu");
   }, [t]);
@@ -114,10 +132,20 @@ function DemoContent({
   const [favorites, setFavorites] = useState<readonly string[]>([]);
   const [showHint, setShowHint] = useState(true);
   const [dirty, setDirty] = useState(false);
-  const dirtyRef = useRef(false);
+  // Replacing a restored copy also asks first: it is the user's earlier work.
+  const dirtyRef = useRef(initial.restored);
+  /** Whether the open document should be kept in this browser. */
+  const persistRef = useRef(false);
+  const saveFailedRef = useRef(false);
   const [format, setFormat] = useState<Format>("json");
   const [busy, setBusy] = useState(false);
-  const [messages, setMessages] = useState<readonly string[]>([]);
+  const [messages, setMessages] = useState<readonly string[]>(() =>
+    initial.invalid
+      ? [
+          "La copie enregistrée dans ce navigateur n’a pas pu être ouverte. Le diagramme d’exemple est affiché.",
+        ]
+      : [],
+  );
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -148,13 +176,52 @@ function DemoContent({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  useEffect(() => {
+    if (!persistRef.current) return;
+    const write = () => {
+      if (!persistRef.current) return;
+      if (saveDocument(diagram)) saveFailedRef.current = false;
+      else if (!saveFailedRef.current) {
+        // Said once: the editor keeps working, only the browser copy is missing.
+        saveFailedRef.current = true;
+        setMessages([
+          "Ce diagramme n’a pas pu être enregistré dans ce navigateur. Exportez-le pour le conserver.",
+        ]);
+      }
+    };
+    const timer = window.setTimeout(write, AUTOSAVE_DELAY_MS);
+    // Leaving the page writes at once instead of losing the last change.
+    const flush = () => {
+      window.clearTimeout(timer);
+      write();
+    };
+    const hidden = () => {
+      if (window.document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    window.document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", flush);
+      window.document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [diagram]);
+
   function change(next: DiagramDocument) {
+    persistRef.current = true;
     setDiagram(next);
     setDirty(true);
     dirtyRef.current = true;
   }
-  function replace(next: DiagramDocument, warnings: string[] = []) {
+  function replace(
+    next: DiagramDocument,
+    warnings: string[] = [],
+    persist = true,
+  ) {
     const action = () => {
+      persistRef.current = persist;
+      // A new blank document starts without a browser copy.
+      if (!persist) forgetDocument();
       setDiagram(next);
       setHistoryKey((key) => key + 1);
       setDirty(false);
@@ -167,7 +234,7 @@ function DemoContent({
         content: (t) => (
           <p>
             {t(
-              "Vos modifications restent dans cet onglet. Exportez-les avant de remplacer le document si vous souhaitez les conserver.",
+              "Le document actuel et sa copie enregistrée dans ce navigateur seront remplacés. Exportez-le avant si vous souhaitez le conserver.",
             )}
           </p>
         ),
@@ -301,7 +368,9 @@ function DemoContent({
         <nav className="file-actions" aria-label={t("Document")}>
           <button
             disabled={busy}
-            onClick={() => replace(createDocument(t("Nouveau diagramme")))}
+            onClick={() =>
+              replace(createDocument(t("Nouveau diagramme")), [], false)
+            }
           >
             <FilePlus2 size={17} />
             <span>{t("Nouveau")}</span>
@@ -393,7 +462,7 @@ function DemoContent({
           <ShieldCheck size={16} aria-hidden="true" />
           <span>
             {t(
-              "Vos diagrammes restent dans cet onglet. Exportez-les pour les conserver.",
+              "Enregistré dans ce navigateur uniquement. Exportez votre diagramme pour le conserver.",
             )}
           </span>
         </p>

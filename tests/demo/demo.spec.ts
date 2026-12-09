@@ -93,7 +93,7 @@ test("quick add requires selection and a click, and its choices stay above exist
   await expect(page.locator(".sd-quick-zone")).toHaveCount(0);
 });
 
-test("production demo edits and exchanges files offline, without storage or external requests", async ({
+test("production demo edits and exchanges files offline, without external requests, even when browser storage is refused", async ({
   page,
   context,
 }, info) => {
@@ -108,15 +108,14 @@ test("production demo edits and exchanges files offline, without storage or exte
   });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
+    // The browser copy is optional: a refused storage must not break editing.
     const accesses: string[] = [];
     Object.assign(window, { demoStorageAccesses: accesses });
     Storage.prototype.getItem = () => {
-      accesses.push("read");
-      throw new Error("Unexpected storage read");
+      throw new Error("Storage refused");
     };
     Storage.prototype.setItem = () => {
-      accesses.push("write");
-      throw new Error("Unexpected storage write");
+      throw new Error("Storage refused");
     };
     indexedDB.open = () => {
       accesses.push("database");
