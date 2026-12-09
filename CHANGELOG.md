@@ -13,6 +13,9 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 - Preview: the open diagram is saved in this browser and restored after a
   reload. "New" forgets it after confirmation, and the footer says to export
   the diagram to keep it elsewhere (#12).
+- While a link is drawn or its end is moved, a pool, group or package is a
+  target only near its outline: inside it, the shapes it holds keep the
+  highlight and a sequence flow no longer ends on the pool (#13).
 - `import "@scalengi/modeling/style.css"` type-checks with TypeScript 6 and
   `noUncheckedSideEffectImports`: the archive declares types for the
   stylesheet entry point.

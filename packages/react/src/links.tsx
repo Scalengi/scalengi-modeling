@@ -405,6 +405,39 @@ export function shapeAt(
   return best && { id: best.id, shape: best.shape };
 }
 
+/**
+ * The shape a link being drawn or moved would end on. A pool, group or package
+ * is an end only near its outline: inside, it never takes the highlight from
+ * the shapes it holds, and a sequence flow cannot end on it there anyway.
+ */
+export function linkEndAt(
+  document: DiagramDocument,
+  registry: ShapeRegistry,
+  point: Point,
+  margin: number,
+  exclude?: string,
+): { id: string; shape: RouteShape } | undefined {
+  const hit = shapeAt(document, registry, point, margin, exclude);
+  return hit && canEndLink(document, registry, hit, point, margin)
+    ? hit
+    : undefined;
+}
+
+/** Whether a link may end on `hit` at `point`: a container only near its outline. */
+export function canEndLink(
+  document: DiagramDocument,
+  registry: ShapeRegistry,
+  hit: { id: string; shape: RouteShape },
+  point: Point,
+  margin: number,
+): boolean {
+  const node = document.nodes.find((n) => n.id === hit.id);
+  return (
+    !registry.get(node?.shapeId ?? "")?.container ||
+    Math.abs(outlineDistance(hit.shape, point)) <= margin
+  );
+}
+
 export { borderAt, type BorderHit } from "./hover-zones.js";
 import type { BorderHit } from "./hover-zones.js";
 
@@ -602,7 +635,7 @@ export function LinkEditor({ edgeId }: { edgeId: string }) {
     const p = flowPoint(event);
     if (g.kind === "end") {
       const other = g.end === "source" ? edge.targetNodeId : edge.sourceNodeId;
-      const hit = shapeAt(document, registry, p, OUTLINE_SNAP / zoom, other);
+      const hit = linkEndAt(document, registry, p, OUTLINE_SNAP / zoom, other);
       if (hit) {
         const anchor = attachment(
           hit.shape,

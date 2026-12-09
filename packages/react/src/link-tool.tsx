@@ -18,6 +18,7 @@ import {
   attachment,
   capture,
   borderAt,
+  canEndLink,
   shapeAt,
   shapeFromInternal,
   type BorderHoverStore,
@@ -99,6 +100,13 @@ export function useLinkTool({
     return hit && canEdit(hit.id) ? hit : undefined;
   };
   const tolerance = () => OUTLINE_SNAP / flow.getZoom();
+  const isContainer = (id: string) =>
+    !!registry.get(document.nodes.find((n) => n.id === id)?.shapeId ?? "")
+      ?.container;
+  /**
+   * Shape under the pointer. With `exclude` (the source of a link being drawn)
+   * it is the end of that link, as `canEndLink` decides.
+   */
   const locate = (event: PointerEvent, exclude?: string): Attach | null => {
     const point = flow.screenToFlowPosition({
       x: event.clientX,
@@ -107,6 +115,11 @@ export function useLinkTool({
     // Over the source itself there is no target, even if a container lies beneath.
     const hit = shapeAt(document, registry, point, tolerance());
     if (!hit || hit.id === exclude || !canEdit(hit.id)) return null;
+    if (
+      exclude !== undefined &&
+      !canEndLink(document, registry, hit, point, tolerance())
+    )
+      return null;
     return {
       ...hit,
       anchor: attachment(hit.shape, point, tolerance(), event.altKey),
@@ -174,16 +187,15 @@ export function useLinkTool({
       return true;
     }
     setState(null);
-    // Released inside a pool or group, away from its border: a new shape goes in it.
-    const hit = locate(event, g.sourceId);
-    const inside =
-      !!hit &&
-      !hit.anchor &&
-      !!registry.get(document.nodes.find((n) => n.id === hit.id)?.shapeId ?? "")
-        ?.container;
-    const target = inside ? null : hit;
-    if (target) connect(state.source, target);
-    else if (inside || !locate(event))
+    const target = locate(event, g.sourceId);
+    if (target) {
+      connect(state.source, target);
+      return true;
+    }
+    // Released on empty canvas, or inside a pool or group away from its
+    // border: a new shape goes there.
+    const under = locate(event);
+    if (!under || (under.id !== g.sourceId && isContainer(under.id)))
       onDropEmpty?.(
         g.sourceId,
         flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }),
