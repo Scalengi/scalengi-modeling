@@ -100,3 +100,32 @@ test("a double-click on a lane title renames it", async ({ page }) => {
   await input.press("Enter");
   await expect(lane(page, "Ventes")).toBeVisible();
 });
+
+test("a flow being drawn never takes the pool or lane as its target, only the pool's outline", async ({
+  page,
+}) => {
+  const task = page.locator(".react-flow__node", { hasText: "Préparer" });
+  const t = await task.boundingBox();
+  const commercial = await box(page, "Commercial");
+  if (!t) throw new Error("Task invisible");
+  const targets = page.locator(".sd-link-tool .sd-attach-preview");
+  await page.mouse.move(t.x + t.width + 2, t.y + 14);
+  await page.mouse.down();
+  // Empty area of the lane: only the source is highlighted.
+  const empty = {
+    x: commercial.x + commercial.width * 0.75,
+    y: commercial.y + commercial.height / 2,
+  };
+  await page.mouse.move(empty.x, empty.y, { steps: 8 });
+  await expect(page.locator(".sd-connection-preview")).toBeVisible();
+  await expect(targets).toHaveCount(1);
+  // On the pool's outer outline, the pool is an end (as for a message flow).
+  const right = commercial.x + commercial.width;
+  await page.mouse.move(right + 2, empty.y, { steps: 4 });
+  await expect(targets).toHaveCount(2);
+  // Back inside and released: no link to the pool or the lane.
+  await page.mouse.move(empty.x, empty.y, { steps: 4 });
+  await expect(targets).toHaveCount(1);
+  await page.mouse.up();
+  await expect(page.locator(".react-flow__edge-path")).toHaveCount(1);
+});
