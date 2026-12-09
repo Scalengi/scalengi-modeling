@@ -24,6 +24,7 @@ import { CanvasNotice, noticeOf, useCanvasNotice } from "./canvas-notice.js";
 import { registerExportRenderer } from "./export-rendering.js";
 import { RelationMarkers, createRelationMarkers } from "./relation-markers.js";
 import { ViewportController } from "./viewport.js";
+import { KeepSelectionVisible } from "./keep-selection-visible.js";
 import type { DiagramViewportRequest } from "./viewport.js";
 import { RemotePresence } from "./remote-presence.js";
 import type { RemoteDiagramInteraction } from "./collaboration.js";
@@ -417,6 +418,14 @@ export function EditorCanvas({
                   />
                 </ViewportPortal>
                 <ViewportController request={viewportRequest} />
+                <KeepSelectionVisible
+                  nodeId={
+                    selectedElementIds?.length === 1 &&
+                    nodesById.has(selectedElementIds[0]!)
+                      ? selectedElementIds[0]!
+                      : null
+                  }
+                />
                 <RemotePresence
                   peers={presence}
                   document={document}

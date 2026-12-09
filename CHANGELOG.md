@@ -5,6 +5,13 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+### Added
+
+- When the properties panel opens over the selected shape, or narrows the
+  canvas so that it is hidden, the canvas pans just enough to show the shape
+  and its quick-add arrows. It never zooms or recentres, and does nothing
+  while the shape is visible (#14).
+
 ### Fixed
 
 - The BPMN schema check runs offline from the OMG schemas kept in
