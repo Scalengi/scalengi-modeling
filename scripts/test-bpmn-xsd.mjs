@@ -2,13 +2,13 @@
 // normative OMG BPMN 2.0.2 schemas with xmllint, offline. An XSD checks XML
 // structure only, not every BPMN semantic rule nor rendering in other tools.
 //
-// Schemas are fetched once from omg.org into .cache/omg-bpmn and pinned by
-// SHA-256; a changed file fails the check instead of being trusted.
+// The schemas are kept in tests/schemas/omg-bpmn, as published by the OMG at
+// https://www.omg.org/spec/BPMN/20100501/, and pinned by SHA-256: a changed
+// file fails the check instead of being trusted. Nothing is downloaded.
 // Run after `pnpm build`: node scripts/test-bpmn-xsd.mjs
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -28,8 +28,7 @@ import { bundledLibraries } from "../packages/libraries/dist/index.js";
 import { bpmnCodec } from "../packages/bpmn/dist/index.js";
 
 const root = resolve(import.meta.dirname, "..");
-const cache = join(root, ".cache", "omg-bpmn");
-const source = "https://www.omg.org/spec/BPMN/20100501/";
+const cache = join(root, "tests", "schemas", "omg-bpmn");
 const schemas = {
   "BPMN20.xsd":
     "a07c159cb0594573dd7c97b1370dd116112378f377e43c89a8bf512ac5030705",
@@ -42,19 +41,11 @@ const schemas = {
 };
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-mkdirSync(cache, { recursive: true });
 for (const [name, expected] of Object.entries(schemas)) {
-  const path = join(cache, name);
-  if (!existsSync(path)) {
-    const response = await fetch(source + name);
-    if (!response.ok)
-      throw new Error(`${name}: HTTP ${response.status} from ${source}`);
-    writeFileSync(path, Buffer.from(await response.arrayBuffer()));
-  }
-  const actual = sha256(readFileSync(path));
+  const actual = sha256(readFileSync(join(cache, name)));
   if (actual !== expected)
     throw new Error(
-      `${name}: SHA-256 ${actual} instead of ${expected}. Delete ${cache} only after checking the OMG source.`,
+      `${name}: SHA-256 ${actual} instead of ${expected}. Replace it only with the file published by the OMG.`,
     );
 }
 
