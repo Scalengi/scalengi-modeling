@@ -21,14 +21,6 @@ function isBoundaryRecord(record: LayoutRecord): record is BoundaryRecord {
 import { is } from "../../../di/DiUtil.js";
 import { LayoutError } from "../../../LayoutError.js";
 
-function getRequired<Value>(value: Value | undefined): Value {
-  if (value === undefined) {
-    throw new Error("Expected scope validation value");
-  }
-
-  return value;
-}
-
 export function validateScope(
   context: ProcessLayoutContext,
 ): ProcessLayoutContext {
