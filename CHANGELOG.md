@@ -13,7 +13,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
   the editor's `autoLayout` prop (`{ bpmn: bpmnAutoLayout }`); the palette then
   shows « Mettre en forme » next to the library choice, and
   `controller.autoLayout("bpmn")` lets the host run it after an import. The
-  result is one change that can be undone. The engine is adapted from
+  result is one change that can be undone. Diagrams that break BPMN rules are
+  laid out too. The engine is adapted from
   bpmn-auto-layout (MIT) (#25).
 - The `bpmn` module exports `bpmnModelOf` and `decodeBpmnModel`, which give the
   BPMN model of a document and read one back without going through XML

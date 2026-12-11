@@ -53,8 +53,8 @@ type Shape = {
  * orthogonal links. Identifiers, labels, properties and styles are kept;
  * positions, sizes of pools and lanes, link routes and text placements are
  * replaced. Data placed in another lane of its pool becomes part of that
- * lane. Shapes that are not BPMN stay where they are. The document given
- * is not changed. The result is one change the host can undo as a whole.
+ * lane. Shapes that are not BPMN stay where they are. A diagram that breaks
+ * BPMN rules is laid out too. The document given is not changed. The result is one change the host can undo as a whole.
  *
  * Built on the layout of bpmn-auto-layout (MIT, see THIRD_PARTY_NOTICES).
  */
@@ -200,6 +200,13 @@ function linkGroupMembers(
   }
 }
 
+const routeKeys = [
+  "sourceAnchor",
+  "targetAnchor",
+  "waypoints",
+  "labelPosition",
+] as const;
+
 /** Copies the laid-out geometry onto the original nodes and links, by identity. */
 function applyGeometry(
   document: DiagramDocument,
@@ -210,6 +217,7 @@ function applyGeometry(
   const next = structuredClone(document);
   const nodes = new Map(laidOut.nodes.map((n) => [n.id, n]));
   const edges = new Map(laidOut.edges.map((e) => [e.id, e]));
+  const moved = (id: string) => nodes.has(elements.get(id)?.id ?? "");
   for (const node of next.nodes) {
     const placed = nodes.get(elements.get(node.id)?.id ?? "");
     if (!placed) continue;
@@ -231,13 +239,14 @@ function applyGeometry(
   }
   for (const edge of next.edges) {
     const routed = edges.get(elements.get(edge.id)?.id ?? "");
-    if (!routed) continue;
-    for (const key of [
-      "sourceAnchor",
-      "targetAnchor",
-      "waypoints",
-      "labelPosition",
-    ] as const) {
+    if (!routed) {
+      // BPMN cannot express this link: its old route no longer fits the
+      // shapes that moved, so the editor draws it again from side to side.
+      if (moved(edge.sourceNodeId) || moved(edge.targetNodeId))
+        for (const key of routeKeys) delete edge[key];
+      continue;
+    }
+    for (const key of routeKeys) {
       if (routed[key] !== undefined)
         (edge as Record<string, unknown>)[key] = structuredClone(routed[key]);
       else delete edge[key];

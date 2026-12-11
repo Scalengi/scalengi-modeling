@@ -405,14 +405,23 @@ function fitBands(
  * elements linked to each other, with their diagram information. `elements`
  * maps each node and link id to the BPMN element written for it.
  */
-function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
+function buildModel(
+  doc: DiagramDocument,
+  registry: ShapeRegistry,
+  tolerant = false,
+) {
   validateDocument(doc, registry);
+  // An export stops at the first thing BPMN forbids; a tolerant model writes
+  // what it can and goes on.
+  const refuse = (error: ModelingError) => {
+    if (!tolerant) throw error;
+  };
   if (!doc.nodes.length)
     throw new ModelingError(
       "bpmn.no-elements-to-export",
       "Aucun élément BPMN à exporter",
     );
-  const issues = semanticIssues(doc, registry);
+  const issues = tolerant ? [] : semanticIssues(doc, registry);
   if (issues.length)
     throw new ModelingError("bpmn.export-refused", "Export BPMN : {reason}", {
       reason: issues[0]!.message,
@@ -535,11 +544,20 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
         processRef: freeProcess,
       }),
     );
+  const hostOf = (node: DiagramNode) => {
+    const host = doc.nodes.find((n) => n.id === node.attachedToId);
+    return isActivity(registry.get(host?.shapeId ?? "")?.semanticType ?? "")
+      ? host
+      : undefined;
+  };
   const placements: { node: DiagramNode; el: Element; artifact: boolean }[] =
     [];
   for (const [i, node] of doc.nodes.entries()) {
-    const type = registry.get(node.shapeId)?.semanticType;
+    let type = registry.get(node.shapeId)?.semanticType;
     if (type === poolType) continue;
+    // An attached event that lost its activity stands alone in the flow.
+    if (tolerant && type === "bpmn:BoundaryEvent" && !hostOf(node))
+      type = "bpmn:IntermediateCatchEvent";
     if (
       !type ||
       (!flowTypes.has(type) && type !== laneType && !artifactTypes.has(type))
@@ -606,9 +624,11 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
           },
         );
       else if (loop)
-        throw new ModelingError(
-          "bpmn.invalid-loop-type",
-          "Type de boucle BPMN invalide",
+        refuse(
+          new ModelingError(
+            "bpmn.invalid-loop-type",
+            "Type de boucle BPMN invalide",
+          ),
         );
     }
     if (type.endsWith("Gateway") && node.properties["bpmn:gatewayDirection"]) {
@@ -616,11 +636,13 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
       if (
         !["Unspecified", "Converging", "Diverging", "Mixed"].includes(direction)
       )
-        throw new ModelingError(
-          "bpmn.invalid-gateway-direction",
-          "Direction de passerelle invalide",
+        refuse(
+          new ModelingError(
+            "bpmn.invalid-gateway-direction",
+            "Direction de passerelle invalide",
+          ),
         );
-      attrs.gatewayDirection = direction;
+      else attrs.gatewayDirection = direction;
     }
     if (
       type === "bpmn:SubProcess" &&
@@ -630,11 +652,13 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
     if (type === "bpmn:CallActivity" && node.properties["bpmn:calledElement"]) {
       const called = String(node.properties["bpmn:calledElement"]);
       if (!calledElementPattern.test(called))
-        throw new ModelingError(
-          "bpmn.called-process-invalid-identifier",
-          "Processus appelé : identifiant BPMN invalide",
+        refuse(
+          new ModelingError(
+            "bpmn.called-process-invalid-identifier",
+            "Processus appelé : identifiant BPMN invalide",
+          ),
         );
-      attrs.calledElement = called;
+      else attrs.calledElement = called;
     }
     if (type === "bpmn:BoundaryEvent") {
       if (!node.attachedToId)
@@ -658,11 +682,13 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
       if (eventType === "bpmn:TimerEventDefinition") {
         const key = String(node.properties["bpmn:timerKind"] || "timeDuration");
         if (!["timeDate", "timeDuration", "timeCycle"].includes(key))
-          throw new ModelingError(
-            "bpmn.invalid-time-expression",
-            "Expression temporelle invalide",
+          refuse(
+            new ModelingError(
+              "bpmn.invalid-time-expression",
+              "Expression temporelle invalide",
+            ),
           );
-        if (node.properties["bpmn:expression"])
+        else if (node.properties["bpmn:expression"])
           definition[key] = make("bpmn:FormalExpression", {
             body: String(node.properties["bpmn:expression"]),
           });
@@ -718,7 +744,7 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
     else ((owner!.flowElements ??= []) as Element[]).push(el);
   }
   for (const node of doc.nodes)
-    if (node.attachedToId) {
+    if (node.attachedToId && (!tolerant || hostOf(node))) {
       const host = byId.get(node.attachedToId);
       if (!host || !isActivity(host.$type))
         throw new ModelingError(
@@ -783,11 +809,15 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
       const reading = dataTypes.has(source.$type);
       const activity = reading ? target : source,
         data = reading ? source : target;
-      if (dataTypes.has(activity.$type))
-        throw new ModelingError(
-          "bpmn.two-data-items-cannot-connect-directly",
-          "Deux données ne se relient pas directement",
+      if (dataTypes.has(activity.$type)) {
+        refuse(
+          new ModelingError(
+            "bpmn.two-data-items-cannot-connect-directly",
+            "Deux données ne se relient pas directement",
+          ),
         );
+        continue;
+      }
       // The schema requires a target for an input: a placeholder property
       // of the reading element, as other BPMN modelers write it.
       const placeholder = reading
@@ -820,15 +850,21 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
       artifactTypes.has(source.$type) ||
       artifactTypes.has(target.$type)
     ) {
-      if (source.$type === "bpmn:Group" || target.$type === "bpmn:Group")
-        throw new ModelingError(
-          "bpmn.group-cannot-connected",
-          "Un groupe ne se relie pas",
+      if (source.$type === "bpmn:Group" || target.$type === "bpmn:Group") {
+        refuse(
+          new ModelingError(
+            "bpmn.group-cannot-connected",
+            "Un groupe ne se relie pas",
+          ),
         );
+        continue;
+      }
       if (compensates && target.isForCompensation !== true)
-        throw new ModelingError(
-          "bpmn.compensation-connects-to-compensation-activity",
-          "Une compensation se relie à une activité de compensation",
+        refuse(
+          new ModelingError(
+            "bpmn.compensation-connects-to-compensation-activity",
+            "Une compensation se relie à une activité de compensation",
+          ),
         );
       const association = make("bpmn:Association", {
         id: `Association_${i + 1}`,
@@ -855,7 +891,7 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
       continue;
     }
     const kind =
-      edge.kind === "default"
+      edge.kind === "default" || tolerant
         ? sourceProcess !== targetProcess
           ? "message"
           : "sequence"
@@ -865,41 +901,59 @@ function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
         "bpmn.unsupported-link-type",
         "Type de lien BPMN non pris en charge",
       );
-    if (source.$type === laneType || target.$type === laneType)
-      throw new ModelingError(
-        "bpmn.lane-cannot-flow-endpoint",
-        "Un couloir ne peut pas être une extrémité de flux",
+    if (source.$type === laneType || target.$type === laneType) {
+      refuse(
+        new ModelingError(
+          "bpmn.lane-cannot-flow-endpoint",
+          "Un couloir ne peut pas être une extrémité de flux",
+        ),
       );
+      continue;
+    }
     if (kind === "sequence") {
       if (
         sourceProcess !== targetProcess ||
         source.$type === poolType ||
         target.$type === poolType
-      )
-        throw new ModelingError(
-          "bpmn.sequence-flow-must-stay-in-its",
-          "Un flux de séquence doit rester dans son processus ; utilisez un flux de message entre pools.",
+      ) {
+        refuse(
+          new ModelingError(
+            "bpmn.sequence-flow-must-stay-in-its",
+            "Un flux de séquence doit rester dans son processus ; utilisez un flux de message entre pools.",
+          ),
         );
-      if (subProcessOf(a) !== subProcessOf(b))
-        throw new ModelingError(
-          "bpmn.sequence-flow-stays-inside-its-sub",
-          "Un flux de séquence reste dans son sous-processus.",
+        continue;
+      }
+      if (subProcessOf(a) !== subProcessOf(b)) {
+        refuse(
+          new ModelingError(
+            "bpmn.sequence-flow-stays-inside-its-sub",
+            "Un flux de séquence reste dans son sous-processus.",
+          ),
         );
+        continue;
+      }
+      // Refused by the rules above in an export: nothing flows into an
+      // attached event, which only its activity starts.
+      if (tolerant && target.$type === "bpmn:BoundaryEvent") continue;
       if (
         target.$type === "bpmn:StartEvent" ||
         source.$type === "bpmn:EndEvent"
       )
-        throw new ModelingError(
-          "bpmn.invalid-sequence-flow-for-start-or",
-          "Flux de séquence invalide pour un événement de début ou de fin",
+        refuse(
+          new ModelingError(
+            "bpmn.invalid-sequence-flow-for-start-or",
+            "Flux de séquence invalide pour un événement de début ou de fin",
+          ),
         );
     } else if (sourceProcess === targetProcess || !pools.length)
       throw new ModelingError(
         "bpmn.message-flow-must-connect-two-different",
         "Un flux de message doit relier deux participants différents",
       );
-    const condition = edge.properties["bpmn:condition"];
-    const isDefault = edge.properties["bpmn:default"] === true;
+    // Conditions say nothing about positions: a tolerant model leaves them out.
+    const condition = tolerant ? undefined : edge.properties["bpmn:condition"];
+    const isDefault = !tolerant && edge.properties["bpmn:default"] === true;
     if (
       (condition || isDefault) &&
       (kind !== "sequence" ||
@@ -1652,7 +1706,9 @@ export type BpmnModelElement = Element;
 /**
  * The BPMN model of a document as the encoder writes it, without the XML:
  * for tools that read BPMN semantics, such as automatic layout. `elements`
- * maps each node and link id to its BPMN element. Refused like an export.
+ * maps each node and link id to its BPMN element. Unlike an export, a document
+ * that breaks BPMN rules is accepted: it is written as well as possible, and a
+ * link BPMN cannot express is absent from `elements`.
  */
 export function bpmnModelOf(
   document: DiagramDocument,
@@ -1661,12 +1717,12 @@ export function bpmnModelOf(
   definitions: BpmnModelElement;
   elements: ReadonlyMap<string, BpmnModelElement>;
 } {
-  const { defs, elementOf } = buildModel(document, registry);
+  const { defs, elementOf } = buildModel(document, registry, true);
   return { definitions: defs, elements: elementOf };
 }
 /**
  * Reads back a BPMN model, such as one `bpmnModelOf` returned with new diagram
- * information, exactly as an imported file: same checks, same diagnostics.
+ * information, as an imported file, but keeps links the BPMN rules forbid.
  */
 export async function decodeBpmnModel(
   definitions: BpmnModelElement,
@@ -1675,5 +1731,11 @@ export async function decodeBpmnModel(
   const { xml } = await new BpmnXmlGraph().toXML(definitions, {
     format: false,
   });
-  return bpmnCodec.decode!(xml, registry);
+  const withoutRules: ShapeRegistry = new Map(
+    [...registry].map(([id, { validateSemantics: _rules, ...shape }]) => [
+      id,
+      shape,
+    ]),
+  );
+  return bpmnCodec.decode!(xml, withoutRules);
 }

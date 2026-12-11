@@ -71,7 +71,8 @@ The palette then shows a layout button next to the library choice, hidden when
 the active library has no engine for the open diagram. After an import, the
 host can run it itself with `controller.autoLayout("bpmn", "horizontal")` (or
 `"vertical"`): every element and link keeps its id, and the result is one
-change that can be undone. `layoutDiagram(document, registry, { direction })`
+change that can be undone. A diagram that breaks BPMN rules, which an export
+would refuse, is laid out too. `layoutDiagram(document, registry, { direction })`
 does the same on a document, without the editor. Load the module with
 `import()` to keep it out of the first download.
 

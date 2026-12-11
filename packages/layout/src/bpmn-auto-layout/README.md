@@ -24,14 +24,15 @@ Changes from upstream:
   refusing the diagram (`Predicates.ts`).
 - Links that cross others squarely compete with long detours, each crossing
   paid for (`SequenceFlowRouting.ts`, `FinalizeConnections.ts`).
-- A link event without its partner, or several throws towards one catch,
-  no longer stops the layout (`validateScope.ts`).
+- Link events are no longer checked: one without its partner, or several with
+  the same name, does not stop the layout (`validateScope.ts`).
 - An artifact with no free place next to its owner goes below the diagram
   instead of stopping the layout (`artifacts/Placement.ts`).
 - Lanes keep 40 px above and below their content instead of 80
   (`LANE_VERTICAL_PADDING`), so they are not taller than needed.
 - When no route avoids every shape, a sequence flow gets a plain elbow
-  instead of stopping the whole layout (`routePerimeterOrThrow`).
+  instead of stopping the whole layout (`routePerimeterOrThrow`), and a link
+  from a shape to itself gets its smallest loop (`routeSelfLoop`).
 - Formatting follows this repository's Prettier settings.
 
 The adapter around it is `../engine.ts` and `../model-adapter.ts`.

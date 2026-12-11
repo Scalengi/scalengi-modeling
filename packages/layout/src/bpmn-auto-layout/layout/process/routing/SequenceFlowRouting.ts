@@ -64,7 +64,6 @@ type ShapeByElement = Map<BpmnElement, Rect>;
 type MaybeRoute = Point[] | null;
 
 import { is } from "../../../di/DiUtil.js";
-import { LayoutError } from "../../../LayoutError.js";
 import {
   ROUTING_MARGIN,
   MAX_ROUTE_SEARCH_ATTEMPTS,
@@ -121,7 +120,7 @@ export function routeConnection(
   );
 
   if (isSelfLoop(flow)) {
-    return routeSelfLoop(flow, source, target, clearRouter);
+    return routeSelfLoop(source, target, clearRouter);
   }
 
   const classification = classifyConnection(
@@ -673,13 +672,14 @@ function routePerimeterOrThrow({
 }
 
 function routeSelfLoop(
-  flow: FlowEdge,
   source: Rect,
   target: Rect,
   clearRouter: Router,
 ): Point[] {
   const start = point(source.x + source.width / 2, source.y + source.height);
   const end = point(target.x, target.y + target.height / 2);
+
+  let first: Point[] | undefined;
 
   for (let attempt = 1; attempt <= MAX_ROUTE_SEARCH_ATTEMPTS; attempt++) {
     const spacing = attempt * ROUTING_MARGIN;
@@ -697,13 +697,12 @@ function routeSelfLoop(
     if (clearRouter.isClear(candidate)) {
       return candidate;
     }
+    first ??= candidate;
   }
 
-  throw new LayoutError(
-    "ROUTING_FAILED",
-    flow.id,
-    `No legal self-loop route could be found without crossing a shape (${flow.id}).`,
-  );
+  // Scalengi change: upstream stops the whole layout here. The smallest loop,
+  // which may cross a shape, keeps the rest of the diagram laid out.
+  return getRequired(first);
 }
 
 function findClearVerticalDock(

@@ -263,3 +263,74 @@ for (const direction of ["horizontal", "vertical"])
       nodes: laid.nodes.filter((n) => !n.attachedToId),
     });
   });
+
+/** Adds a link as it is, past the rules an editor may have turned off. */
+const forceLink = (d, sourceNodeId, targetNodeId, kind = "default") => ({
+  ...d,
+  edges: [
+    ...d.edges,
+    {
+      id: `forced-${d.edges.length}`,
+      sourceNodeId,
+      targetNodeId,
+      kind,
+      label: "",
+      properties: {},
+      waypoints: [{ x: -900, y: -900 }],
+    },
+  ],
+});
+
+test("a flow leaving an end event does not stop the layout", async () => {
+  let d = createDocument("Rules off");
+  d = addNode(d, registry, "bpmn:task", { x: 0, y: 0 }, "Ship");
+  d = addNode(d, registry, "bpmn:end-event", { x: 0, y: 300 }, "Paid");
+  const [task, end] = d.nodes;
+  d = forceLink(d, end.id, task.id);
+  const { document: laid } = await layoutDiagram(d, registry);
+  validateDocument(laid, registry);
+  assert.ok(box(byLabel(laid, "Paid")).right < box(byLabel(laid, "Ship")).left);
+  assert.notDeepEqual(laid.edges[0].waypoints, d.edges[0].waypoints);
+  await assert.rejects(bpmnCodec.encode(d, registry));
+});
+
+test("any link between any two BPMN shapes is laid out or drawn again", async () => {
+  const ids = everyBpmnShape().ids.filter((id) => id !== "bpmn:lane");
+  for (const a of ids)
+    for (const b of ids)
+      for (const kind of ["sequence", "message"]) {
+        let d = createDocument("Any link");
+        d = addNode(d, registry, "bpmn:pool", { x: 0, y: 0 }, "Pool");
+        d = addNode(d, registry, a, { x: 120, y: 60 }, "A");
+        const source = d.nodes.at(-1).id;
+        // Inside the pool, then outside it.
+        for (const at of [
+          { x: 420, y: 60 },
+          { x: 60, y: 520 },
+        ]) {
+          let e = addNode(d, registry, b, at, "B");
+          e = forceLink(e, source, e.nodes.at(-1).id, kind);
+          const { document: laid } = await layoutDiagram(e, registry).catch(
+            (error) => assert.fail(`${a} ${kind} ${b}: ${error.message}`),
+          );
+          validateDocument(laid, registry);
+          assert.equal(laid.edges.length, 1);
+          // Empty groups have nothing to surround: they stay, and so does
+          // a link between them.
+          const still = a === "bpmn:group" && b === "bpmn:group";
+          assert.ok(
+            still || !laid.edges[0].waypoints?.some((p) => p.x === -900),
+            `${a} ${kind} ${b} keeps its old route`,
+          );
+        }
+      }
+});
+
+test("a link to a lane keeps the layout going", async () => {
+  const { d } = collaboration();
+  const lane = d.nodes.find((n) => n.shapeId === "bpmn:lane");
+  const linked = forceLink(d, byLabel(d, "Ship").id, lane.id);
+  const { document: laid } = await layoutDiagram(linked, registry);
+  validateDocument(laid, registry);
+  assert.equal(laid.edges.at(-1).waypoints, undefined);
+});

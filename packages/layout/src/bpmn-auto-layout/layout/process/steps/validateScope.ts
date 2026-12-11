@@ -7,7 +7,6 @@ import type {
 } from "../../Types.js";
 import type {
   BpmnBoundaryEvent,
-  BpmnFlowNode,
   BpmnSequenceFlow,
 } from "../../../moddle-types/bpmn.js";
 
@@ -15,19 +14,6 @@ type SequenceFlow = ModdleElement<BpmnSequenceFlow>;
 type BoundaryEvent = ModdleElement<BpmnBoundaryEvent>;
 type BoundaryRecord = LayoutRecord & { element: BoundaryEvent };
 type RecordsByElement = Map<BpmnElement, LayoutRecord>;
-type LinkEvent = ModdleElement<BpmnFlowNode> & {
-  eventDefinitions?: BpmnElement[];
-};
-
-function isLinkEvent(
-  record: LayoutRecord,
-): record is LayoutRecord & { element: LinkEvent } {
-  return (
-    is(record.element, "bpmn:IntermediateThrowEvent") ||
-    is(record.element, "bpmn:IntermediateCatchEvent")
-  );
-}
-
 function isBoundaryRecord(record: LayoutRecord): record is BoundaryRecord {
   return record.isBoundary && is(record.element, "bpmn:BoundaryEvent");
 }
@@ -58,7 +44,6 @@ export function validateScope(
     scope,
   );
   validateBoundaryEvents(records, recordsByElement, scope);
-  validateLinks(records, scope);
 
   return context;
 }
@@ -116,51 +101,6 @@ function validateBoundaryEvents(
         record.element.id,
         "A boundary event must attach to an activity in the same scope.",
         host?.id ? [host.id] : [],
-      );
-    }
-  }
-}
-
-function validateLinks(records: LayoutRecord[], scope: BpmnElement): void {
-  const events = records.filter(isLinkEvent);
-  const links = new Map<string, LinkEvent[]>();
-
-  for (const record of events) {
-    const definition = (record.element.eventDefinitions || []).find(
-      (candidate) => {
-        return is(candidate, "bpmn:LinkEventDefinition");
-      },
-    );
-
-    if (!definition) {
-      continue;
-    }
-
-    const name = definition.name || "";
-
-    if (!links.has(name)) {
-      links.set(name, []);
-    }
-
-    getRequired(links.get(name)).push(record.element);
-  }
-
-  for (const [name, elements] of links) {
-    const catches = elements.filter((element) => {
-      return is(element, "bpmn:IntermediateCatchEvent");
-    });
-
-    // Scalengi change: a link event still waiting for its partner, or several
-    // throws towards one catch (both allowed by BPMN), no longer stop the
-    // layout. Only a name shared by several catches is ambiguous.
-    if (catches.length > 1) {
-      throw new LayoutError(
-        "INVALID_LINK_EVENT_PAIR",
-        getRequired(elements[0]).id,
-        `Link event "${name}" must have a single catch in scope "${scope.id}".`,
-        elements
-          .map((element) => element.id)
-          .filter((id): id is string => typeof id === "string"),
       );
     }
   }
