@@ -13,7 +13,7 @@ export default defineConfig({
           new URL("../../packages/react/src/style.css", import.meta.url),
         ),
       },
-      ...["core", "react", "libraries", "bpmn", "diagram-xml", "archimate", "uml"].map((name) => ({
+      ...["core", "react", "libraries", "bpmn", "layout", "diagram-xml", "archimate", "uml"].map((name) => ({
         find: new RegExp(`^@scalengi/modeling-${name}$`),
         replacement: fileURLToPath(
           new URL(

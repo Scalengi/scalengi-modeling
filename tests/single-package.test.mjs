@@ -55,6 +55,7 @@ test("one published package embeds all modules and resolves internal imports loc
       "./react",
       "./bpmn",
       "./diagram-xml",
+      "./layout",
       "./archimate",
       "./uml",
     ]) {
@@ -72,6 +73,7 @@ test("one published package embeds all modules and resolves internal imports loc
       "./bpmn",
       "./core",
       "./diagram-xml",
+      "./layout",
       "./libraries",
       "./react",
       "./style.css",

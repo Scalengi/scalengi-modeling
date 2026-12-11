@@ -22,6 +22,7 @@ const names = [
   "core",
   "libraries",
   "bpmn",
+  "layout",
   "diagram-xml",
   "archimate",
   "uml",
@@ -183,5 +184,5 @@ writeFileSync(
   ),
 );
 console.log(
-  `Un package @${owner}/modeling@${version} préparé avec les sept modules intégrés`,
+  `Un package @${owner}/modeling@${version} préparé avec les huit modules intégrés`,
 );

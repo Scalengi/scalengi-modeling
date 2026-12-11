@@ -5,6 +5,9 @@ import {
   BookOpen,
   Check,
   ChevronsUpDown,
+  MoveDown,
+  MoveRight,
+  Network,
   Expand,
   Maximize,
   Share2,
@@ -20,6 +23,7 @@ import { LibraryIcon } from "./library-icon.js";
 import { ShapeGlyph } from "./shape.js";
 import { paletteLibraries } from "./palette.js";
 import { useEditorContext } from "./provider.js";
+import type { DiagramLayoutDirection } from "./editor.js";
 export type DiagramPaletteSize = "compact" | "large";
 /** Palette entry listing the starred shapes of every library. */
 const FAVORITES = "favorites";
@@ -158,6 +162,7 @@ export function DiagramPalette({
           </AnimatedMenu>
         )}
       </div>
+      <LayoutButton libraryId={activeLibrary} />
       {grouped && (
         <select
           className="sd-library-category"
@@ -253,6 +258,64 @@ export function DiagramPalette({
         {size === "large" ? <Shrink size={15} /> : <Expand size={15} />}
       </button>
     </AnimatedSurface>
+  );
+}
+/**
+ * « Mettre en forme », next to the library choice: shown only when the host
+ * gave the active library a layout engine that handles this diagram.
+ */
+function LayoutButton({ libraryId }: { libraryId: string }) {
+  const { t } = useModelingLocale();
+  const { controller } = useEditorContext();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const menu = useMenuButton(open, setOpen);
+  if (!controller.canAutoLayout(libraryId)) return null;
+  const run = (direction: DiagramLayoutDirection) => {
+    menu.close(true);
+    setBusy(true);
+    void controller
+      .autoLayout(libraryId, direction)
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="sd-layout-menu">
+      <button
+        type="button"
+        className="sd-layout-trigger"
+        aria-label={t("Mettre en forme")}
+        title={t("Mettre en forme")}
+        disabled={controller.readOnly || busy}
+        aria-busy={busy}
+        {...menu.triggerProps}
+      >
+        <Network size={16} />
+      </button>
+      {open && (
+        <AnimatedMenu className="sd-library-options" {...menu.menuProps}>
+          <button
+            data-menu-item=""
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => run("horizontal")}
+          >
+            <MoveRight size={14} />
+            {t("De gauche à droite")}
+          </button>
+          <button
+            data-menu-item=""
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => run("vertical")}
+          >
+            <MoveDown size={14} />
+            {t("De haut en bas")}
+          </button>
+        </AnimatedMenu>
+      )}
+    </div>
   );
 }
 export function DiagramToolbar() {

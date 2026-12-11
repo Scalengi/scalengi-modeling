@@ -11,6 +11,7 @@ const modules = [
   "core",
   "libraries",
   "bpmn",
+  "layout",
   "diagram-xml",
   "archimate",
   "uml",

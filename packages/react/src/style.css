@@ -442,7 +442,8 @@
   gap: 5px;
   max-width: 100%;
 }
-.sd-library-switcher {
+.sd-library-switcher,
+.sd-layout-menu {
   position: relative;
 }
 .sd-library-current {
@@ -491,6 +492,30 @@
 }
 .sd-library-current:hover {
   background: color-mix(in srgb, var(--sd-text) 7%, var(--sd-card));
+}
+.sd-layout-trigger {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #727987;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.sd-layout-trigger:hover,
+.sd-layout-trigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--sd-text) 7%, var(--sd-card));
+}
+.sd-layout-trigger:disabled {
+  opacity: 0.5;
+}
+.sd-layout-menu .sd-library-options {
+  min-width: 200px;
 }
 .sd-library-current {
   transition:

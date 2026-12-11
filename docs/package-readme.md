@@ -56,9 +56,9 @@ active language.
 
 ## Modules and subpaths
 
-Every public API of the seven modules is available from the main entry. Subpaths
+Every public API of the eight modules is available from the main entry. Subpaths
 of **the same package** load a part on demand: `/core`, `/libraries`, `/react`,
-`/bpmn`, `/diagram-xml`, `/archimate`, `/uml`.
+`/bpmn`, `/layout`, `/diagram-xml`, `/archimate`, `/uml`.
 
 ```ts
 const { bpmnCodec } = await import("@scalengi/modeling/bpmn");

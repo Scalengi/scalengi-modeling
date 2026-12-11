@@ -7,7 +7,11 @@ export type {
 } from "./host-extension.js";
 export type { TextExtension } from "./properties.js";
 export { DiagramEditor } from "./editor.js";
-export type { DiagramEditorProps } from "./editor.js";
+export type {
+  DiagramEditorProps,
+  DiagramAutoLayout,
+  DiagramLayoutDirection,
+} from "./editor.js";
 export { DiagramWorkbench } from "./workbench.js";
 export type { DiagramWorkbenchProps } from "./workbench.js";
 export { exportDiagramSvg, exportDiagramPng } from "./image-export.js";

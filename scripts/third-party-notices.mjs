@@ -47,6 +47,22 @@ for (const folder of readdirSync(join(root, "packages"))) {
   for (const dependency of Object.keys(manifest.dependencies ?? {}))
     if (!dependency.startsWith("@scalengi/")) visit(dependency, path);
 }
+// Code copied into a package, kept under its own licence.
+const copied = [
+  {
+    name: "bpmn-auto-layout@2.0.0-alpha.2",
+    license: "MIT",
+    source: "https://github.com/bpmn-io/bpmn-auto-layout",
+    folder: "packages/layout/src/bpmn-auto-layout",
+  },
+];
+for (const { name, license, source, folder } of copied) {
+  const text = readFileSync(join(root, folder, "LICENSE"), "utf8");
+  visited.add(name);
+  notices.push(
+    `${name} (${license}), adapted in ${folder} from ${source}\nLICENSE\n${text}`,
+  );
+}
 for (const name of ["react", "react-dom"])
   visit(name, join(root, "apps/studio/package.json"));
 writeFileSync(

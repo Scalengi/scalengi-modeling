@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @scalengi/modeling-studio dev",
-    "build": "pnpm --filter @scalengi/modeling-core build && pnpm --filter @scalengi/modeling-libraries build && pnpm --filter @scalengi/modeling-bpmn build && pnpm --filter @scalengi/modeling-diagram-xml build && pnpm --filter @scalengi/modeling-archimate build && pnpm --filter @scalengi/modeling-uml build && pnpm --filter @scalengi/modeling-react build && pnpm --filter @scalengi/modeling-studio build && pnpm --filter @scalengi/modeling-demo build",
+    "build": "pnpm --filter @scalengi/modeling-core build && pnpm --filter @scalengi/modeling-libraries build && pnpm --filter @scalengi/modeling-bpmn build && pnpm --filter @scalengi/modeling-layout build && pnpm --filter @scalengi/modeling-diagram-xml build && pnpm --filter @scalengi/modeling-archimate build && pnpm --filter @scalengi/modeling-uml build && pnpm --filter @scalengi/modeling-react build && pnpm --filter @scalengi/modeling-studio build && pnpm --filter @scalengi/modeling-demo build",
     "typecheck": "pnpm build && pnpm -r typecheck",
     "test": "pnpm build && node --test tests/*.test.mjs",
     "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,css}\" \"apps/*/src/**/*.{ts,tsx,css}\" \"tests/*.{mjs,ts}\" \"tests/e2e/*.ts\" \"tests/demo/*.ts\" \"scripts/*.mjs\" \"playwright*.ts\"",
@@ -19,6 +19,7 @@
     "test:packed": "node scripts/test-packed.mjs",
     "test:release": "node scripts/test-release.mjs",
     "test:bpmn-xsd": "node scripts/test-bpmn-xsd.mjs",
+    "test:layout-reference": "node scripts/test-layout-reference.mjs",
     "version:set": "node scripts/set-version.mjs",
     "benchmark:canvas": "node scripts/benchmark-canvas.mjs",
     "demo": "pnpm --filter @scalengi/modeling-demo^... build && pnpm --filter @scalengi/modeling-demo dev",

@@ -1,0 +1,26 @@
+{
+  "name": "@scalengi/modeling-layout",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@scalengi/modeling-bpmn": "workspace:*",
+    "@scalengi/modeling-core": "workspace:*"
+  },
+  "license": "BUSL-1.1"
+}

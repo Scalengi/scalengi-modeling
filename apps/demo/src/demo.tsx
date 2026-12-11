@@ -34,9 +34,21 @@ import {
   modelingLocales,
   type ModelingLocale,
   type ModelingTranslator,
+  type DiagramAutoLayout,
   translateDiagnostic,
 } from "@scalengi/modeling-react";
 import { exampleDocument, registry } from "./document";
+/** The layout engine loads on first use, so the preview opens as fast as before. */
+const bpmnLayout: DiagramAutoLayout = {
+  canLayout: (document) =>
+    document.nodes.some((node) => node.shapeId.startsWith("bpmn:")),
+  layout: async (document, shapes, options) =>
+    (await import("@scalengi/modeling-layout")).layoutDiagram(
+      document,
+      shapes,
+      options,
+    ),
+};
 import { download, importFile, fileCodecs } from "./files";
 import {
   AUTOSAVE_DELAY_MS,
@@ -423,6 +435,7 @@ function DemoContent({
             access={{ readOnly: busy }}
             registry={registry}
             onChange={change}
+            autoLayout={{ bpmn: bpmnLayout }}
             favoriteShapeIds={favorites}
             onFavoriteShapeIdsChange={setFavorites}
             bpmnGuidance={false}

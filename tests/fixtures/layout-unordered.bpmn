@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs" targetNamespace="urn:test">
+  <collaboration id="collab"><participant id="pool" name="Customer service" processRef="proc"/></collaboration>
+  <process id="proc" isExecutable="false">
+    <laneSet id="ls">
+      <lane id="lane1" name="Front desk"><flowNodeRef>start</flowNodeRef><flowNodeRef>t1</flowNodeRef><flowNodeRef>gw</flowNodeRef><flowNodeRef>t3</flowNodeRef><flowNodeRef>end</flowNodeRef></lane>
+      <lane id="lane2" name="Specialist"><flowNodeRef>t2</flowNodeRef><flowNodeRef>t4</flowNodeRef></lane>
+    </laneSet>
+    <startEvent id="start" name="Request received"/>
+    <task id="t1" name="Qualify the request"/>
+    <exclusiveGateway id="gw" name="Simple?"/>
+    <task id="t2" name="Analyse in depth"/>
+    <task id="t4" name="Write the opinion"/>
+    <task id="t3" name="Answer the customer"/>
+    <endEvent id="end" name="Answer sent"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="t1"/>
+    <sequenceFlow id="f2" sourceRef="t1" targetRef="gw"/>
+    <sequenceFlow id="f3" name="yes" sourceRef="gw" targetRef="t3"/>
+    <sequenceFlow id="f4" name="no" sourceRef="gw" targetRef="t2"/>
+    <sequenceFlow id="f5" sourceRef="t2" targetRef="t4"/>
+    <sequenceFlow id="f6" sourceRef="t4" targetRef="t3"/>
+    <sequenceFlow id="f7" sourceRef="t3" targetRef="end"/>
+  </process>
+  <bpmndi:BPMNDiagram id="d"><bpmndi:BPMNPlane id="p" bpmnElement="collab">
+    <bpmndi:BPMNShape id="pool_di" bpmnElement="pool" isHorizontal="true"><dc:Bounds x="0" y="0" width="1100" height="500"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="lane1_di" bpmnElement="lane1" isHorizontal="true"><dc:Bounds x="30" y="0" width="1070" height="250"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="lane2_di" bpmnElement="lane2" isHorizontal="true"><dc:Bounds x="30" y="250" width="1070" height="250"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="700" y="40" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="t1_di" bpmnElement="t1"><dc:Bounds x="120" y="140" width="100" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="gw_di" bpmnElement="gw" isMarkerVisible="true"><dc:Bounds x="900" y="150" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="t2_di" bpmnElement="t2"><dc:Bounds x="500" y="400" width="100" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="t4_di" bpmnElement="t4"><dc:Bounds x="150" y="280" width="100" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="t3_di" bpmnElement="t3"><dc:Bounds x="400" y="20" width="100" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="60" y="40" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="700" y="58"/><di:waypoint x="220" y="180"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="220" y="180"/><di:waypoint x="900" y="175"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="925" y="150"/><di:waypoint x="500" y="60"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="925" y="200"/><di:waypoint x="600" y="440"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="500" y="440"/><di:waypoint x="250" y="320"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="200" y="280"/><di:waypoint x="450" y="100"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="400" y="60"/><di:waypoint x="96" y="58"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</definitions>

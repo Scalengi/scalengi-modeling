@@ -20,7 +20,7 @@ change. Decisions and their reasons are in the [ADRs](adr/README.md).
 
 ## Modules
 
-The seven modules ship in one archive, `@scalengi/modeling`. `pnpm lint`
+The eight modules ship in one archive, `@scalengi/modeling`. `pnpm lint`
 enforces who may import whom.
 
 ```mermaid
@@ -32,6 +32,8 @@ flowchart TD
   Libraries --> Core
   Codecs --> Core
   UML[uml] --> Libraries
+  Host --> Layout[layout: automatic layout]
+  Layout --> Codecs
 ```
 
 | Module | May import | Holds |
@@ -40,6 +42,7 @@ flowchart TD
 | `libraries` | `core` | Shape definitions per notation and their rules (`bpmn-rules.ts`, `grafcet.ts`, `uml-notation.ts`…) |
 | `bpmn`, `archimate`, `diagram-xml` | `core`, `@xmldom/xmldom` | Converters to and from their formats |
 | `uml` | `core`, `libraries`, `@xmldom/xmldom` | UML XMI converter |
+| `layout` | `core`, `bpmn` | Automatic BPMN layout, adapted from bpmn-auto-layout (MIT); the host passes it to the editor by library, `autoLayout={{ bpmn: bpmnAutoLayout }}` |
 | `react` | `core`, React, React Flow, `lucide-react`, `html-to-image` | Canvas, palette, properties, compositions, image export |
 
 ## From a gesture to a saved document

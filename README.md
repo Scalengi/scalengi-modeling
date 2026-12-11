@@ -85,10 +85,11 @@ and [the architecture guide](docs/architecture.md) where each kind of change goe
 | `packages/libraries` | Shape libraries and notation rules |
 | `packages/react` | Canvas, palette, properties, public commands and compositions |
 | `packages/bpmn`, `archimate`, `uml`, `diagram-xml` | File converters |
+| `packages/layout` | Automatic layout of BPMN diagrams, offered to the editor by the host |
 | `apps/demo` | Static browser preview |
 | `apps/studio` | Development and regression scenarios |
 
-The seven modules ship as one archive, `@scalengi/modeling`, with subpaths
+The eight modules ship as one archive, `@scalengi/modeling`, with subpaths
 such as `@scalengi/modeling/bpmn` for targeted loading.
 
 ## Security

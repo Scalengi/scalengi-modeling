@@ -105,7 +105,29 @@ export type DiagramEditorProps = ModelingLocaleOptions &
     decorations?: ElementDecorationSource;
     /** Guides and light snapping to nearby edges and centres while shapes move. */
     alignmentGuides?: boolean;
+    /**
+     * Automatic layout engines supplied by the host, by library id, for example
+     * `{ bpmn: bpmnAutoLayout }` with the `layout` module. The palette shows
+     * « Mettre en forme » next to the library choice when the active library
+     * has an engine that handles the document.
+     */
+    autoLayout?: Readonly<Record<string, DiagramAutoLayout>>;
   };
+/** Main reading direction of a laid-out diagram. */
+export type DiagramLayoutDirection = "horizontal" | "vertical";
+/**
+ * A layout engine: it returns the same elements, with the same ids, at new
+ * positions. The editor applies the result as one change that can be undone.
+ */
+export type DiagramAutoLayout = {
+  /** True when the engine knows how to lay out this document. */
+  canLayout: (document: DiagramDocument, registry: ShapeRegistry) => boolean;
+  layout: (
+    document: DiagramDocument,
+    registry: ShapeRegistry,
+    options: { direction: DiagramLayoutDirection },
+  ) => Promise<{ document: DiagramDocument }>;
+};
 import { paletteShapes } from "./palette.js";
 export function DiagramEditor(props: DiagramEditorProps) {
   return (
