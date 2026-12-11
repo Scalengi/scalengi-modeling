@@ -12,6 +12,7 @@ const paths = [
     "core",
     "libraries",
     "bpmn",
+    "layout",
     "diagram-xml",
     "archimate",
     "uml",

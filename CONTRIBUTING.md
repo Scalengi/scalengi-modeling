@@ -46,6 +46,7 @@ Run them in this order; CI runs the same list.
 | `pnpm test:unit` | Engine, converters, translations and the public API snapshot |
 | `pnpm test:packed` and `pnpm test:release` | The archive installs and works outside the repository |
 | `pnpm test:bpmn-xsd` | BPMN exports against the OMG schemas (needs `xmllint`) |
+| `pnpm test:layout-reference <folder>` | Automatic layout on a folder of BPMN files, such as the OMG interchange test models (not kept here) |
 | `pnpm test:e2e` and `pnpm test:demo` | Browser behaviour, desktop and mobile |
 
 Tests must leave the working tree unchanged. Documentation screenshots are

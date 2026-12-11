@@ -40,7 +40,10 @@ minimal.
 ## Notations and visuals
 
 - BPMN follows the OMG specification (`pnpm test:bpmn-xsd`). Study other tools'
-  behaviour if useful, but never copy their code, shapes or icons.
+  behaviour if useful, but never copy their code, shapes or icons. The one
+  exception is code the maintainers chose to adapt under a permissive licence,
+  kept in its own folder with its licence and listed in
+  `scripts/third-party-notices.mjs` (today: `packages/layout/src/bpmn-auto-layout`).
 - Read `docs/design` before any visual change. A new library reuses
   `ShapeDefinition.appearance` and the public tokens. White fill and neutral
   outlines by default; automatic colours only with

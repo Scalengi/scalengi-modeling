@@ -9,6 +9,7 @@ const allowedImports = {
   core: [],
   libraries: ["@scalengi/modeling-core"],
   bpmn: ["@scalengi/modeling-core", "@xmldom/xmldom"],
+  layout: ["@scalengi/modeling-core", "@scalengi/modeling-bpmn"],
   "diagram-xml": ["@scalengi/modeling-core", "@xmldom/xmldom"],
   archimate: ["@scalengi/modeling-core", "@xmldom/xmldom"],
   uml: [

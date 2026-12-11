@@ -28,6 +28,7 @@ import {
   type PropertyValue,
   uniqueDiagnostics,
   type ModelingDiagnostic,
+  type CodecResult,
 } from "@scalengi/modeling-core";
 const flowTypes = new Set([
   "bpmn:StartEvent",
@@ -398,6 +399,644 @@ function fitBands(
       lane.size = { ...lane.size, width: right - left - config.headerSize };
     }
   }
+}
+/**
+ * The BPMN model of a document, as the encoder builds it before writing XML:
+ * elements linked to each other, with their diagram information. `elements`
+ * maps each node and link id to the BPMN element written for it.
+ */
+function buildModel(doc: DiagramDocument, registry: ShapeRegistry) {
+  validateDocument(doc, registry);
+  if (!doc.nodes.length)
+    throw new ModelingError(
+      "bpmn.no-elements-to-export",
+      "Aucun élément BPMN à exporter",
+    );
+  const issues = semanticIssues(doc, registry);
+  if (issues.length)
+    throw new ModelingError("bpmn.export-refused", "Export BPMN : {reason}", {
+      reason: issues[0]!.message,
+    });
+  const moddle = new BpmnXmlGraph();
+  const elementOf = new Map<string, Element>();
+  const make = (type: string, attrs: Record<string, unknown>) =>
+    moddle.create(type, attrs);
+  const pools = doc.nodes.filter(
+    (n) => registry.get(n.shapeId)?.semanticType === poolType,
+  );
+  const processes: Element[] = [],
+    participants: Element[] = [],
+    shapes: Element[] = [],
+    byId = new Map<string, Element>(),
+    owners = new Map<string, Element>(),
+    lanes = new Map<string, Element>();
+  const docs = (text: unknown) =>
+    typeof text === "string" && text
+      ? [make("bpmn:Documentation", { text })]
+      : undefined;
+  let counter = 0;
+  // Colors chosen in Scalengi travel as BPMN in Color; a text color needs
+  // the text's own diagram element, written without bounds when the text
+  // stays where other modelers put it.
+  const colorsOf = (fill?: string, stroke?: string, text?: string) =>
+    fill || stroke || text
+      ? {
+          ...(fill ? { fill } : {}),
+          ...(stroke ? { stroke } : {}),
+          ...(text ? { text } : {}),
+        }
+      : undefined;
+  const labelDi = (bounds?: Element, text?: string) =>
+    bounds || text
+      ? make("bpmndi:BPMNLabel", {
+          bounds,
+          $colors: colorsOf(undefined, undefined, text),
+        })
+      : undefined;
+  const di = (n: DiagramNode, el: Element) =>
+    shapes.push(
+      make("bpmndi:BPMNShape", {
+        id: `Shape_${++counter}`,
+        bpmnElement: el,
+        // A lane follows its pool's layout.
+        isHorizontal: [poolType, laneType].includes(el.$type)
+          ? !isVerticalContainer(doc, registry, n)
+          : undefined,
+        isExpanded:
+          el.$type === "bpmn:SubProcess"
+            ? !!registry.get(n.shapeId)?.container ||
+              n.properties["bpmn:isExpanded"] === true
+            : undefined,
+        bounds: make("dc:Bounds", { ...n.position, ...n.size }),
+        // Text moved from under its symbol says where it sits; otherwise
+        // other modelers place it under the symbol, as Scalengi does.
+        label: labelDi(
+          n.label && n.labelOffset && hasOuterCaption(registry, n)
+            ? make("dc:Bounds", captionBounds(n))
+            : undefined,
+          n.label ? n.style?.textColor : undefined,
+        ),
+        $colors: colorsOf(n.style?.fill, n.style?.stroke),
+      }),
+    );
+  const makeProcess = (id: string, name: string, documentation?: unknown) => {
+    const p = make("bpmn:Process", {
+      id,
+      name,
+      isExecutable: false,
+      flowElements: [],
+      documentation: docs(documentation),
+    });
+    processes.push(p);
+    return p;
+  };
+  // With pools, annotations and groups drawn outside them belong to the
+  // collaboration; only flow elements need the synthetic participant.
+  const free = doc.nodes.filter(
+    (n) =>
+      ![poolType, laneType].includes(
+        registry.get(n.shapeId)?.semanticType ?? "",
+      ) &&
+      !(
+        pools.length &&
+        artifactTypes.has(registry.get(n.shapeId)?.semanticType ?? "")
+      ) &&
+      !poolFor(doc, n, registry),
+  );
+  const collaborationArtifacts: Element[] = [];
+  const categories: Element[] = [];
+  const freeProcess =
+    !pools.length || free.length
+      ? makeProcess("Process_Free", doc.title)
+      : undefined;
+  for (const [i, pool] of pools.entries()) {
+    const process = makeProcess(
+      `Process_${i + 1}`,
+      String(pool.properties["bpmn:processName"] || pool.label || doc.title),
+      pool.properties["bpmn:processDocumentation"],
+    );
+    owners.set(pool.id, process);
+    const participant = make(poolType, {
+      id: `Participant_${i + 1}`,
+      name: pool.label || undefined,
+      processRef: process,
+      documentation: docs(pool.properties["bpmn:documentation"]),
+    });
+    participants.push(participant);
+    byId.set(pool.id, participant);
+    elementOf.set(pool.id, participant);
+    di(pool, participant);
+  }
+  if (pools.length && freeProcess)
+    participants.push(
+      make(poolType, {
+        id: "Participant_Free",
+        name: "Éléments BPMN hors pool",
+        processRef: freeProcess,
+      }),
+    );
+  const placements: { node: DiagramNode; el: Element; artifact: boolean }[] =
+    [];
+  for (const [i, node] of doc.nodes.entries()) {
+    const type = registry.get(node.shapeId)?.semanticType;
+    if (type === poolType) continue;
+    if (
+      !type ||
+      (!flowTypes.has(type) && type !== laneType && !artifactTypes.has(type))
+    )
+      throw new ModelingError(
+        "bpmn.shape-not-exportable-shape",
+        "La forme {shapeId} n'est pas une forme BPMN exportable.",
+        { shapeId: node.shapeId },
+      );
+    const pool = poolFor(doc, node, registry);
+    const atCollaboration = !pool && pools.length > 0;
+    const process = pool ? owners.get(pool.id)! : freeProcess;
+    if (process && !(atCollaboration && artifactTypes.has(type)))
+      owners.set(node.id, process);
+    const attrs: Record<string, unknown> = {
+      id: `Node_${i + 1}`,
+      name: artifactTypes.has(type) ? undefined : node.label || undefined,
+      documentation: docs(node.properties["bpmn:documentation"]),
+    };
+    if (type === "bpmn:TextAnnotation") attrs.text = node.label;
+    if (type === "bpmn:Group" && node.label) {
+      // A group's label is the value of the category it stands for.
+      const value = make("bpmn:CategoryValue", {
+        id: `CategoryValue_${i + 1}`,
+        value: node.label,
+      });
+      categories.push(
+        make("bpmn:Category", {
+          id: `Category_${i + 1}`,
+          categoryValue: [value],
+        }),
+      );
+      attrs.categoryValueRef = value;
+    }
+    if (type === "bpmn:DataObjectReference") {
+      const data = make("bpmn:DataObject", { id: `DataObject_${i + 1}` });
+      placements.push({ node, el: data, artifact: false });
+      attrs.dataObjectRef = data;
+    }
+    if (isActivity(type)) {
+      if (node.properties["bpmn:isForCompensation"] !== undefined)
+        attrs.isForCompensation = Boolean(
+          node.properties["bpmn:isForCompensation"],
+        );
+      if (node.properties["bpmn:implementation"])
+        attrs.implementation = String(node.properties["bpmn:implementation"]);
+      const loop = node.properties["bpmn:loop"],
+        expression = node.properties["bpmn:loopExpression"];
+      if (loop === "standard")
+        attrs.loopCharacteristics = make("bpmn:StandardLoopCharacteristics", {
+          testBefore: Boolean(node.properties["bpmn:testBefore"]),
+          loopCondition: expression
+            ? make("bpmn:FormalExpression", { body: String(expression) })
+            : undefined,
+        });
+      else if (loop === "parallel" || loop === "sequential")
+        attrs.loopCharacteristics = make(
+          "bpmn:MultiInstanceLoopCharacteristics",
+          {
+            isSequential: loop === "sequential",
+            loopCardinality: expression
+              ? make("bpmn:FormalExpression", { body: String(expression) })
+              : undefined,
+          },
+        );
+      else if (loop)
+        throw new ModelingError(
+          "bpmn.invalid-loop-type",
+          "Type de boucle BPMN invalide",
+        );
+    }
+    if (type.endsWith("Gateway") && node.properties["bpmn:gatewayDirection"]) {
+      const direction = String(node.properties["bpmn:gatewayDirection"]);
+      if (
+        !["Unspecified", "Converging", "Diverging", "Mixed"].includes(direction)
+      )
+        throw new ModelingError(
+          "bpmn.invalid-gateway-direction",
+          "Direction de passerelle invalide",
+        );
+      attrs.gatewayDirection = direction;
+    }
+    if (
+      type === "bpmn:SubProcess" &&
+      node.properties["bpmn:triggeredByEvent"] === true
+    )
+      attrs.triggeredByEvent = true;
+    if (type === "bpmn:CallActivity" && node.properties["bpmn:calledElement"]) {
+      const called = String(node.properties["bpmn:calledElement"]);
+      if (!calledElementPattern.test(called))
+        throw new ModelingError(
+          "bpmn.called-process-invalid-identifier",
+          "Processus appelé : identifiant BPMN invalide",
+        );
+      attrs.calledElement = called;
+    }
+    if (type === "bpmn:BoundaryEvent") {
+      if (!node.attachedToId)
+        throw new ModelingError(
+          "bpmn.boundary-event-must-have-host-activity",
+          "Un événement attaché doit avoir une activité hôte",
+        );
+      // Interrupting is the BPMN default; only the exception is written.
+      if (node.properties["bpmn:cancelActivity"] === "false")
+        attrs.cancelActivity = false;
+    }
+    if (type === "bpmn:ScriptTask") {
+      if (node.properties["bpmn:scriptFormat"])
+        attrs.scriptFormat = String(node.properties["bpmn:scriptFormat"]);
+      if (node.properties["bpmn:script"])
+        attrs.script = String(node.properties["bpmn:script"]);
+    }
+    const eventType = registry.get(node.shapeId)?.eventDefinition;
+    if (eventType) {
+      const definition: Record<string, unknown> = {};
+      if (eventType === "bpmn:TimerEventDefinition") {
+        const key = String(node.properties["bpmn:timerKind"] || "timeDuration");
+        if (!["timeDate", "timeDuration", "timeCycle"].includes(key))
+          throw new ModelingError(
+            "bpmn.invalid-time-expression",
+            "Expression temporelle invalide",
+          );
+        if (node.properties["bpmn:expression"])
+          definition[key] = make("bpmn:FormalExpression", {
+            body: String(node.properties["bpmn:expression"]),
+          });
+      }
+      if (eventType === "bpmn:ConditionalEventDefinition")
+        definition.condition = make("bpmn:FormalExpression", {
+          body: String(node.properties["bpmn:expression"] ?? ""),
+        });
+      if (eventType === "bpmn:LinkEventDefinition")
+        definition.name = String(
+          node.properties["bpmn:linkName"] || node.label || "Lien",
+        );
+      attrs.eventDefinitions = [make(eventType, definition)];
+    }
+    const el = make(type, attrs);
+    byId.set(node.id, el);
+    elementOf.set(node.id, el);
+    di(node, el);
+    if (type === laneType) {
+      lanes.set(node.id, el);
+      el.flowNodeRef = [];
+      if (!elements(process!, "laneSets").length)
+        process!.laneSets = [
+          make("bpmn:LaneSet", { id: `LaneSet_${i + 1}`, lanes: [] }),
+        ];
+      elements(elements(process!, "laneSets")[0]!, "lanes").push(el);
+    } else placements.push({ node, el, artifact: artifactTypes.has(type) });
+  }
+  // Content of an expanded sub-process is written inside it; the rest goes
+  // to its process, or to the collaboration for artifacts outside pools.
+  const subProcessOf = (node: DiagramNode): Element | undefined => {
+    const seen = new Set<string>();
+    let parent = doc.nodes.find((n) => n.id === node.parentId);
+    while (parent && !seen.has(parent.id)) {
+      seen.add(parent.id);
+      const definition = registry.get(parent.shapeId);
+      if (
+        definition?.semanticType === "bpmn:SubProcess" &&
+        definition.container
+      )
+        return byId.get(parent.id);
+      parent = doc.nodes.find((n) => n.id === parent!.parentId);
+    }
+    return undefined;
+  };
+  for (const { node, el, artifact } of placements) {
+    const owner = subProcessOf(node) ?? owners.get(node.id);
+    if (artifact)
+      (owner
+        ? ((owner.artifacts ??= []) as Element[])
+        : collaborationArtifacts
+      ).push(el);
+    else ((owner!.flowElements ??= []) as Element[]).push(el);
+  }
+  for (const node of doc.nodes)
+    if (node.attachedToId) {
+      const host = byId.get(node.attachedToId);
+      if (!host || !isActivity(host.$type))
+        throw new ModelingError(
+          "bpmn.boundary-event-must-have-host-activity",
+          "Un événement attaché doit avoir une activité hôte",
+        );
+      byId.get(node.id)!.attachedToRef = host;
+    }
+  // Lanes reference flow nodes only; data and artifacts are not flow nodes.
+  for (const node of doc.nodes)
+    if (
+      node.parentId &&
+      lanes.has(node.parentId) &&
+      !dataTypes.has(byId.get(node.id)!.$type) &&
+      !artifactTypes.has(byId.get(node.id)!.$type)
+    )
+      elements(lanes.get(node.parentId)!, "flowNodeRef").push(
+        byId.get(node.id)!,
+      );
+  const messageFlows: Element[] = [];
+  for (const [i, edge] of doc.edges.entries()) {
+    const source = byId.get(edge.sourceNodeId)!,
+      target = byId.get(edge.targetNodeId)!;
+    const sourceProcess = owners.get(edge.sourceNodeId),
+      targetProcess = owners.get(edge.targetNodeId);
+    const a = doc.nodes.find((n) => n.id === edge.sourceNodeId)!,
+      b = doc.nodes.find((n) => n.id === edge.targetNodeId)!;
+    const edgeDi = (el: Element) => {
+      elementOf.set(edge.id, el);
+      // The drawn route: precise ends, bend points and orthogonal corners.
+      const route = edgeRoute(registry, edge, a, b);
+      const round = (v: number) => Math.round(v * 100) / 100;
+      // A text moved from the middle of the line says where it sits.
+      const box =
+        edge.label && edge.labelPosition
+          ? estimateLinkLabelBox(edge.label)
+          : undefined;
+      const center = box && linkLabelCenter(route, edge.labelPosition, box);
+      shapes.push(
+        make("bpmndi:BPMNEdge", {
+          id: `Edge_${i + 1}`,
+          bpmnElement: el,
+          waypoint: route.points.map((point) =>
+            make("dc:Point", { x: round(point.x), y: round(point.y) }),
+          ),
+          label: labelDi(
+            box && center
+              ? make("dc:Bounds", {
+                  x: round(center.x - box.width / 2),
+                  y: round(center.y - box.height / 2),
+                  width: box.width,
+                  height: box.height,
+                })
+              : undefined,
+            edge.label ? edge.style?.textColor : undefined,
+          ),
+          $colors: colorsOf(undefined, edge.style?.stroke),
+        }),
+      );
+    };
+    if (dataTypes.has(source.$type) || dataTypes.has(target.$type)) {
+      const reading = dataTypes.has(source.$type);
+      const activity = reading ? target : source,
+        data = reading ? source : target;
+      if (dataTypes.has(activity.$type))
+        throw new ModelingError(
+          "bpmn.two-data-items-cannot-connect-directly",
+          "Deux données ne se relient pas directement",
+        );
+      // The schema requires a target for an input: a placeholder property
+      // of the reading element, as other BPMN modelers write it.
+      const placeholder = reading
+        ? make("bpmn:Property", {
+            id: `Property_${i + 1}`,
+            name: "__targetRef_placeholder",
+          })
+        : undefined;
+      if (placeholder)
+        ((activity.property ??= []) as Element[]).push(placeholder);
+      const association = make(
+        reading ? "bpmn:DataInputAssociation" : "bpmn:DataOutputAssociation",
+        {
+          id: `DataAssociation_${i + 1}`,
+          ...(reading
+            ? { sourceRef: data, targetRef: placeholder }
+            : { targetRef: data }),
+        },
+      );
+      const key = reading ? "dataInputAssociation" : "dataOutputAssociation";
+      ((activity[key] ??= []) as Element[]).push(association);
+      edgeDi(association);
+      continue;
+    }
+    const compensates =
+      source.$type === "bpmn:BoundaryEvent" &&
+      registry.get(a.shapeId)?.eventDefinition === compensation;
+    if (
+      compensates ||
+      artifactTypes.has(source.$type) ||
+      artifactTypes.has(target.$type)
+    ) {
+      if (source.$type === "bpmn:Group" || target.$type === "bpmn:Group")
+        throw new ModelingError(
+          "bpmn.group-cannot-connected",
+          "Un groupe ne se relie pas",
+        );
+      if (compensates && target.isForCompensation !== true)
+        throw new ModelingError(
+          "bpmn.compensation-connects-to-compensation-activity",
+          "Une compensation se relie à une activité de compensation",
+        );
+      const association = make("bpmn:Association", {
+        id: `Association_${i + 1}`,
+        sourceRef: source,
+        targetRef: target,
+        // The compensation handler is reached in one direction only.
+        associationDirection: compensates ? "One" : undefined,
+      });
+      // Inside one process it stays there; otherwise it is drawn across
+      // participants and belongs to the collaboration.
+      const inner = subProcessOf(a);
+      const owner =
+        inner && inner === subProcessOf(b)
+          ? inner
+          : sourceProcess && sourceProcess === targetProcess
+            ? sourceProcess
+            : !pools.length
+              ? freeProcess!
+              : undefined;
+      (
+        (owner ? (owner.artifacts ??= []) : collaborationArtifacts) as Element[]
+      ).push(association);
+      edgeDi(association);
+      continue;
+    }
+    const kind =
+      edge.kind === "default"
+        ? sourceProcess !== targetProcess
+          ? "message"
+          : "sequence"
+        : edge.kind;
+    if (!["sequence", "message"].includes(kind))
+      throw new ModelingError(
+        "bpmn.unsupported-link-type",
+        "Type de lien BPMN non pris en charge",
+      );
+    if (source.$type === laneType || target.$type === laneType)
+      throw new ModelingError(
+        "bpmn.lane-cannot-flow-endpoint",
+        "Un couloir ne peut pas être une extrémité de flux",
+      );
+    if (kind === "sequence") {
+      if (
+        sourceProcess !== targetProcess ||
+        source.$type === poolType ||
+        target.$type === poolType
+      )
+        throw new ModelingError(
+          "bpmn.sequence-flow-must-stay-in-its",
+          "Un flux de séquence doit rester dans son processus ; utilisez un flux de message entre pools.",
+        );
+      if (subProcessOf(a) !== subProcessOf(b))
+        throw new ModelingError(
+          "bpmn.sequence-flow-stays-inside-its-sub",
+          "Un flux de séquence reste dans son sous-processus.",
+        );
+      if (
+        target.$type === "bpmn:StartEvent" ||
+        source.$type === "bpmn:EndEvent"
+      )
+        throw new ModelingError(
+          "bpmn.invalid-sequence-flow-for-start-or",
+          "Flux de séquence invalide pour un événement de début ou de fin",
+        );
+    } else if (sourceProcess === targetProcess || !pools.length)
+      throw new ModelingError(
+        "bpmn.message-flow-must-connect-two-different",
+        "Un flux de message doit relier deux participants différents",
+      );
+    const condition = edge.properties["bpmn:condition"];
+    const isDefault = edge.properties["bpmn:default"] === true;
+    if (
+      (condition || isDefault) &&
+      (kind !== "sequence" ||
+        (!isActivity(source.$type) &&
+          ![
+            "bpmn:ExclusiveGateway",
+            "bpmn:InclusiveGateway",
+            "bpmn:ComplexGateway",
+          ].includes(source.$type)))
+    )
+      throw new ModelingError(
+        "bpmn.condition-default-flow-not-allowed-for",
+        "Condition/flux par défaut non autorisé pour cette source",
+      );
+    if (condition && isDefault)
+      throw new ModelingError(
+        "bpmn.default-flow-cannot-have-condition",
+        "Un flux par défaut ne peut pas avoir de condition",
+      );
+    const el = make(
+      kind === "message" ? "bpmn:MessageFlow" : "bpmn:SequenceFlow",
+      {
+        id: `Flow_${i + 1}`,
+        name: edge.label || undefined,
+        sourceRef: source,
+        targetRef: target,
+        documentation: docs(edge.properties["bpmn:documentation"]),
+        ...(condition
+          ? {
+              conditionExpression: make("bpmn:FormalExpression", {
+                body: String(condition),
+                language:
+                  edge.properties["bpmn:conditionLanguage"] || undefined,
+              }),
+            }
+          : {}),
+      },
+    );
+    if (isDefault) {
+      if (source.default)
+        throw new ModelingError(
+          "bpmn.source-can-only-have-one-default",
+          "Une source ne peut avoir qu’un flux par défaut",
+        );
+      source.default = el;
+    }
+    if (kind === "message") messageFlows.push(el);
+    else {
+      ((subProcessOf(a) ?? sourceProcess!).flowElements ??= []).push(el);
+      ((source.outgoing ??= []) as Element[]).push(el);
+      ((target.incoming ??= []) as Element[]).push(el);
+    }
+    edgeDi(el);
+  }
+  const collaboration = pools.length
+    ? make("bpmn:Collaboration", {
+        id: "Collaboration_1",
+        name: doc.title,
+        participants,
+        messageFlows,
+        artifacts: collaborationArtifacts.length
+          ? collaborationArtifacts
+          : undefined,
+      })
+    : undefined;
+  // A synthetic participant preserves uncontained BPMN nodes when a collaboration also has explicit pools.
+  if (pools.length && freeProcess && free.length) {
+    const x = Math.min(...free.map((n) => n.position.x)) - 40,
+      y = Math.min(...free.map((n) => n.position.y)) - 20;
+    shapes.push(
+      make("bpmndi:BPMNShape", {
+        id: "Shape_Free",
+        bpmnElement: participants.at(-1),
+        isHorizontal: true,
+        bounds: make("dc:Bounds", {
+          x,
+          y,
+          width:
+            Math.max(...free.map((n) => n.position.x + n.size.width)) - x + 20,
+          height:
+            Math.max(...free.map((n) => n.position.y + n.size.height)) - y + 20,
+        }),
+      }),
+    );
+  }
+  const defs = make("bpmn:Definitions", {
+    id: "Definitions_1",
+    targetNamespace: "https://scalengi.com/diagram/bpmn",
+    rootElements: [
+      ...categories,
+      ...processes,
+      ...(collaboration ? [collaboration] : []),
+    ],
+    diagrams: [
+      make("bpmndi:BPMNDiagram", {
+        id: "Diagram_1",
+        plane: make("bpmndi:BPMNPlane", {
+          id: "Plane_1",
+          bpmnElement: collaboration ?? freeProcess,
+          planeElement: shapes,
+        }),
+      }),
+    ],
+  });
+  return {
+    defs,
+    elementOf,
+    warnings: [
+      diagnostic(
+        "bpmn.descriptive-non-executable-export-scalengi-styles",
+        "Export descriptif non exécutable. Les couleurs sont reprises ; les autres styles et les propriétés métier Scalengi ne sont pas inclus.",
+      ),
+      ...(doc.nodes.some(
+        (n) =>
+          n.attachedToId &&
+          registry.get(n.shapeId)?.eventDefinition !== compensation &&
+          !doc.edges.some(
+            (e) => e.sourceNodeId === n.id && e.kind !== "message",
+          ),
+      )
+        ? [
+            diagnostic(
+              "bpmn.boundary-event-without-outgoing-flow",
+              "Un événement attaché n’a pas encore de flux sortant : la norme BPMN en demande un.",
+            ),
+          ]
+        : []),
+      ...(pools.length && free.length
+        ? [
+            diagnostic(
+              "bpmn.elements-outside-pools-grouped",
+              "Les éléments BPMN hors pool sont regroupés dans un participant distinct à l’export.",
+            ),
+          ]
+        : []),
+    ],
+  };
 }
 export const bpmnCodec: DiagramCodec = {
   id: "bpmn",
@@ -1003,648 +1642,38 @@ export const bpmnCodec: DiagramCodec = {
     };
   },
   async encode(doc, registry) {
-    validateDocument(doc, registry);
-    if (!doc.nodes.length)
-      throw new ModelingError(
-        "bpmn.no-elements-to-export",
-        "Aucun élément BPMN à exporter",
-      );
-    const issues = semanticIssues(doc, registry);
-    if (issues.length)
-      throw new ModelingError("bpmn.export-refused", "Export BPMN : {reason}", {
-        reason: issues[0]!.message,
-      });
-    const moddle = new BpmnXmlGraph();
-    const make = (type: string, attrs: Record<string, unknown>) =>
-      moddle.create(type, attrs);
-    const pools = doc.nodes.filter(
-      (n) => registry.get(n.shapeId)?.semanticType === poolType,
-    );
-    const processes: Element[] = [],
-      participants: Element[] = [],
-      shapes: Element[] = [],
-      byId = new Map<string, Element>(),
-      owners = new Map<string, Element>(),
-      lanes = new Map<string, Element>();
-    const docs = (text: unknown) =>
-      typeof text === "string" && text
-        ? [make("bpmn:Documentation", { text })]
-        : undefined;
-    let counter = 0;
-    // Colors chosen in Scalengi travel as BPMN in Color; a text color needs
-    // the text's own diagram element, written without bounds when the text
-    // stays where other modelers put it.
-    const colorsOf = (fill?: string, stroke?: string, text?: string) =>
-      fill || stroke || text
-        ? {
-            ...(fill ? { fill } : {}),
-            ...(stroke ? { stroke } : {}),
-            ...(text ? { text } : {}),
-          }
-        : undefined;
-    const labelDi = (bounds?: Element, text?: string) =>
-      bounds || text
-        ? make("bpmndi:BPMNLabel", {
-            bounds,
-            $colors: colorsOf(undefined, undefined, text),
-          })
-        : undefined;
-    const di = (n: DiagramNode, el: Element) =>
-      shapes.push(
-        make("bpmndi:BPMNShape", {
-          id: `Shape_${++counter}`,
-          bpmnElement: el,
-          // A lane follows its pool's layout.
-          isHorizontal: [poolType, laneType].includes(el.$type)
-            ? !isVerticalContainer(doc, registry, n)
-            : undefined,
-          isExpanded:
-            el.$type === "bpmn:SubProcess"
-              ? !!registry.get(n.shapeId)?.container ||
-                n.properties["bpmn:isExpanded"] === true
-              : undefined,
-          bounds: make("dc:Bounds", { ...n.position, ...n.size }),
-          // Text moved from under its symbol says where it sits; otherwise
-          // other modelers place it under the symbol, as Scalengi does.
-          label: labelDi(
-            n.label && n.labelOffset && hasOuterCaption(registry, n)
-              ? make("dc:Bounds", captionBounds(n))
-              : undefined,
-            n.label ? n.style?.textColor : undefined,
-          ),
-          $colors: colorsOf(n.style?.fill, n.style?.stroke),
-        }),
-      );
-    const makeProcess = (id: string, name: string, documentation?: unknown) => {
-      const p = make("bpmn:Process", {
-        id,
-        name,
-        isExecutable: false,
-        flowElements: [],
-        documentation: docs(documentation),
-      });
-      processes.push(p);
-      return p;
-    };
-    // With pools, annotations and groups drawn outside them belong to the
-    // collaboration; only flow elements need the synthetic participant.
-    const free = doc.nodes.filter(
-      (n) =>
-        ![poolType, laneType].includes(
-          registry.get(n.shapeId)?.semanticType ?? "",
-        ) &&
-        !(
-          pools.length &&
-          artifactTypes.has(registry.get(n.shapeId)?.semanticType ?? "")
-        ) &&
-        !poolFor(doc, n, registry),
-    );
-    const collaborationArtifacts: Element[] = [];
-    const categories: Element[] = [];
-    const freeProcess =
-      !pools.length || free.length
-        ? makeProcess("Process_Free", doc.title)
-        : undefined;
-    for (const [i, pool] of pools.entries()) {
-      const process = makeProcess(
-        `Process_${i + 1}`,
-        String(pool.properties["bpmn:processName"] || pool.label || doc.title),
-        pool.properties["bpmn:processDocumentation"],
-      );
-      owners.set(pool.id, process);
-      const participant = make(poolType, {
-        id: `Participant_${i + 1}`,
-        name: pool.label || undefined,
-        processRef: process,
-        documentation: docs(pool.properties["bpmn:documentation"]),
-      });
-      participants.push(participant);
-      byId.set(pool.id, participant);
-      di(pool, participant);
-    }
-    if (pools.length && freeProcess)
-      participants.push(
-        make(poolType, {
-          id: "Participant_Free",
-          name: "Éléments BPMN hors pool",
-          processRef: freeProcess,
-        }),
-      );
-    const placements: { node: DiagramNode; el: Element; artifact: boolean }[] =
-      [];
-    for (const [i, node] of doc.nodes.entries()) {
-      const type = registry.get(node.shapeId)?.semanticType;
-      if (type === poolType) continue;
-      if (
-        !type ||
-        (!flowTypes.has(type) && type !== laneType && !artifactTypes.has(type))
-      )
-        throw new ModelingError(
-          "bpmn.shape-not-exportable-shape",
-          "La forme {shapeId} n'est pas une forme BPMN exportable.",
-          { shapeId: node.shapeId },
-        );
-      const pool = poolFor(doc, node, registry);
-      const atCollaboration = !pool && pools.length > 0;
-      const process = pool ? owners.get(pool.id)! : freeProcess;
-      if (process && !(atCollaboration && artifactTypes.has(type)))
-        owners.set(node.id, process);
-      const attrs: Record<string, unknown> = {
-        id: `Node_${i + 1}`,
-        name: artifactTypes.has(type) ? undefined : node.label || undefined,
-        documentation: docs(node.properties["bpmn:documentation"]),
-      };
-      if (type === "bpmn:TextAnnotation") attrs.text = node.label;
-      if (type === "bpmn:Group" && node.label) {
-        // A group's label is the value of the category it stands for.
-        const value = make("bpmn:CategoryValue", {
-          id: `CategoryValue_${i + 1}`,
-          value: node.label,
-        });
-        categories.push(
-          make("bpmn:Category", {
-            id: `Category_${i + 1}`,
-            categoryValue: [value],
-          }),
-        );
-        attrs.categoryValueRef = value;
-      }
-      if (type === "bpmn:DataObjectReference") {
-        const data = make("bpmn:DataObject", { id: `DataObject_${i + 1}` });
-        placements.push({ node, el: data, artifact: false });
-        attrs.dataObjectRef = data;
-      }
-      if (isActivity(type)) {
-        if (node.properties["bpmn:isForCompensation"] !== undefined)
-          attrs.isForCompensation = Boolean(
-            node.properties["bpmn:isForCompensation"],
-          );
-        if (node.properties["bpmn:implementation"])
-          attrs.implementation = String(node.properties["bpmn:implementation"]);
-        const loop = node.properties["bpmn:loop"],
-          expression = node.properties["bpmn:loopExpression"];
-        if (loop === "standard")
-          attrs.loopCharacteristics = make("bpmn:StandardLoopCharacteristics", {
-            testBefore: Boolean(node.properties["bpmn:testBefore"]),
-            loopCondition: expression
-              ? make("bpmn:FormalExpression", { body: String(expression) })
-              : undefined,
-          });
-        else if (loop === "parallel" || loop === "sequential")
-          attrs.loopCharacteristics = make(
-            "bpmn:MultiInstanceLoopCharacteristics",
-            {
-              isSequential: loop === "sequential",
-              loopCardinality: expression
-                ? make("bpmn:FormalExpression", { body: String(expression) })
-                : undefined,
-            },
-          );
-        else if (loop)
-          throw new ModelingError(
-            "bpmn.invalid-loop-type",
-            "Type de boucle BPMN invalide",
-          );
-      }
-      if (
-        type.endsWith("Gateway") &&
-        node.properties["bpmn:gatewayDirection"]
-      ) {
-        const direction = String(node.properties["bpmn:gatewayDirection"]);
-        if (
-          !["Unspecified", "Converging", "Diverging", "Mixed"].includes(
-            direction,
-          )
-        )
-          throw new ModelingError(
-            "bpmn.invalid-gateway-direction",
-            "Direction de passerelle invalide",
-          );
-        attrs.gatewayDirection = direction;
-      }
-      if (
-        type === "bpmn:SubProcess" &&
-        node.properties["bpmn:triggeredByEvent"] === true
-      )
-        attrs.triggeredByEvent = true;
-      if (
-        type === "bpmn:CallActivity" &&
-        node.properties["bpmn:calledElement"]
-      ) {
-        const called = String(node.properties["bpmn:calledElement"]);
-        if (!calledElementPattern.test(called))
-          throw new ModelingError(
-            "bpmn.called-process-invalid-identifier",
-            "Processus appelé : identifiant BPMN invalide",
-          );
-        attrs.calledElement = called;
-      }
-      if (type === "bpmn:BoundaryEvent") {
-        if (!node.attachedToId)
-          throw new ModelingError(
-            "bpmn.boundary-event-must-have-host-activity",
-            "Un événement attaché doit avoir une activité hôte",
-          );
-        // Interrupting is the BPMN default; only the exception is written.
-        if (node.properties["bpmn:cancelActivity"] === "false")
-          attrs.cancelActivity = false;
-      }
-      if (type === "bpmn:ScriptTask") {
-        if (node.properties["bpmn:scriptFormat"])
-          attrs.scriptFormat = String(node.properties["bpmn:scriptFormat"]);
-        if (node.properties["bpmn:script"])
-          attrs.script = String(node.properties["bpmn:script"]);
-      }
-      const eventType = registry.get(node.shapeId)?.eventDefinition;
-      if (eventType) {
-        const definition: Record<string, unknown> = {};
-        if (eventType === "bpmn:TimerEventDefinition") {
-          const key = String(
-            node.properties["bpmn:timerKind"] || "timeDuration",
-          );
-          if (!["timeDate", "timeDuration", "timeCycle"].includes(key))
-            throw new ModelingError(
-              "bpmn.invalid-time-expression",
-              "Expression temporelle invalide",
-            );
-          if (node.properties["bpmn:expression"])
-            definition[key] = make("bpmn:FormalExpression", {
-              body: String(node.properties["bpmn:expression"]),
-            });
-        }
-        if (eventType === "bpmn:ConditionalEventDefinition")
-          definition.condition = make("bpmn:FormalExpression", {
-            body: String(node.properties["bpmn:expression"] ?? ""),
-          });
-        if (eventType === "bpmn:LinkEventDefinition")
-          definition.name = String(
-            node.properties["bpmn:linkName"] || node.label || "Lien",
-          );
-        attrs.eventDefinitions = [make(eventType, definition)];
-      }
-      const el = make(type, attrs);
-      byId.set(node.id, el);
-      di(node, el);
-      if (type === laneType) {
-        lanes.set(node.id, el);
-        el.flowNodeRef = [];
-        if (!elements(process!, "laneSets").length)
-          process!.laneSets = [
-            make("bpmn:LaneSet", { id: `LaneSet_${i + 1}`, lanes: [] }),
-          ];
-        elements(elements(process!, "laneSets")[0]!, "lanes").push(el);
-      } else placements.push({ node, el, artifact: artifactTypes.has(type) });
-    }
-    // Content of an expanded sub-process is written inside it; the rest goes
-    // to its process, or to the collaboration for artifacts outside pools.
-    const subProcessOf = (node: DiagramNode): Element | undefined => {
-      const seen = new Set<string>();
-      let parent = doc.nodes.find((n) => n.id === node.parentId);
-      while (parent && !seen.has(parent.id)) {
-        seen.add(parent.id);
-        const definition = registry.get(parent.shapeId);
-        if (
-          definition?.semanticType === "bpmn:SubProcess" &&
-          definition.container
-        )
-          return byId.get(parent.id);
-        parent = doc.nodes.find((n) => n.id === parent!.parentId);
-      }
-      return undefined;
-    };
-    for (const { node, el, artifact } of placements) {
-      const owner = subProcessOf(node) ?? owners.get(node.id);
-      if (artifact)
-        (owner
-          ? ((owner.artifacts ??= []) as Element[])
-          : collaborationArtifacts
-        ).push(el);
-      else ((owner!.flowElements ??= []) as Element[]).push(el);
-    }
-    for (const node of doc.nodes)
-      if (node.attachedToId) {
-        const host = byId.get(node.attachedToId);
-        if (!host || !isActivity(host.$type))
-          throw new ModelingError(
-            "bpmn.boundary-event-must-have-host-activity",
-            "Un événement attaché doit avoir une activité hôte",
-          );
-        byId.get(node.id)!.attachedToRef = host;
-      }
-    // Lanes reference flow nodes only; data and artifacts are not flow nodes.
-    for (const node of doc.nodes)
-      if (
-        node.parentId &&
-        lanes.has(node.parentId) &&
-        !dataTypes.has(byId.get(node.id)!.$type) &&
-        !artifactTypes.has(byId.get(node.id)!.$type)
-      )
-        elements(lanes.get(node.parentId)!, "flowNodeRef").push(
-          byId.get(node.id)!,
-        );
-    const messageFlows: Element[] = [];
-    for (const [i, edge] of doc.edges.entries()) {
-      const source = byId.get(edge.sourceNodeId)!,
-        target = byId.get(edge.targetNodeId)!;
-      const sourceProcess = owners.get(edge.sourceNodeId),
-        targetProcess = owners.get(edge.targetNodeId);
-      const a = doc.nodes.find((n) => n.id === edge.sourceNodeId)!,
-        b = doc.nodes.find((n) => n.id === edge.targetNodeId)!;
-      const edgeDi = (el: Element) => {
-        // The drawn route: precise ends, bend points and orthogonal corners.
-        const route = edgeRoute(registry, edge, a, b);
-        const round = (v: number) => Math.round(v * 100) / 100;
-        // A text moved from the middle of the line says where it sits.
-        const box =
-          edge.label && edge.labelPosition
-            ? estimateLinkLabelBox(edge.label)
-            : undefined;
-        const center = box && linkLabelCenter(route, edge.labelPosition, box);
-        shapes.push(
-          make("bpmndi:BPMNEdge", {
-            id: `Edge_${i + 1}`,
-            bpmnElement: el,
-            waypoint: route.points.map((point) =>
-              make("dc:Point", { x: round(point.x), y: round(point.y) }),
-            ),
-            label: labelDi(
-              box && center
-                ? make("dc:Bounds", {
-                    x: round(center.x - box.width / 2),
-                    y: round(center.y - box.height / 2),
-                    width: box.width,
-                    height: box.height,
-                  })
-                : undefined,
-              edge.label ? edge.style?.textColor : undefined,
-            ),
-            $colors: colorsOf(undefined, edge.style?.stroke),
-          }),
-        );
-      };
-      if (dataTypes.has(source.$type) || dataTypes.has(target.$type)) {
-        const reading = dataTypes.has(source.$type);
-        const activity = reading ? target : source,
-          data = reading ? source : target;
-        if (dataTypes.has(activity.$type))
-          throw new ModelingError(
-            "bpmn.two-data-items-cannot-connect-directly",
-            "Deux données ne se relient pas directement",
-          );
-        // The schema requires a target for an input: a placeholder property
-        // of the reading element, as other BPMN modelers write it.
-        const placeholder = reading
-          ? make("bpmn:Property", {
-              id: `Property_${i + 1}`,
-              name: "__targetRef_placeholder",
-            })
-          : undefined;
-        if (placeholder)
-          ((activity.property ??= []) as Element[]).push(placeholder);
-        const association = make(
-          reading ? "bpmn:DataInputAssociation" : "bpmn:DataOutputAssociation",
-          {
-            id: `DataAssociation_${i + 1}`,
-            ...(reading
-              ? { sourceRef: data, targetRef: placeholder }
-              : { targetRef: data }),
-          },
-        );
-        const key = reading ? "dataInputAssociation" : "dataOutputAssociation";
-        ((activity[key] ??= []) as Element[]).push(association);
-        edgeDi(association);
-        continue;
-      }
-      const compensates =
-        source.$type === "bpmn:BoundaryEvent" &&
-        registry.get(a.shapeId)?.eventDefinition === compensation;
-      if (
-        compensates ||
-        artifactTypes.has(source.$type) ||
-        artifactTypes.has(target.$type)
-      ) {
-        if (source.$type === "bpmn:Group" || target.$type === "bpmn:Group")
-          throw new ModelingError(
-            "bpmn.group-cannot-connected",
-            "Un groupe ne se relie pas",
-          );
-        if (compensates && target.isForCompensation !== true)
-          throw new ModelingError(
-            "bpmn.compensation-connects-to-compensation-activity",
-            "Une compensation se relie à une activité de compensation",
-          );
-        const association = make("bpmn:Association", {
-          id: `Association_${i + 1}`,
-          sourceRef: source,
-          targetRef: target,
-          // The compensation handler is reached in one direction only.
-          associationDirection: compensates ? "One" : undefined,
-        });
-        // Inside one process it stays there; otherwise it is drawn across
-        // participants and belongs to the collaboration.
-        const inner = subProcessOf(a);
-        const owner =
-          inner && inner === subProcessOf(b)
-            ? inner
-            : sourceProcess && sourceProcess === targetProcess
-              ? sourceProcess
-              : !pools.length
-                ? freeProcess!
-                : undefined;
-        (
-          (owner
-            ? (owner.artifacts ??= [])
-            : collaborationArtifacts) as Element[]
-        ).push(association);
-        edgeDi(association);
-        continue;
-      }
-      const kind =
-        edge.kind === "default"
-          ? sourceProcess !== targetProcess
-            ? "message"
-            : "sequence"
-          : edge.kind;
-      if (!["sequence", "message"].includes(kind))
-        throw new ModelingError(
-          "bpmn.unsupported-link-type",
-          "Type de lien BPMN non pris en charge",
-        );
-      if (source.$type === laneType || target.$type === laneType)
-        throw new ModelingError(
-          "bpmn.lane-cannot-flow-endpoint",
-          "Un couloir ne peut pas être une extrémité de flux",
-        );
-      if (kind === "sequence") {
-        if (
-          sourceProcess !== targetProcess ||
-          source.$type === poolType ||
-          target.$type === poolType
-        )
-          throw new ModelingError(
-            "bpmn.sequence-flow-must-stay-in-its",
-            "Un flux de séquence doit rester dans son processus ; utilisez un flux de message entre pools.",
-          );
-        if (subProcessOf(a) !== subProcessOf(b))
-          throw new ModelingError(
-            "bpmn.sequence-flow-stays-inside-its-sub",
-            "Un flux de séquence reste dans son sous-processus.",
-          );
-        if (
-          target.$type === "bpmn:StartEvent" ||
-          source.$type === "bpmn:EndEvent"
-        )
-          throw new ModelingError(
-            "bpmn.invalid-sequence-flow-for-start-or",
-            "Flux de séquence invalide pour un événement de début ou de fin",
-          );
-      } else if (sourceProcess === targetProcess || !pools.length)
-        throw new ModelingError(
-          "bpmn.message-flow-must-connect-two-different",
-          "Un flux de message doit relier deux participants différents",
-        );
-      const condition = edge.properties["bpmn:condition"];
-      const isDefault = edge.properties["bpmn:default"] === true;
-      if (
-        (condition || isDefault) &&
-        (kind !== "sequence" ||
-          (!isActivity(source.$type) &&
-            ![
-              "bpmn:ExclusiveGateway",
-              "bpmn:InclusiveGateway",
-              "bpmn:ComplexGateway",
-            ].includes(source.$type)))
-      )
-        throw new ModelingError(
-          "bpmn.condition-default-flow-not-allowed-for",
-          "Condition/flux par défaut non autorisé pour cette source",
-        );
-      if (condition && isDefault)
-        throw new ModelingError(
-          "bpmn.default-flow-cannot-have-condition",
-          "Un flux par défaut ne peut pas avoir de condition",
-        );
-      const el = make(
-        kind === "message" ? "bpmn:MessageFlow" : "bpmn:SequenceFlow",
-        {
-          id: `Flow_${i + 1}`,
-          name: edge.label || undefined,
-          sourceRef: source,
-          targetRef: target,
-          documentation: docs(edge.properties["bpmn:documentation"]),
-          ...(condition
-            ? {
-                conditionExpression: make("bpmn:FormalExpression", {
-                  body: String(condition),
-                  language:
-                    edge.properties["bpmn:conditionLanguage"] || undefined,
-                }),
-              }
-            : {}),
-        },
-      );
-      if (isDefault) {
-        if (source.default)
-          throw new ModelingError(
-            "bpmn.source-can-only-have-one-default",
-            "Une source ne peut avoir qu’un flux par défaut",
-          );
-        source.default = el;
-      }
-      if (kind === "message") messageFlows.push(el);
-      else {
-        ((subProcessOf(a) ?? sourceProcess!).flowElements ??= []).push(el);
-        ((source.outgoing ??= []) as Element[]).push(el);
-        ((target.incoming ??= []) as Element[]).push(el);
-      }
-      edgeDi(el);
-    }
-    const collaboration = pools.length
-      ? make("bpmn:Collaboration", {
-          id: "Collaboration_1",
-          name: doc.title,
-          participants,
-          messageFlows,
-          artifacts: collaborationArtifacts.length
-            ? collaborationArtifacts
-            : undefined,
-        })
-      : undefined;
-    // A synthetic participant preserves uncontained BPMN nodes when a collaboration also has explicit pools.
-    if (pools.length && freeProcess && free.length) {
-      const x = Math.min(...free.map((n) => n.position.x)) - 40,
-        y = Math.min(...free.map((n) => n.position.y)) - 20;
-      shapes.push(
-        make("bpmndi:BPMNShape", {
-          id: "Shape_Free",
-          bpmnElement: participants.at(-1),
-          isHorizontal: true,
-          bounds: make("dc:Bounds", {
-            x,
-            y,
-            width:
-              Math.max(...free.map((n) => n.position.x + n.size.width)) -
-              x +
-              20,
-            height:
-              Math.max(...free.map((n) => n.position.y + n.size.height)) -
-              y +
-              20,
-          }),
-        }),
-      );
-    }
-    const defs = make("bpmn:Definitions", {
-      id: "Definitions_1",
-      targetNamespace: "https://scalengi.com/diagram/bpmn",
-      rootElements: [
-        ...categories,
-        ...processes,
-        ...(collaboration ? [collaboration] : []),
-      ],
-      diagrams: [
-        make("bpmndi:BPMNDiagram", {
-          id: "Diagram_1",
-          plane: make("bpmndi:BPMNPlane", {
-            id: "Plane_1",
-            bpmnElement: collaboration ?? freeProcess,
-            planeElement: shapes,
-          }),
-        }),
-      ],
-    });
-    const { xml } = await moddle.toXML(defs, { format: true });
-    return {
-      value: xml,
-      warnings: [
-        diagnostic(
-          "bpmn.descriptive-non-executable-export-scalengi-styles",
-          "Export descriptif non exécutable. Les couleurs sont reprises ; les autres styles et les propriétés métier Scalengi ne sont pas inclus.",
-        ),
-        ...(doc.nodes.some(
-          (n) =>
-            n.attachedToId &&
-            registry.get(n.shapeId)?.eventDefinition !== compensation &&
-            !doc.edges.some(
-              (e) => e.sourceNodeId === n.id && e.kind !== "message",
-            ),
-        )
-          ? [
-              diagnostic(
-                "bpmn.boundary-event-without-outgoing-flow",
-                "Un événement attaché n’a pas encore de flux sortant : la norme BPMN en demande un.",
-              ),
-            ]
-          : []),
-        ...(pools.length && free.length
-          ? [
-              diagnostic(
-                "bpmn.elements-outside-pools-grouped",
-                "Les éléments BPMN hors pool sont regroupés dans un participant distinct à l’export.",
-              ),
-            ]
-          : []),
-      ],
-    };
+    const { defs, warnings } = buildModel(doc, registry);
+    const { xml } = await new BpmnXmlGraph().toXML(defs, { format: true });
+    return { value: xml, warnings };
   },
 };
+/** An element of the BPMN model, linked to the elements it references. */
+export type BpmnModelElement = Element;
+/**
+ * The BPMN model of a document as the encoder writes it, without the XML:
+ * for tools that read BPMN semantics, such as automatic layout. `elements`
+ * maps each node and link id to its BPMN element. Refused like an export.
+ */
+export function bpmnModelOf(
+  document: DiagramDocument,
+  registry: ShapeRegistry,
+): {
+  definitions: BpmnModelElement;
+  elements: ReadonlyMap<string, BpmnModelElement>;
+} {
+  const { defs, elementOf } = buildModel(document, registry);
+  return { definitions: defs, elements: elementOf };
+}
+/**
+ * Reads back a BPMN model, such as one `bpmnModelOf` returned with new diagram
+ * information, exactly as an imported file: same checks, same diagnostics.
+ */
+export async function decodeBpmnModel(
+  definitions: BpmnModelElement,
+  registry: ShapeRegistry,
+): Promise<CodecResult<DiagramDocument>> {
+  const { xml } = await new BpmnXmlGraph().toXML(definitions, {
+    format: false,
+  });
+  return bpmnCodec.decode!(xml, registry);
+}

@@ -39,7 +39,7 @@ import {
   type ElementStyle,
   type Side,
 } from "@scalengi/modeling-core";
-import type { DiagramEditorProps } from "./editor.js";
+import type { DiagramEditorProps, DiagramLayoutDirection } from "./editor.js";
 import type { DiagramAccess } from "./collaboration.js";
 import type { ElementPropertiesExtension } from "./host-extension.js";
 import type { TextExtension } from "./properties.js";
@@ -125,6 +125,16 @@ export type DiagramController = {
   ) => boolean;
   setStyle: (id: string, style: ElementStyle) => boolean;
   removeSelection: () => boolean;
+  /** True when the host gave this library a layout engine that handles the document. */
+  canAutoLayout: (libraryId: string) => boolean;
+  /**
+   * Lays the whole diagram out again with the library's engine, as one change
+   * that can be undone. Used by the palette button and by a host after an import.
+   */
+  autoLayout: (
+    libraryId: string,
+    direction?: DiagramLayoutDirection,
+  ) => Promise<boolean>;
   fitView: () => void;
   /** Use onDragStart on a host palette item; placement remains internal to Modeling. */
   startShapeDrag: (event: DragEvent<HTMLElement>, shapeId: string) => void;
@@ -152,6 +162,7 @@ type ControllerActions = Omit<
   | "favoriteShapeIds"
   | "canEdit"
   | "canCreate"
+  | "canAutoLayout"
   | "libraryOpen"
   | "setLibraryOpen"
 > & { change: EditorContext["change"] };
@@ -409,6 +420,60 @@ function ControllerProvider(props: DiagramProviderProps) {
           : { shapeId, at },
     );
   }
+  function fitView() {
+    void flow.fitView({
+      padding: 0.3,
+      duration: reducedMotion(root.current) ? 0 : 300,
+    });
+  }
+  const engines = props.autoLayout;
+  // Libraries whose engine can lay out the current document.
+  const layoutLibraries = useMemo(
+    () =>
+      Object.entries(engines ?? {}).flatMap(([id, engine]) => {
+        try {
+          return engine.canLayout(document, registry) ? [id] : [];
+        } catch {
+          return [];
+        }
+      }),
+    [engines, document, registry],
+  );
+  const canAutoLayout = useCallback(
+    (libraryId: string) => layoutLibraries.includes(libraryId),
+    [layoutLibraries],
+  );
+  /** The orientation of the first pool, else left to right. */
+  function currentDirection(): DiagramLayoutDirection {
+    const pool = document.nodes.find(
+      (n) => n.properties?.["bpmn:isHorizontal"] !== undefined,
+    );
+    return pool?.properties?.["bpmn:isHorizontal"] === false
+      ? "vertical"
+      : "horizontal";
+  }
+  async function autoLayout(libraryId: string, direction = currentDirection()) {
+    const engine = engines?.[libraryId];
+    if (!engine || !canAutoLayout(libraryId)) return false;
+    if (access.readOnly) {
+      setNotice("Modification interdite : lecture seule ou élément verrouillé");
+      return false;
+    }
+    // Edits made while the engine runs are kept: the change is computed from this basis.
+    const basis = document;
+    try {
+      const { document: next } = await engine.layout(basis, registry, {
+        direction,
+      });
+      historyGroup.current = undefined;
+      const changed = change(next, basis);
+      if (changed) requestAnimationFrame(fitView);
+      return changed;
+    } catch (error) {
+      setNotice(noticeOf(error, "Mise en forme impossible"));
+      return false;
+    }
+  }
   // Actions keep one identity for the life of the editor; state stays reactive.
   const actions = useStableCallbacks<ControllerActions>({
     dismissNotice: () => setNotice(""),
@@ -466,12 +531,8 @@ function ControllerProvider(props: DiagramProviderProps) {
         }
         return next;
       }),
-    fitView: () => {
-      void flow.fitView({
-        padding: 0.3,
-        duration: reducedMotion(root.current) ? 0 : 300,
-      });
-    },
+    autoLayout,
+    fitView,
     change,
   });
   const readOnly = !!access.readOnly;
@@ -493,6 +554,7 @@ function ControllerProvider(props: DiagramProviderProps) {
       favoriteShapeIds,
       canEdit,
       canCreate,
+      canAutoLayout,
       libraryOpen,
       setLibraryOpen,
     };
@@ -510,6 +572,7 @@ function ControllerProvider(props: DiagramProviderProps) {
     favoriteShapeIds,
     canEdit,
     canCreate,
+    canAutoLayout,
     libraryOpen,
   ]);
   const context = useMemo(

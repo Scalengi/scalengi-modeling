@@ -2035,10 +2035,124 @@
     "bpmnCodec": {
       "kind": "const"
     },
+    "BpmnModelElement": {
+      "kind": "type",
+      "members": [
+        "$type",
+        "bounds",
+        "bpmnElement",
+        "diagrams",
+        "flowElements",
+        "id",
+        "name",
+        "plane",
+        "planeElement",
+        "rootElements",
+        "sourceRef",
+        "targetRef"
+      ]
+    },
+    "bpmnModelOf": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => { definitions: Element; elements: ReadonlyMap<string, Element>; }"
+      ]
+    },
+    "decodeBpmnModel": {
+      "kind": "function",
+      "call": [
+        "(definitions: Element, registry: ShapeRegistry) => Promise<CodecResult<DiagramDocument>>"
+      ]
+    },
     "prepareBpmnExport": {
       "kind": "function",
       "call": [
         "(document: DiagramDocument, registry: ShapeRegistry) => CodecProjection"
+      ]
+    }
+  },
+  "layout": {
+    "bpmnAutoLayout": {
+      "kind": "const"
+    },
+    "canLayoutDiagram": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry) => boolean"
+      ]
+    },
+    "layoutDiagram": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, options?: LayoutOptions | undefined) => Promise<LayoutResult>"
+      ]
+    },
+    "LayoutDirection": {
+      "kind": "type",
+      "members": [
+        "[Symbol.iterator]",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
+      ]
+    },
+    "LayoutOptions": {
+      "kind": "type",
+      "members": [
+        "direction"
+      ]
+    },
+    "LayoutResult": {
+      "kind": "type",
+      "members": [
+        "document",
+        "warnings"
       ]
     }
   },
@@ -2117,6 +2231,13 @@
         "readOnly"
       ]
     },
+    "DiagramAutoLayout": {
+      "kind": "type",
+      "members": [
+        "canLayout",
+        "layout"
+      ]
+    },
     "DiagramCanvas": {
       "kind": "function",
       "call": [
@@ -2142,6 +2263,8 @@
         "addAdjacent",
         "addShape",
         "alignmentGuides",
+        "autoLayout",
+        "canAutoLayout",
         "canCreate",
         "canEdit",
         "canRedo",
@@ -2184,6 +2307,7 @@
       "members": [
         "access",
         "alignmentGuides",
+        "autoLayout",
         "background",
         "bpmnGuidance",
         "controls",
@@ -2247,6 +2371,61 @@
         "label",
         "onClose",
         "title"
+      ]
+    },
+    "DiagramLayoutDirection": {
+      "kind": "type",
+      "members": [
+        "[Symbol.iterator]",
+        "anchor",
+        "at",
+        "big",
+        "blink",
+        "bold",
+        "charAt",
+        "charCodeAt",
+        "codePointAt",
+        "concat",
+        "endsWith",
+        "fixed",
+        "fontcolor",
+        "fontsize",
+        "includes",
+        "indexOf",
+        "italics",
+        "lastIndexOf",
+        "length",
+        "link",
+        "localeCompare",
+        "match",
+        "matchAll",
+        "normalize",
+        "padEnd",
+        "padStart",
+        "repeat",
+        "replace",
+        "replaceAll",
+        "search",
+        "slice",
+        "small",
+        "split",
+        "startsWith",
+        "strike",
+        "sub",
+        "substr",
+        "substring",
+        "sup",
+        "toLocaleLowerCase",
+        "toLocaleUpperCase",
+        "toLowerCase",
+        "toString",
+        "toUpperCase",
+        "trim",
+        "trimEnd",
+        "trimLeft",
+        "trimRight",
+        "trimStart",
+        "valueOf"
       ]
     },
     "DiagramMode": {
@@ -2386,6 +2565,7 @@
       "members": [
         "access",
         "alignmentGuides",
+        "autoLayout",
         "background",
         "bpmnGuidance",
         "children",
@@ -2456,6 +2636,7 @@
       "members": [
         "access",
         "alignmentGuides",
+        "autoLayout",
         "background",
         "bpmnGuidance",
         "className",

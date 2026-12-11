@@ -13,6 +13,7 @@
     "@scalengi/modeling-bpmn": "workspace:*",
     "@scalengi/modeling-core": "workspace:*",
     "@scalengi/modeling-diagram-xml": "workspace:*",
+    "@scalengi/modeling-layout": "workspace:*",
     "@scalengi/modeling-libraries": "workspace:*",
     "@scalengi/modeling-react": "workspace:*",
     "@scalengi/modeling-uml": "workspace:*",

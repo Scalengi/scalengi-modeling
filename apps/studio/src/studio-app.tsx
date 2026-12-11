@@ -32,6 +32,7 @@ import {
   exportDiagramPng,
 } from "@scalengi/modeling-react";
 import { bundledLibraries } from "@scalengi/modeling-libraries";
+import { bpmnAutoLayout } from "@scalengi/modeling-layout";
 const basicShapes = createRegistryFromLibraries(bundledLibraries);
 
 const isMarkerScenario =
@@ -631,6 +632,7 @@ function StandardStudio() {
             document={document}
             registry={basicShapes}
             onChange={setDocument}
+            autoLayout={{ bpmn: bpmnAutoLayout }}
             alignmentGuides={
               new URLSearchParams(location.search).get("guides") !== "off"
             }

@@ -251,6 +251,8 @@ export const diagnostics: Readonly<Record<string, string>> = {
     "Color especial no conservado: {value0}",
   "diagram-xml.styles-not-retained": "Estilos no conservados: {unknown}",
   "diagram-xml.unsupported-shape": "Forma XML no compatible: {kind}",
+  "layout.diagram-cannot-be-laid-out":
+    "Este diagrama no se puede ordenar: {reason}",
   "uml.abstraction-imported-as-dependency":
     "Abstracción {id} importada como dependencia.",
   "uml.association-connects-two-classifiers-fix-relationship":

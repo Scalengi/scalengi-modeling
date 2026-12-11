@@ -191,6 +191,7 @@ test("every engine and codec diagnostic has a stable code translated in English 
     "core",
     "libraries",
     "bpmn",
+    "layout",
     "diagram-xml",
     "uml",
     "archimate",

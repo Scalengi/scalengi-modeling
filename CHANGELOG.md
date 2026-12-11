@@ -5,6 +5,20 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+### Added
+
+- Automatic layout. The new `layout` module lays a BPMN diagram out again,
+  pools, lanes and sub-processes included, left to right or top to bottom,
+  keeping every element and link. A host gives each library its engine with
+  the editor's `autoLayout` prop (`{ bpmn: bpmnAutoLayout }`); the palette then
+  shows « Mettre en forme » next to the library choice, and
+  `controller.autoLayout("bpmn")` lets the host run it after an import. The
+  result is one change that can be undone. The engine is adapted from
+  bpmn-auto-layout (MIT) (#25).
+- The `bpmn` module exports `bpmnModelOf` and `decodeBpmnModel`, which give the
+  BPMN model of a document and read one back without going through XML
+  (#25).
+
 ## 1.0.1 (2026-12-09)
 
 ### Added
