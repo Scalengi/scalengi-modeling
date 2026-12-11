@@ -17,7 +17,7 @@
     "@scalengi/modeling-layout": "workspace:*",
     "@scalengi/modeling-libraries": "workspace:*",
     "@scalengi/modeling-react": "workspace:*",
-    "lucide-react": "1.85.0",
+    "lucide-react": "1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
