@@ -5,6 +5,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+## 1.1.0 (2026-12-12)
+
 ### Added
 
 - Automatic layout. The new `layout` module lays a BPMN diagram out again,
