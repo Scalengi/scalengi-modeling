@@ -44,6 +44,7 @@ import type { DiagramAccess } from "./collaboration.js";
 import type { ElementPropertiesExtension } from "./host-extension.js";
 import type { TextExtension } from "./properties.js";
 import { paletteLibraries } from "./palette.js";
+import { FIT_PADDING } from "./canvas-flow.js";
 
 export type DiagramChangeContext = {
   historyGroup?: string;
@@ -422,7 +423,7 @@ function ControllerProvider(props: DiagramProviderProps) {
   }
   function fitView() {
     void flow.fitView({
-      padding: 0.3,
+      padding: FIT_PADDING,
       duration: reducedMotion(root.current) ? 0 : 300,
     });
   }

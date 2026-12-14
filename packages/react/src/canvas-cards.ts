@@ -6,7 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import type { Edge, EdgeChange, NodeChange } from "@xyflow/react";
+import type { Edge, EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import {
   addNode,
   type DiagramDocument,
@@ -311,8 +311,8 @@ export function useCanvasCards({
     );
   }, [selectedElementIds, quickHover, selection]);
   const onNodesChange = useCallback(
-    (incoming: NodeChange<CardNode>[]) =>
-      applyCanvasNodeChanges(incoming, {
+    (incoming: NodeChangeset<CardNode>) =>
+      applyCanvasNodeChanges(incoming.toArray(), {
         document,
         registry,
         nodesById,
@@ -353,8 +353,8 @@ export function useCanvasCards({
     ],
   );
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) =>
-      applyCanvasEdgeChanges(changes, {
+    (changes: EdgeChangeset) =>
+      applyCanvasEdgeChanges(changes.toArray(), {
         document,
         editable,
         selection,

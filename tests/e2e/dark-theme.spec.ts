@@ -161,3 +161,22 @@ test("dark theme: notation colors are preserved", async ({ page }) => {
     animations: "disabled",
   });
 });
+
+test("canvas controls stay readable in the dark theme", async ({ page }) => {
+  await openAtelier(page, "dark");
+  await expect(
+    page.locator(".react-flow__controls-button svg").first(),
+  ).toHaveCSS("fill", ink);
+});
+
+test.describe("system in dark mode", () => {
+  test.use({ colorScheme: "dark" });
+  test("the canvas keeps the light theme chosen by the host", async ({
+    page,
+  }) => {
+    await openAtelier(page, "light");
+    const canvas = page.locator(".sd-editor .react-flow");
+    await expect(canvas).toHaveCSS("color-scheme", "light");
+    await expect(canvas).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+});

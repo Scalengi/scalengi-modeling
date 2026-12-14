@@ -52,8 +52,8 @@ import {
   MiniMap,
   ReactFlow,
   ViewportPortal,
-  useStore,
-  useStoreApi,
+  useViewportStore,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import {
   addAdjacent,
@@ -190,7 +190,7 @@ export function EditorCanvas({
   const [notice, setNotice] = useCanvasNotice();
   const markerPrefix = useId().replaceAll(":", "");
   const flow = useReactFlow();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const canvasRoot = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
@@ -234,7 +234,7 @@ export function EditorCanvas({
   );
 
   const cursor = useLinkCursor();
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const [guides, setGuides] = useState<AlignmentGuide[]>([]);
   const {
     linkDrafts,

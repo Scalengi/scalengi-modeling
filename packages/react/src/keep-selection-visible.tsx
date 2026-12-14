@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useReactFlow, useStore } from "@xyflow/react";
+import { useOptionsStore, useReactFlow } from "@xyflow/react";
 import { reducedMotion } from "./motion.js";
 import { QUICK_ADD_ARROW_HALF, QUICK_ADD_ARROW_OFFSET } from "./hover-zones.js";
 import {
@@ -30,7 +30,7 @@ const PAN_DURATION_MS = 240;
  */
 export function KeepSelectionVisible({ nodeId }: { nodeId: string | null }) {
   const flow = useReactFlow();
-  const domNode = useStore((state) => state.domNode);
+  const domNode = useOptionsStore((state) => state.domNode);
   const pressed = useRef(false);
   useEffect(() => {
     // A pan in the middle of a press would move a shape being dragged.
