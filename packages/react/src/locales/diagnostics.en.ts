@@ -160,6 +160,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "core.invalid-element": "Invalid element",
   "core.invalid-element-type": "Invalid element type",
   "core.invalid-field": "Invalid field",
+  "core.invalid-fragment": "The copied content cannot be read",
   "core.invalid-height": "Invalid height",
   "core.invalid-history-dependencies": "Invalid history dependencies",
   "core.invalid-history-limits": "Invalid history limits",

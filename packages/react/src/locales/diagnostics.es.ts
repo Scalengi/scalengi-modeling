@@ -165,6 +165,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "core.invalid-element": "Elemento no válido",
   "core.invalid-element-type": "Tipo de elemento no válido",
   "core.invalid-field": "Campo no válido",
+  "core.invalid-fragment": "No se puede leer el contenido copiado",
   "core.invalid-height": "Alto no válido",
   "core.invalid-history-dependencies": "Dependencias de historial no válidas",
   "core.invalid-history-limits": "Límites de historial no válidos",
