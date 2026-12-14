@@ -1,11 +1,13 @@
+import { FIT_PADDING, SHAPE_FIT_PADDING } from "./canvas-flow.js";
 import { reducedMotion } from "./motion.js";
 import { useEffect, useRef } from "react";
 import {
   getNodesBounds,
   getViewportForBounds,
   useNodesInitialized,
+  useOptionsStore,
   useReactFlow,
-  useStore,
+  useViewportStore,
   type Rect,
 } from "@xyflow/react";
 /**
@@ -48,9 +50,9 @@ export function ViewportController({
 }) {
   const initialized = useNodesInitialized();
   const flow = useReactFlow();
-  const width = useStore((state) => state.width);
-  const height = useStore((state) => state.height);
-  const minZoom = useStore((state) => state.minZoom);
+  const width = useViewportStore((state) => state.width);
+  const height = useViewportStore((state) => state.height);
+  const minZoom = useOptionsStore((state) => state.minZoom);
   const applied = useRef<DiagramViewportRequest | null>(null);
   useEffect(() => {
     if (!request || applied.current === request) return;
@@ -73,7 +75,10 @@ export function ViewportController({
     }
     applied.current = request;
     const instant = reducedMotion();
-    const complete = () => request.onComplete?.();
+    // An interrupted move also ends here: a newer request replaces this one.
+    const complete = () => {
+      if (applied.current === request) request.onComplete?.();
+    };
     const start = () => request.onStart?.();
     const rect: Rect | null = node
       ? {
@@ -145,7 +150,7 @@ export function ViewportController({
         height,
         minZoom,
         rect ? 1.6 : 1,
-        rect ? 0.8 : 0.3,
+        rect ? SHAPE_FIT_PADDING : FIT_PADDING,
       );
       if (instant) {
         void flow
@@ -194,7 +199,7 @@ export function ViewportController({
     const duration = instant ? 0 : clampDuration(request.duration, 350);
     void flow.fitView({
       ...(request.nodeId ? { nodes: [{ id: request.nodeId }] } : {}),
-      padding: request.nodeId ? 0.8 : 0.3,
+      padding: request.nodeId ? SHAPE_FIT_PADDING : FIT_PADDING,
       maxZoom: request.nodeId ? 1.6 : 1,
       duration,
     });

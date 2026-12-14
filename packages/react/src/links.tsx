@@ -14,7 +14,8 @@ import {
   BaseEdge,
   useInternalNode,
   useReactFlow,
-  useStore,
+  useNodesStore,
+  useViewportStore,
   type EdgeProps,
   type Edge,
   type InternalNode,
@@ -597,9 +598,9 @@ export function LinkEditor({ edgeId }: { edgeId: string }) {
   const { document, registry, store, canEdit, onChange, onNotice } =
     useLinkContext();
   const flow = useReactFlow();
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   // Re-render while shapes move so the handles stay on the route.
-  useStore((s) => s.nodes);
+  useNodesStore((s) => s.nodes);
   const draft = useDraft(store, edgeId);
   const labels = useContext(LinkLabelContext);
   const gesture = useRef<Gesture | null>(null);

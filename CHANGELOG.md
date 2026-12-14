@@ -5,6 +5,16 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+### Changed
+
+- The canvas runs on React Flow 13 (`@xyflow/react` 13.0.3, from 12.12.0) and
+  the icons on lucide-react 1.89.0. The public API does not change. React
+  Flow's own styles now live in the CSS layer `xyflow`: a host style outside
+  any layer that targets `.react-flow` elements, or every `button` or `svg`,
+  now wins over them.
+- `viewportRequest.onComplete` also runs when the user interrupts the move,
+  instead of never running.
+
 ## 1.1.0 (2026-12-12)
 
 ### Added

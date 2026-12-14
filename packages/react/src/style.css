@@ -92,6 +92,7 @@
   width: 28px;
   height: 28px;
   background: var(--sd-card);
+  color: inherit;
   fill: #717987;
 }
 .sd-workbench .react-flow__minimap {
