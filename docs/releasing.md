@@ -18,6 +18,7 @@ end up in the archive: the release pull request lists their new versions in
 
 1. **Prepare on a branch.** Move the changes listed under "Unreleased" in
    `CHANGELOG.md` to a section `<version> (YYYY-MM-DD)`, run
+   `pnpm notices` (the licence texts of the dependencies in the archive) and
    `pnpm version:set <version>` (a breaking change of `tests/api-surface.json`
    needs a new major version), and record the version's first public release
    date and its change date, four years later, in `licensing/policy.json`.

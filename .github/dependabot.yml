@@ -14,6 +14,9 @@ updates:
       development-dependencies:
         dependency-type: development
         update-types: [minor, patch]
+        # Even a minor Prettier can reformat the code: it comes alone, so it
+        # never holds the other updates back.
+        exclude-patterns: [prettier]
     ignore:
       # Types follow the oldest supported Node line (engines.node >=22.13).
       - dependency-name: "@types/node"
