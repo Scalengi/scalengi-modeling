@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
-import type { Edge, useStoreApi } from "@xyflow/react";
+import type { Edge, ReactFlowStoreApi } from "@xyflow/react";
 import {
   addConnectedAt,
   renameEdge,
@@ -52,7 +52,7 @@ export function useCanvasLinks({
   ) => boolean | void;
   setNotice: (message: CanvasNoticeMessage) => void;
   canvasRoot: RefObject<HTMLDivElement | null>;
-  flowStore: ReturnType<typeof useStoreApi>;
+  flowStore: ReactFlowStoreApi;
 }) {
   const linkDrafts = useMemo(() => new LinkDraftStore(), []);
   const [quickDrop, setQuickDrop] = useState<QuickDrop | null>(null);
@@ -72,7 +72,7 @@ export function useCanvasLinks({
     borderEnabled: mode === "select" && !readOnly,
     borderHover,
     onBorderClick: (id) => {
-      const state = flowStore.getState();
+      const state = flowStore.optionsStore.getState();
       state.resetSelectedElements();
       state.addSelectedNodes([id]);
     },

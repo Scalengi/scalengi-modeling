@@ -4,8 +4,8 @@
  * Plain functions with explicit inputs; the canvas passes its state in.
  */
 import {
-  applyEdgeChanges,
-  applyNodeChanges,
+  EdgeChangeset,
+  NodeChangeset,
   type Edge,
   type EdgeChange,
   type NodeChange,
@@ -246,7 +246,7 @@ export function applyCanvasNodeChanges(
       editable(c.id),
   );
   setNodes((previous) =>
-    applyNodeChanges([...allowed, ...followers], previous),
+    new NodeChangeset<CardNode>([...allowed, ...followers]).applyTo(previous),
   );
   let next = document;
   let ended = false;
@@ -364,7 +364,7 @@ export function applyCanvasEdgeChanges(
   }: EdgeChangeContext,
 ) {
   const changes = incoming.filter((c) => c.type !== "remove" || editable(c.id));
-  setEdges((previous) => applyEdgeChanges(changes, previous));
+  setEdges((previous) => new EdgeChangeset(changes).applyTo(previous));
   let next = document;
   for (const change of changes) {
     if (change.type === "remove") next = removeEdge(next, change.id);

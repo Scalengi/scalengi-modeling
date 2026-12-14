@@ -27,6 +27,11 @@ export function flowAriaLabels(
   };
 }
 
+/** Space kept on each side of a fitted diagram, as a share of the canvas. */
+export const FIT_PADDING = "11.54%";
+/** Space kept on each side of a single fitted shape. */
+export const SHAPE_FIT_PADDING = "22.22%";
+
 /** How the canvas reacts to the pointer, the trackpad and the keyboard. */
 export function flowBehaviour(
   mode: "select" | "pan" | "connect",
@@ -34,7 +39,7 @@ export function flowBehaviour(
 ) {
   return {
     fitView: true,
-    fitViewOptions: { padding: 0.3 },
+    fitViewOptions: { padding: FIT_PADDING } as const,
     minZoom: 0.15,
     maxZoom: 3,
     // Two fingers on a trackpad pan, pinch or Ctrl + wheel zoom; Space or
@@ -47,6 +52,8 @@ export function flowBehaviour(
     nodesConnectable: false,
     connectionMode: ConnectionMode.Loose,
     elevateEdgesOnSelect: true,
+    // The host chooses the theme (.dark or data-theme), never the system.
+    forceColorMode: "light" as const,
     deleteKeyCode: readOnly ? null : ["Backspace", "Delete"],
   };
 }

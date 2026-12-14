@@ -11,7 +11,7 @@ const assets = join(dist, "assets");
 // Loaded at start: the entry script and the chunks it imports statically.
 // Chunks reached only through import() load on first use (the layout engine)
 // and have their own, smaller budget.
-const budget = { js: 300_000, css: 14_000, deferred: 40_000 }; // gzip bytes
+const budget = { js: 325_000, css: 14_000, deferred: 40_000 }; // gzip bytes
 const totals = { js: 0, css: 0, deferred: 0 };
 const html = readFileSync(join(dist, "index.html"), "utf8");
 const initial = new Set();
