@@ -25,6 +25,15 @@ test("selecting the last step keeps it and its quick-add arrow clear of the prop
     const shape = (await node.boundingBox())!;
     expect(shape.x + shape.width).toBeLessThan(edge);
   }).toPass({ timeout: 5_000 });
+  // Hovering during the pan would leave the pointer behind the moving arrow.
+  const viewport = page.locator(".react-flow__viewport");
+  let previous: string | null = null;
+  await expect(async () => {
+    const current = await viewport.getAttribute("style");
+    const still = current === previous;
+    previous = current;
+    expect(still).toBe(true);
+  }).toPass({ intervals: [100], timeout: 5_000 });
   // The arrow shows when the pointer comes near that side.
   await arrow.hover({ force: true });
   await expect(async () => {

@@ -27,22 +27,41 @@ jobs:
         with:
           node-version: '22.13.0'
           cache: pnpm
+      # One run reports every problem: each check below runs even when another
+      # failed, as long as what it needs (install, then build) succeeded.
       - run: pnpm install --frozen-lockfile
+        id: install
       - run: pnpm exec prettier --check "packages/*/src/**/*.{ts,tsx,css}" "apps/*/src/**/*.{ts,tsx,css}" "tests/*.{mjs,ts}" "tests/e2e/*.ts" "playwright*.ts" "tests/demo/*.ts" "scripts/*.mjs"
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pnpm lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: node scripts/check-security.mjs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: Licence texts of the runtime dependencies
+        run: node scripts/third-party-notices.mjs --check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pnpm typecheck
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pnpm test:unit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: pnpm test:packed
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: pnpm test:release
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - name: BPMN exports against the pinned OMG schemas
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           command -v xmllint || (sudo apt-get update && sudo apt-get install -y libxml2-utils)
           pnpm test:bpmn-xsd
       - run: pnpm exec playwright install --with-deps chromium
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: pnpm test:e2e
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - run: pnpm test:demo
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - name: Tests leave tracked files untouched
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
