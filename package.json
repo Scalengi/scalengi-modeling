@@ -32,12 +32,12 @@
     "verify:push": "node scripts/check-security.mjs && prettier --check \"packages/*/src/**/*.{ts,tsx,css}\" \"apps/*/src/**/*.{ts,tsx,css}\" \"tests/*.{mjs,ts}\" \"tests/e2e/*.ts\" \"playwright*.ts\" \"tests/demo/*.ts\" \"scripts/*.mjs\" && pnpm lint"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.75.0"
   },
   "license": "BUSL-1.1"
 }
