@@ -165,6 +165,12 @@
         "(shape: RouteShape, point: Point) => boolean"
       ]
     },
+    "copyElements": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, ids: readonly string[]) => DiagramFragment | null"
+      ]
+    },
     "createCodecRegistry": {
       "kind": "function",
       "call": [
@@ -284,6 +290,15 @@
         "targetNodeId",
         "targetPort",
         "waypoints"
+      ]
+    },
+    "DiagramFragment": {
+      "kind": "type",
+      "members": [
+        "edges",
+        "format",
+        "nodes",
+        "version"
       ]
     },
     "DiagramHistory": {
@@ -605,6 +620,12 @@
         "(document: DiagramDocument, registry: ShapeRegistry) => string"
       ]
     },
+    "exportFragment": {
+      "kind": "function",
+      "call": [
+        "(fragment: DiagramFragment) => string"
+      ]
+    },
     "FieldValue": {
       "kind": "type",
       "members": [
@@ -635,10 +656,22 @@
         "(waypoints: readonly Point[], sourceDelta: Point, targetDelta: Point, routing?: LinkRouting | undefined) => Point[]"
       ]
     },
+    "fragmentText": {
+      "kind": "function",
+      "call": [
+        "(fragment: DiagramFragment) => string"
+      ]
+    },
     "importDocument": {
       "kind": "function",
       "call": [
         "(raw: string, registry: ShapeRegistry) => DiagramDocument"
+      ]
+    },
+    "importFragment": {
+      "kind": "function",
+      "call": [
+        "(raw: string, registry: ShapeRegistry) => DiagramFragment"
       ]
     },
     "insertWaypoint": {
@@ -987,6 +1020,27 @@
       "kind": "function",
       "call": [
         "(doc: DiagramDocument, registry: ShapeRegistry, id: string) => DiagramNode[]"
+      ]
+    },
+    "pasteFragment": {
+      "kind": "function",
+      "call": [
+        "(document: DiagramDocument, registry: ShapeRegistry, fragment: DiagramFragment, options?: PasteOptions | undefined) => PasteResult"
+      ]
+    },
+    "PasteOptions": {
+      "kind": "type",
+      "members": [
+        "at",
+        "newId",
+        "offset"
+      ]
+    },
+    "PasteResult": {
+      "kind": "type",
+      "members": [
+        "document",
+        "elementIds"
       ]
     },
     "placeDocument": {
@@ -2271,13 +2325,16 @@
         "canUndo",
         "clearHistory",
         "connect",
+        "copySelection",
         "dismissNotice",
         "document",
+        "duplicateSelection",
         "favoriteShapeIds",
         "fitView",
         "libraryOpen",
         "mode",
         "notice",
+        "pasteFragment",
         "readOnly",
         "redo",
         "registry",

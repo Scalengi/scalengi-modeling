@@ -230,6 +230,38 @@ function validateEdge(value: unknown): asserts value is DiagramEdge {
   if (value.style !== undefined) validateStyle(value.style);
 }
 
+/** Every shape and link on its own, with unique ids and links between known shapes. */
+function validateElements(
+  nodes: readonly unknown[],
+  edges: readonly unknown[],
+  registry: ShapeRegistry,
+): void {
+  if (nodes.length > MAX_NODES || edges.length > MAX_EDGES)
+    throw new ModelingError("core.document-too-large", "Document trop grand");
+  const nodeIds = new Set<string>();
+  for (const node of nodes) {
+    validateNode(node, registry);
+    if (nodeIds.has(node.id))
+      throw new ModelingError("core.duplicate-node", "Nœud dupliqué");
+    nodeIds.add(node.id);
+  }
+  const edgeIds = new Set<string>();
+  for (const edge of edges) {
+    validateEdge(edge);
+    if (
+      nodeIds.has(edge.id) ||
+      edgeIds.has(edge.id) ||
+      !nodeIds.has(edge.sourceNodeId) ||
+      !nodeIds.has(edge.targetNodeId)
+    )
+      throw new ModelingError(
+        "core.duplicate-or-orphaned-link",
+        "Lien dupliqué ou orphelin",
+      );
+    edgeIds.add(edge.id);
+  }
+}
+
 export function validateDocument(
   value: unknown,
   registry: ShapeRegistry,
@@ -247,30 +279,7 @@ export function validateDocument(
       "Document invalide ou version non prise en charge",
     );
   onlyKeys(value, documentKeys, "document");
-  if (value.nodes.length > MAX_NODES || value.edges.length > MAX_EDGES)
-    throw new ModelingError("core.document-too-large", "Document trop grand");
-  const nodeIds = new Set<string>();
-  for (const node of value.nodes) {
-    validateNode(node, registry);
-    if (nodeIds.has(node.id))
-      throw new ModelingError("core.duplicate-node", "Nœud dupliqué");
-    nodeIds.add(node.id);
-  }
-  const edgeIds = new Set<string>();
-  for (const edge of value.edges) {
-    validateEdge(edge);
-    if (
-      nodeIds.has(edge.id) ||
-      edgeIds.has(edge.id) ||
-      !nodeIds.has(edge.sourceNodeId) ||
-      !nodeIds.has(edge.targetNodeId)
-    )
-      throw new ModelingError(
-        "core.duplicate-or-orphaned-link",
-        "Lien dupliqué ou orphelin",
-      );
-    edgeIds.add(edge.id);
-  }
+  validateElements(value.nodes, value.edges, registry);
   validateContainment(value as DiagramDocument, registry);
   validateAttachments(value as DiagramDocument, registry);
   return value as DiagramDocument;
@@ -295,6 +304,76 @@ export function exportDocument(
   // The same structure and input byte limit apply to both JSON layouts.
   if (new TextEncoder().encode(raw).byteLength > MAX_DOCUMENT_BYTES)
     raw = JSON.stringify(document);
+  if (new TextEncoder().encode(raw).byteLength > MAX_DOCUMENT_BYTES)
+    throw new ModelingError("core.document-too-large", "Document trop grand");
+  return raw;
+}
+
+/**
+ * Shapes and links copied out of a diagram, on their own. They may come from
+ * any clipboard: read them with `importFragment` only.
+ */
+export type DiagramFragment = {
+  format: "scalengi-modeling/fragment";
+  version: 1;
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+};
+const fragmentKeys = new Set(["format", "version", "nodes", "edges"]);
+
+/** Untrusted text to a fragment, under the same limits as a document. */
+export function importFragment(
+  raw: string,
+  registry: ShapeRegistry,
+): DiagramFragment {
+  if (new TextEncoder().encode(raw).byteLength > MAX_DOCUMENT_BYTES)
+    throw new ModelingError("core.file-too-large", "Fichier trop grand");
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    value = undefined;
+  }
+  if (
+    !isRecord(value) ||
+    value.format !== "scalengi-modeling/fragment" ||
+    value.version !== 1 ||
+    !Array.isArray(value.nodes) ||
+    !Array.isArray(value.edges)
+  )
+    throw new ModelingError(
+      "core.invalid-fragment",
+      "Le contenu copié n’est pas lisible",
+    );
+  onlyKeys(value, fragmentKeys, "fragment");
+  const unknown = value.nodes.find(
+    (node) =>
+      isRecord(node) && validId(node.shapeId) && !registry.has(node.shapeId),
+  ) as { shapeId: string } | undefined;
+  if (unknown)
+    throw new ModelingError(
+      "core.unknown-shape",
+      "Forme inconnue : {shapeId}",
+      { shapeId: unknown.shapeId },
+    );
+  validateElements(value.nodes, value.edges, registry);
+  const fragment = value as DiagramFragment;
+  const ids = new Set(fragment.nodes.map((node) => node.id));
+  for (const { parentId, attachedToId } of fragment.nodes) {
+    if (parentId && !ids.has(parentId))
+      throw new ModelingError("core.invalid-container", "Conteneur invalide");
+    if (attachedToId && !ids.has(attachedToId))
+      throw new ModelingError(
+        "core.invalid-attachment",
+        "Rattachement invalide",
+      );
+  }
+  return fragment;
+}
+
+/** The fragment as text, refused above the limit that `importFragment` accepts. */
+export function exportFragment(fragment: DiagramFragment): string {
+  const raw = JSON.stringify(fragment);
   if (new TextEncoder().encode(raw).byteLength > MAX_DOCUMENT_BYTES)
     throw new ModelingError("core.document-too-large", "Document trop grand");
   return raw;

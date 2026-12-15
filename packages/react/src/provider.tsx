@@ -15,7 +15,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type ClipboardEvent,
   type DragEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
@@ -31,7 +33,14 @@ import {
   createTransaction,
   applyTransaction,
   transactionElementIds,
+  copyElements,
+  exportFragment,
+  fragmentText,
+  importFragment,
+  pasteFragment,
   type DiagramDocument,
+  type DiagramFragment,
+  type PasteOptions,
   type DiagramTransaction,
   type ShapeRegistry,
   type Point,
@@ -126,6 +135,20 @@ export type DiagramController = {
   ) => boolean;
   setStyle: (id: string, style: ElementStyle) => boolean;
   removeSelection: () => boolean;
+  /**
+   * The selected shapes with their contents and the links between them, or
+   * null when no shape is selected. Holds diagram content only: whatever the
+   * host attaches to an element is not part of it.
+   */
+  copySelection: () => DiagramFragment | null;
+  /**
+   * Adds copied shapes as one change that can be undone, and selects them.
+   * Without a position, they land under the pointer, or at the visible canvas
+   * centre when the pointer is elsewhere.
+   */
+  pasteFragment: (fragment: DiagramFragment, position?: Point) => boolean;
+  /** Copies the selected shapes beside themselves, without the clipboard. */
+  duplicateSelection: () => boolean;
   /** True when the host gave this library a layout engine that handles the document. */
   canAutoLayout: (libraryId: string) => boolean;
   /**
@@ -184,6 +207,10 @@ function hideDragImage(event: DragEvent<HTMLElement>) {
   event.dataTransfer.setDragImage(blank, 0, 0);
   setTimeout(() => blank.remove());
 }
+/** Clipboard format of copied shapes; plain text carries their labels elsewhere. */
+const FRAGMENT_TYPE = "application/x-scalengi-diagram-fragment";
+/** Distance between two pastes at the same place, so none hides the previous. */
+const PASTE_STEP = 24;
 const FAVORITES_KEY = "scalengi-modeling:favorite-shapes";
 function readFavorites(): readonly string[] {
   try {
@@ -366,15 +393,7 @@ function ControllerProvider(props: DiagramProviderProps) {
       setNotice("Création interdite ou bibliothèque indisponible");
       return false;
     }
-    const bounds = root.current
-      ?.querySelector(".sd-canvas-area")
-      ?.getBoundingClientRect();
-    const point =
-      position ??
-      flow.screenToFlowPosition({
-        x: (bounds?.left ?? 0) + (bounds?.width ?? 800) / 2,
-        y: (bounds?.top ?? 0) + (bounds?.height ?? 600) / 2,
-      });
+    const point = position ?? canvasCentre();
     const size = registry.get(shapeId)!.defaultSize;
     return perform(() =>
       addNode(document, registry, shapeId, {
@@ -382,6 +401,94 @@ function ControllerProvider(props: DiagramProviderProps) {
         y: point.y - size.height / 2,
       }),
     );
+  }
+  /** Document coordinates of the visible canvas centre. */
+  function canvasCentre(): Point {
+    const bounds = root.current
+      ?.querySelector(".sd-canvas-area, .sd-editor")
+      ?.getBoundingClientRect();
+    return flow.screenToFlowPosition({
+      x: (bounds?.left ?? 0) + (bounds?.width ?? 800) / 2,
+      y: (bounds?.top ?? 0) + (bounds?.height ?? 600) / 2,
+    });
+  }
+  // Last pointer place over the canvas, in screen pixels; null elsewhere.
+  const pointer = useRef<Point | null>(null);
+  const lastPaste = useRef<{ at: Point; times: number } | null>(null);
+  function paste(fragment: DiagramFragment, options: PasteOptions) {
+    try {
+      const pasted = pasteFragment(document, registry, fragment, options);
+      historyGroup.current = undefined;
+      if (!change(pasted.document)) return false;
+      select(pasted.elementIds);
+      return true;
+    } catch (error) {
+      setNotice(noticeOf(error, "Action impossible"));
+      return false;
+    }
+  }
+  function pasteAt(fragment: DiagramFragment, position?: Point) {
+    if (position) return paste(fragment, { at: position });
+    const at = pointer.current
+      ? flow.screenToFlowPosition(pointer.current)
+      : canvasCentre();
+    const last = lastPaste.current;
+    const times =
+      last && Math.hypot(last.at.x - at.x, last.at.y - at.y) < 4
+        ? last.times + 1
+        : 0;
+    const step = times * PASTE_STEP;
+    const done = paste(fragment, { at: { x: at.x + step, y: at.y + step } });
+    if (done) lastPaste.current = { at, times };
+    return done;
+  }
+  function duplicateSelection() {
+    const fragment = copyElements(document, selectedElementIds);
+    return (
+      !!fragment &&
+      paste(fragment, { offset: { x: PASTE_STEP, y: PASTE_STEP } })
+    );
+  }
+  /** Copy and cut use the browser's own events: no permission is needed. */
+  function writeClipboard(event: ClipboardEvent<HTMLElement>): boolean {
+    if (event.defaultPrevented || nativeTextTarget(event.target)) return false;
+    // Text selected in a panel of the editor is what the person wants to copy.
+    const text = window.getSelection();
+    if (text?.toString() && root.current?.contains(text.anchorNode))
+      return false;
+    const fragment = copyElements(document, selectedElementIds);
+    if (!fragment) return false;
+    try {
+      event.clipboardData.setData(FRAGMENT_TYPE, exportFragment(fragment));
+      event.clipboardData.setData("text/plain", fragmentText(fragment));
+    } catch (error) {
+      setNotice(noticeOf(error, "Action impossible"));
+      return false;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    lastPaste.current = null;
+    return true;
+  }
+  function readClipboard(event: ClipboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || nativeTextTarget(event.target)) return;
+    const raw = event.clipboardData.getData(FRAGMENT_TYPE);
+    if (!raw) return;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      pasteAt(importFragment(raw, registry));
+    } catch (error) {
+      setNotice(noticeOf(error, "Action impossible"));
+    }
+  }
+  function trackPointer(event: ReactPointerEvent<HTMLElement>) {
+    const over = event.target instanceof Element ? event.target : null;
+    pointer.current = over?.closest(
+      ".react-flow__pane, .react-flow__node, .react-flow__edge, .react-flow__viewport",
+    )
+      ? { x: event.clientX, y: event.clientY }
+      : null;
   }
   function startShapeDrag(event: DragEvent<HTMLElement>, shapeId: string) {
     if (!canCreate(shapeId)) {
@@ -522,6 +629,9 @@ function ControllerProvider(props: DiagramProviderProps) {
             : e,
         ),
       })),
+    copySelection: () => copyElements(document, selectedElementIds),
+    pasteFragment: pasteAt,
+    duplicateSelection,
     removeSelection: () =>
       perform(() => {
         let next = document;
@@ -620,6 +730,14 @@ function ControllerProvider(props: DiagramProviderProps) {
           )
             return;
           const key = event.key.toLowerCase();
+          if (key === "d" && !event.shiftKey && !access.readOnly) {
+            // Instead of the browser's bookmark, only when shapes are selected.
+            if (!controller.copySelection()) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) controller.duplicateSelection();
+            return;
+          }
           if (key !== "z" && key !== "y") return;
           if (props.history === false) return;
           event.preventDefault();
@@ -627,6 +745,16 @@ function ControllerProvider(props: DiagramProviderProps) {
           if (key === "y" || event.shiftKey) controller.redo();
           else controller.undo();
         }}
+        onPointerMove={trackPointer}
+        onPointerLeave={() => {
+          pointer.current = null;
+        }}
+        onCopy={writeClipboard}
+        onCut={(event) => {
+          if (!access.readOnly && writeClipboard(event))
+            controller.removeSelection();
+        }}
+        onPaste={readClipboard}
         onDragOver={(event) => {
           if (
             !access.readOnly &&

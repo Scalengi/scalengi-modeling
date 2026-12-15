@@ -24,6 +24,7 @@ export * from "./appearance.js";
 
 export * from "./routing.js";
 export * from "./placement.js";
+export * from "./clipboard.js";
 
 export * from "./history.js";
 export * from "./diagnostics.js";

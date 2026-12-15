@@ -113,6 +113,7 @@ code is listed and translated.
 | `core.invalid-element` | Élément invalide | Invalid element |
 | `core.invalid-element-type` | Type d’élément invalide | Invalid element type |
 | `core.invalid-field` | Champ invalide | Invalid field |
+| `core.invalid-fragment` | Le contenu copié n’est pas lisible | The copied content cannot be read |
 | `core.invalid-height` | Hauteur invalide | Invalid height |
 | `core.invalid-history-dependencies` | Dépendances d’historique invalides | Invalid history dependencies |
 | `core.invalid-history-limits` | Limites d’historique invalides | Invalid history limits |

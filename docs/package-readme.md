@@ -105,6 +105,14 @@ or turn it off with `history={false}`; `historyKey` starts a new stack when a
 document is replaced under the same id. In collaboration only local intentions
 are undone, sent as ordinary transactions with their preconditions.
 
+## Copy and paste
+
+Ctrl C, X, V and D (Cmd on Mac) copy, cut, paste and duplicate the selected
+shapes with their contents and inner links, in the same diagram or another one.
+`useDiagramEditor()` exposes `copySelection`, `pasteFragment` and
+`duplicateSelection`. A copy never holds what your application attaches to an
+element.
+
 ## Scope
 
 Converters cover the documented formats; no complete compatibility with every

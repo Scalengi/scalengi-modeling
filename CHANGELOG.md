@@ -5,6 +5,20 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+### Added
+
+- Copy, cut, paste and duplicate on the canvas: Ctrl C, X, V and D, Cmd on
+  Mac. A copy takes the contents of pools, lanes and groups, attached shapes
+  and the links between copied shapes, and can be pasted in another diagram.
+  Shapes land under the pointer and join the pool, lane or group there; a lane
+  becomes the last lane of the pool. Each paste is one change that can be
+  undone.
+- `controller.copySelection()`, `pasteFragment()` and `duplicateSelection()`
+  for host buttons, and in `core` `copyElements`, `pasteFragment`,
+  `exportFragment`, `importFragment` and `fragmentText`. A copy holds diagram
+  content only, never what a host attaches to an element.
+- The error code `core.invalid-fragment`.
+
 ### Changed
 
 - The canvas runs on React Flow 13 (`@xyflow/react` 13.0.3, from 12.12.0) and

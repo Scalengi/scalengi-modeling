@@ -44,6 +44,9 @@ exports keep working offline once the page has loaded.
   when the document is replaced or imported, and is lost on reload. Text fields
   keep their native undo. On mobile the buttons stay reachable above the
   properties. The package adds no persistence.
+- **Copy, cut, paste and duplicate** are on the keyboard shortcuts: Ctrl C, X, V
+  and D, Cmd on Mac. Copied shapes go through the system clipboard, only when
+  the person copies.
 
 ## Data
 

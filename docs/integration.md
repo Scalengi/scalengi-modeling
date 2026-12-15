@@ -131,6 +131,27 @@ language. To replace a diagnostic, pass its code in `messages`:
 `{ "core.node-not-found": "Element {id} is missing" }`. See
 [the list of codes](diagnostics.md).
 
+## Copy, paste and duplicate
+
+Ctrl C, X, V and D (Cmd on Mac) work when the focus is in the editor; text
+fields keep their own clipboard. Copied shapes travel in the system clipboard
+under a Scalengi format, so they can be pasted in another diagram or tab of the
+same browser. Other applications receive the labels as plain text. Any other
+clipboard content is ignored.
+
+```tsx
+const { copySelection, pasteFragment, duplicateSelection } = useDiagramEditor();
+const fragment = copySelection(); // null when no shape is selected
+if (fragment) pasteFragment(fragment, { x: 400, y: 200 }); // position optional
+```
+
+Pasted shapes have new ids and arrive in one transaction of `add` mutations.
+The clipboard is untrusted: its size and content are checked like an imported
+document, and the rules, rights and palette libraries of the editor apply. A
+fragment holds only what the document holds. Links to business objects,
+responsibilities or comments that the host keeps by element id are not copied;
+the host decides what a new element receives.
+
 ## Personal history and shortcuts
 
 `DiagramWorkbench`, `DiagramProvider`, `DiagramEditor` and their collaborative
