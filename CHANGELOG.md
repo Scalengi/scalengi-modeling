@@ -5,6 +5,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+## 1.2.0 (2026-12-15)
+
 ### Added
 
 - Copy, cut, paste and duplicate on the canvas: Ctrl C, X, V and D, Cmd on
@@ -12,7 +14,7 @@ from 1.0.0: a breaking change of the public API needs a new major version.
   and the links between copied shapes, and can be pasted in another diagram.
   Shapes land under the pointer and join the pool, lane or group there; a lane
   becomes the last lane of the pool. Each paste is one change that can be
-  undone.
+  undone (#34).
 - `controller.copySelection()`, `pasteFragment()` and `duplicateSelection()`
   for host buttons, and in `core` `copyElements`, `pasteFragment`,
   `exportFragment`, `importFragment` and `fragmentText`. A copy holds diagram
@@ -21,8 +23,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ### Changed
 
-- The canvas runs on React Flow 13 (`@xyflow/react` 13.0.3, from 12.12.0) and
-  the icons on lucide-react 1.89.0. The public API does not change. React
+- The canvas runs on React Flow 13 (`@xyflow/react` 13.1.0, from 12.12.0) and
+  the icons on lucide-react 1.90.0. The public API does not change. React
   Flow's own styles now live in the CSS layer `xyflow`: a host style outside
   any layer that targets `.react-flow` elements, or every `button` or `svg`,
   now wins over them.
