@@ -787,4 +787,5 @@ export const messages = {
   "Modification concurrente : {0}": "Concurrent change: {0}",
   Script: "Script",
   Iris: "Iris",
+  Génère: "Produces",
 } as const;

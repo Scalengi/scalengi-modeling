@@ -371,12 +371,13 @@ export const messages = {
   Diverging: "Verzweigend",
   Mixed: "Gemischt",
   "Acteur métier": "Geschäftsakteur",
-  "Action conditionnelle": "Bedingte Aktion",
+  "Action conditionnelle": "Bedingt wirkende Aktion",
   "Action continue": "Kontinuierlich wirkende Aktion",
   "Action mémorisée à la désactivation":
-    "Gespeicherte Aktion bei Deaktivierung",
-  "Action mémorisée à l’activation": "Gespeicherte Aktion bei Aktivierung",
-  "Action sur événement": "Aktion bei Ereignis",
+    "Speichernd wirkende Aktion bei Deaktivierung",
+  "Action mémorisée à l’activation":
+    "Speichernd wirkende Aktion bei Aktivierung",
+  "Action sur événement": "Speichernd wirkende Aktion bei einem Ereignis",
   "Active à l’activation de l’étape encapsulante (*)":
     "Aktiv bei Aktivierung des einschließenden Schritts (*)",
   "Activée par encapsulation": "Durch Einschließung aktiviert",
@@ -421,7 +422,7 @@ export const messages = {
   Généralisation: "Generalisierung",
   "Grafcet partiel (encapsulation)": "Teil-GRAFCET (Einschließung)",
   Initiative: "Initiative",
-  Installation: "Einrichtung",
+  Installation: "Anlage",
   "Interface applicative": "Anwendungsschnittstelle",
   "Interface métier": "Geschäftsschnittstelle",
   "Interface technique": "Technologieschnittstelle",
@@ -489,7 +490,7 @@ export const messages = {
   Technique: "Technologie",
   Technologie: "Technologie",
   Traitement: "Verarbeitung",
-  "Transition puits": "Schlusstransition",
+  "Transition puits": "Senkentransition",
   "Transition source": "Quelltransition",
   "Type de données": "Datentyp",
   "Type primitif": "Primitiver Typ",
@@ -507,8 +508,8 @@ export const messages = {
   "Étape de sortie de macro-étape": "Ausgangsschritt des Makroschritts",
   "Étape d’entrée de macro-étape": "Eingangsschritt des Makroschritts",
   "Étape encapsulante": "Einschließender Schritt",
-  "Étape encapsulante initiale": "Einschließender Anfangsschritt",
-  "Étape initiale": "Anfangsschritt",
+  "Étape encapsulante initiale": "Einschließender Initialschritt",
+  "Étape initiale": "Initialschritt",
   Étapes: "Schritte",
   Évaluation: "Bewertung",
   "Événement (↑a, ↓b…)": "Ereignis (↑a, ↓b…)",
@@ -606,7 +607,7 @@ export const messages = {
   "Une action est rattachée à une étape, par une liaison partant de l’étape.":
     "Eine Aktion wird durch eine vom Schritt ausgehende Verbindung an diesen Schritt angebunden.",
   "Une transition puits n’a aucune étape en aval.":
-    "Eine Schlusstransition hat keinen nachfolgenden Schritt.",
+    "Eine Senkentransition hat keinen nachfolgenden Schritt.",
   "Une transition source n’a aucune étape en amont.":
     "Eine Quelltransition hat keinen vorhergehenden Schritt.",
   "Deux transitions sont toujours séparées par une étape (IEC 60848).":
@@ -629,13 +630,13 @@ export const messages = {
   "Ce renvoi ne désigne aucune étape existante.":
     "Dieser Verweis zeigt auf keinen vorhandenen Schritt.",
   "Aucune étape initiale : la situation de départ du grafcet n’est pas définie.":
-    "Kein Anfangsschritt: Die Anfangssituation des GRAFCET ist nicht definiert.",
+    "Kein Initialschritt: Die Ausgangssituation des GRAFCET ist nicht definiert.",
   "Réceptivité vide : écrire 1 pour une réceptivité toujours vraie.":
     "Leere Transitionsbedingung: Geben Sie 1 für eine immer wahre Bedingung ein.",
   "Plusieurs transitions vers une étape forment une convergence en OU : choisir la ligne simple.":
-    "Mehrere Transitionen zu einem Schritt bilden eine ODER-Zusammenführung: Wählen Sie die einfache Linie.",
+    "Mehrere Transitionen zu einem Schritt bilden eine Alternativzusammenführung (ODER): Wählen Sie die einfache Linie.",
   "Plusieurs étapes vers une transition forment une convergence en ET : choisir la double ligne.":
-    "Mehrere Schritte zu einer Transition bilden eine UND-Zusammenführung: Wählen Sie die Doppellinie.",
+    "Mehrere Schritte zu einer Transition bilden eine Synchronisation (UND): Wählen Sie die Doppellinie.",
   "L’expansion d’une macro-étape a une seule étape d’entrée et une seule étape de sortie.":
     "Die Expansion eines Makroschritts hat genau einen Eingangsschritt und genau einen Ausgangsschritt.",
   "Marquer d’un astérisque au moins une étape activée avec l’étape encapsulante.":
@@ -732,8 +733,10 @@ export const messages = {
   Serving: "Bereitstellung",
   Specialization: "Spezialisierung",
   Triggering: "Auslösung",
-  "Divergence / convergence en ET": "UND-Verzweigung / -Zusammenführung",
-  "Divergence / convergence en OU": "ODER-Verzweigung / -Zusammenführung",
+  "Divergence / convergence en ET":
+    "Parallelverzweigung / Synchronisation (UND)",
+  "Divergence / convergence en OU":
+    "Alternativverzweigung / -zusammenführung (ODER)",
   "Personne / acteur": "Person / Akteur",
   "Pool / participant": "Pool / Teilnehmer",
   "Utilisation «use»": "Verwendung «use»",
@@ -804,4 +807,5 @@ export const messages = {
   "Modification concurrente : {0}": "Gleichzeitige Änderung: {0}",
   Script: "Skript",
   Iris: "Iris",
+  Génère: "Erzeugt",
 } as const;

@@ -7,14 +7,17 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ### Added
 
-- German interface and diagnostics: `locale="de"`, regional tags such as
-  `de-AT` and `de-CH` included. `modelingLocales` lists it, and a browser in
-  German now opens the preview in German instead of French.
+- German interface and diagnostics: `locale="de"`, with `de-AT` and `de-CH`.
+  `modelingLocales` lists it, and the preview opens in German for a browser
+  set to German.
 
 ### Fixed
 
-- Intermediate event titles with a trigger showed French words in the English
-  and Spanish interface.
+- English and Spanish titles of intermediate events with a trigger showed
+  French words.
+- The SIPOC relation from a process to an output read "Product" instead of
+  "Produces": it shared its text with the ArchiMate shape.
+- "Script" and "Iris" were not translated.
 
 ## 1.2.0 (2026-12-15)
 

@@ -85,6 +85,25 @@ test("all shipped libraries, variants, fields and option labels are translated i
         );
   }
 });
+test("a relation is never named like a shape, so both translate on their own", () => {
+  // Texts are keyed by their French source: "Produit" cannot be both the
+  // noun of a shape and the verb of a relation.
+  const shapes = new Set(
+    bundledLibraries.flatMap((library) =>
+      library.shapes.map((shape) => shape.title),
+    ),
+  );
+  for (const library of bundledLibraries)
+    for (const shape of library.shapes)
+      for (const relation of shape.relations ?? [])
+        assert.ok(
+          !shapes.has(relation.title),
+          `${library.id}: relation "${relation.title}" shares a shape title`,
+        );
+  const t = createModelingTranslator("de");
+  assert.equal(t("Génère"), "Erzeugt");
+  assert.equal(t("Produit"), "Produkt");
+});
 test("catalogs cover the same messages and preserve placeholders", () => {
   const reference = Object.keys(en).sort();
   const codes = Object.keys(diagnosticsEn).sort();
