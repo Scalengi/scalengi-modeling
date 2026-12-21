@@ -18,7 +18,7 @@ services are allowed; see [LICENSE](LICENSE) and [the licence notes](docs/licens
 | Editing | Drag and drop palette, quick-add arrows, links with bend points, pools and lanes, alignment guides, property panels, favourites, personal undo and redo |
 | Exchange | Native JSON (lossless), BPMN 2.0 XML, ArchiMate Open Exchange, UML XMI, simple diagram XML, PNG and SVG export. Limits are listed in [formats](docs/formats.md) |
 | Collaboration | Optimistic sessions with per-field preconditions, presence and live gesture previews; the transport is the host's |
-| Languages | French, English and Spanish, switched by the host at runtime; engine messages carry [stable codes](docs/diagnostics.md) |
+| Languages | French, English, Spanish and German, switched by the host at runtime; engine messages carry [stable codes](docs/diagnostics.md) |
 
 ## Use it in an application
 

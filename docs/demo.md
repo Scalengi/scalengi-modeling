@@ -34,7 +34,7 @@ exports keep working offline once the page has loaded.
   when they hold content. A pool offers horizontal or vertical orientation, and
   its lanes follow it. BPMN expressions are model data and are never executed in
   the browser.
-- **Language:** the footer offers Français, English and Español. The choice
+- **Language:** the footer offers Français, English, Español and Deutsch. The choice
   lives in the tab's memory, without storage or network request. It updates the
   editor and its properties; text already typed or imported into the diagram is
   kept. Hosts set the same option with `locale` on `DiagramProvider` or

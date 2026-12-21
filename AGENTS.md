@@ -24,9 +24,9 @@ Instructions for AI coding assistants and for people. Read
   an editor feature only in the studio.
 - `tests/api-surface.json` is the 1.x public contract. Change it only on purpose
   (`UPDATE_API_SURFACE=1 pnpm test:unit`) and say so in the pull request.
-- Errors are `ModelingError` with a stable code; a new code needs its English and
-  Spanish texts. Interface labels are French in the source and translated in
-  `packages/react/src/locales/{en,es}.ts`.
+- Errors are `ModelingError` with a stable code; a new code needs its English,
+  Spanish and German texts. Interface labels are French in the source and
+  translated in `packages/react/src/locales/{en,es,de}.ts`.
 
 ## Security
 

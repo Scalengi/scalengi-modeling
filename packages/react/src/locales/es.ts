@@ -749,20 +749,18 @@ export const messages = {
   "Début — Minuterie": "Inicio — Temporizador",
   "Début — Signal": "Inicio — Señal",
   "Début — Condition": "Inicio — Condición",
-  "Intermédiaire · réception — Message": "Intermédiaire · réception — Mensaje",
+  "Intermédiaire · réception — Message": "Intermedio · recepción — Mensaje",
   "Intermédiaire · réception — Minuterie":
-    "Intermédiaire · réception — Temporizador",
-  "Intermédiaire · réception — Signal": "Intermédiaire · réception — Señal",
-  "Intermédiaire · réception — Condition":
-    "Intermédiaire · réception — Condición",
-  "Intermédiaire · réception — Lien": "Intermédiaire · réception — Enlace",
-  "Intermédiaire · émission — Message": "Intermédiaire · émission — Mensaje",
-  "Intermédiaire · émission — Signal": "Intermédiaire · émission — Señal",
-  "Intermédiaire · émission — Escalade":
-    "Intermédiaire · émission — Escalación",
+    "Intermedio · recepción — Temporizador",
+  "Intermédiaire · réception — Signal": "Intermedio · recepción — Señal",
+  "Intermédiaire · réception — Condition": "Intermedio · recepción — Condición",
+  "Intermédiaire · réception — Lien": "Intermedio · recepción — Enlace",
+  "Intermédiaire · émission — Message": "Intermedio · emisión — Mensaje",
+  "Intermédiaire · émission — Signal": "Intermedio · emisión — Señal",
+  "Intermédiaire · émission — Escalade": "Intermedio · emisión — Escalación",
   "Intermédiaire · émission — Compensation":
-    "Intermédiaire · émission — Compensación",
-  "Intermédiaire · émission — Lien": "Intermédiaire · émission — Enlace",
+    "Intermedio · emisión — Compensación",
+  "Intermédiaire · émission — Lien": "Intermedio · emisión — Enlace",
   "Fin — Message": "Fin — Mensaje",
   "Fin — Signal": "Fin — Señal",
   "Fin — Erreur": "Fin — Error",
@@ -795,4 +793,6 @@ export const messages = {
   "Annuler l’action": "Deshacer",
   "Rétablir l’action": "Rehacer",
   "Modification concurrente : {0}": "Cambio concurrente: {0}",
+  Script: "Script",
+  Iris: "Iris",
 } as const;

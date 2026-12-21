@@ -5,6 +5,17 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 
 ## Unreleased
 
+### Added
+
+- German interface and diagnostics: `locale="de"`, regional tags such as
+  `de-AT` and `de-CH` included. `modelingLocales` lists it, and a browser in
+  German now opens the preview in German instead of French.
+
+### Fixed
+
+- Intermediate event titles with a trigger showed French words in the English
+  and Spanish interface.
+
 ## 1.2.0 (2026-12-15)
 
 ### Added

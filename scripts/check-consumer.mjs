@@ -38,6 +38,7 @@ assert.ok(bpmnCodec && diagramXmlCodec && archimateCodec && umlXmiCodec);
 const markup = renderToStaticMarkup(createElement(DiagramWorkbench,{document:after,registry,onChange:()=>{}}));
 assert.ok(markup.includes('sd-workbench'));
 assert.equal(modeling.createModelingTranslator('es')('Libellé'),'Etiqueta');
+assert.equal(modeling.createModelingTranslator('de-AT')('Libellé'),'Beschriftung');
 const spanish = renderToStaticMarkup(createElement(DiagramWorkbench,{document:after,registry,locale:'es-MX',favoriteShapeIds:[],onChange:()=>{}}));
 assert.ok(spanish.includes('Herramientas del editor'));
 assert.ok(spanish.includes('lang="es"'));
