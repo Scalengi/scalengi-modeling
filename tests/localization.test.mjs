@@ -277,7 +277,7 @@ test("regional tags, fallback, overrides and diagnostics are deterministic witho
     t(
       "Écrire l’ordre de forçage sous la forme G2{8}, G2{*}, G2{} ou G2{INIT}.",
     ),
-    "Escribe la orden de forzado como G2{8}, G2{*}, G2{} o G2{INIT}.",
+    "Escriba la orden de forzado como G2{8}, G2{*}, G2{} o G2{INIT}.",
   );
 });
 test("independent React locale scopes inherit without sharing or modifying registries", () => {

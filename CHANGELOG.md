@@ -20,6 +20,8 @@ from 1.0.0: a breaking change of the public API needs a new major version.
 - "Script" and "Iris" were not translated.
 - The minimap drew a pool, a lane or a group as a solid block that hid the
   shapes inside. Containers now get a light tint and an outline.
+- The Spanish interface addresses the user formally (*usted*), like the rest
+  of Scalengi.
 
 ## 1.2.0 (2026-12-15)
 

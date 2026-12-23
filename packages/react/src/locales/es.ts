@@ -76,7 +76,7 @@ export const messages = {
   "Changer de bibliothèque": "Cambiar de biblioteca",
   "Domaine de la bibliothèque": "Categoría de la biblioteca",
   "Aucun favori : marquez des éléments avec ☆":
-    "Sin favoritos: marca elementos con ☆",
+    "Sin favoritos: marque elementos con ☆",
   "Parcourir les bibliothèques": "Explorar bibliotecas",
   "Retirer des favoris": "Quitar de favoritos",
   "Mettre en favori": "Añadir a favoritos",
@@ -97,9 +97,9 @@ export const messages = {
   "Hors conteneur": "Fuera de contenedores",
   "Pool / couloir": "Pool / carril",
   "Choisir la destination · Échap pour annuler":
-    "Elige el destino · Escape para cancelar",
+    "Elija el destino · Escape para cancelar",
   "Glisser d’un élément à un autre · près du bord pour un point précis":
-    "Arrastra de un elemento a otro · cerca del borde para un punto preciso",
+    "Arrastre de un elemento a otro · cerca del borde para un punto preciso",
   "Libellé du diagramme": "Etiqueta del diagrama",
   "Libellé du lien": "Etiqueta del enlace",
   "Ajouter un élément": "Añadir un elemento",
@@ -192,23 +192,23 @@ export const messages = {
   "Exporter une partie du document ?": "¿Exportar parte del documento?",
   Langue: "Idioma",
   "Ouvrez la bibliothèque pour ajouter un élément. Double-cliquez sur un libellé pour le modifier.":
-    "Abre la biblioteca para añadir un elemento. Haz doble clic en una etiqueta para editarla.",
+    "Abra la biblioteca para añadir un elemento. Haga doble clic en una etiqueta para editarla.",
   "Enregistré dans ce navigateur uniquement. Exportez votre diagramme pour le conserver.":
-    "Guardado solo en este navegador. Exporta tu diagrama para conservarlo.",
+    "Guardado solo en este navegador. Exporte su diagrama para conservarlo.",
   "Le document actuel et sa copie enregistrée dans ce navigateur seront remplacés. Exportez-le avant si vous souhaitez le conserver.":
-    "El documento actual y su copia guardada en este navegador se reemplazarán. Expórtalo antes si quieres conservarlo.",
+    "El documento actual y su copia guardada en este navegador se reemplazarán. Expórtelo antes si desea conservarlo.",
   "La copie enregistrée dans ce navigateur n’a pas pu être ouverte. Le diagramme d’exemple est affiché.":
     "No se pudo abrir la copia guardada en este navegador. Se muestra el diagrama de ejemplo.",
   "Ce diagramme n’a pas pu être enregistré dans ce navigateur. Exportez-le pour le conserver.":
-    "No se pudo guardar este diagrama en este navegador. Expórtalo para conservarlo.",
+    "No se pudo guardar este diagrama en este navegador. Expórtelo para conservarlo.",
   "Ce format exclura {0} forme(s) et {1} lien(s). Votre document reste intact. Le format JSON conserve tous les éléments.":
-    "Este formato excluirá {0} forma(s) y {1} enlace(s). Tu documento se mantiene intacto. JSON conserva todos los elementos.",
+    "Este formato excluirá {0} forma(s) y {1} enlace(s). Su documento se mantiene intacto. JSON conserva todos los elementos.",
   "Supprimer ce couloir ? Les activités et leurs liens seront conservés dans le couloir voisin.":
     "¿Eliminar este carril? Las actividades y sus enlaces se conservarán en el carril vecino.",
   "Supprimer ce couloir ? Les activités et leurs liens seront conservés dans la pool.":
     "¿Eliminar este carril? Las actividades y sus enlaces se conservarán en el pool.",
   "Glisser une extrémité pour la déplacer : près du bord, elle garde ce point précis ; à l’intérieur, elle suit la forme. Tirer un segment pour plier le lien.":
-    "Arrastra un extremo para moverlo: cerca del borde conserva ese punto exacto; dentro, sigue la forma. Arrastra un segmento para doblar el enlace.",
+    "Arrastre un extremo para moverlo: cerca del borde conserva ese punto exacto; dentro, sigue la forma. Arrastre un segmento para doblar el enlace.",
   "Une tâche sans spécialisation.": "Una tarea sin especialización.",
   "Une personne réalise la tâche avec un outil.":
     "Una persona realiza la tarea con una herramienta.",
@@ -535,39 +535,39 @@ export const messages = {
   "Diagramme trop grand pour un export image unique.":
     "Diagrama demasiado grande para exportarlo en una sola imagen.",
   "Ce document ne contient aucun élément exportable dans ce format. Choisissez JSON pour conserver tout le document.":
-    "Este documento no contiene elementos exportables en este formato. Elige JSON para conservar todo el documento.",
+    "Este documento no contiene elementos exportables en este formato. Elija JSON para conservar todo el documento.",
   "Ce fichier dépasse la limite de 5 Mo.":
     "Este archivo supera el límite de 5 MB.",
   "Format non reconnu dans cet aperçu. Utilisez JSON natif, BPMN ou XML de diagramme simple. Les autres bibliothèques sont disponibles dans Scalengi.":
-    "Formato no compatible con esta vista previa. Usa JSON nativo, BPMN o XML de diagramas simples. Las demás bibliotecas están disponibles en Scalengi.",
+    "Formato no compatible con esta vista previa. Use JSON nativo, BPMN o XML de diagramas simples. Las demás bibliotecas están disponibles en Scalengi.",
   "Choisissez une condition ou un flux par défaut.":
-    "Elige una condición o un flujo predeterminado.",
-  "Gardez un seul flux par défaut.": "Mantén un solo flujo predeterminado.",
+    "Elija una condición o un flujo predeterminado.",
+  "Gardez un seul flux par défaut.": "Mantenga un solo flujo predeterminado.",
   "Le groupe entoure les éléments. Reliez son contenu.":
-    "El grupo rodea los elementos. Conecta su contenido.",
+    "El grupo rodea los elementos. Conecte su contenido.",
   "Placez la condition après une activité ou une passerelle de choix.":
-    "Coloca la condición después de una actividad o una compuerta de decisión.",
+    "Coloque la condición después de una actividad o una compuerta de decisión.",
   "Placez les deux éléments dans le même pool.":
-    "Coloca ambos elementos en el mismo pool.",
+    "Coloque ambos elementos en el mismo pool.",
   "Déposez l’événement sur le contour d’une activité.":
-    "Suelta el evento sobre el contorno de una actividad.",
+    "Suelte el evento sobre el contorno de una actividad.",
   "Reliez ce flux à un événement lien récepteur.":
-    "Conecta este flujo a un evento de enlace receptor.",
+    "Conecte este flujo a un evento de enlace receptor.",
   "Reliez la compensation à une activité de compensation.":
-    "Conecta la compensación a una actividad de compensación.",
+    "Conecte la compensación a una actividad de compensación.",
   "Reliez le message à une activité ou à un événement de message.":
-    "Conecta el mensaje a una actividad o un evento de mensaje.",
+    "Conecte el mensaje a una actividad o un evento de mensaje.",
   "Reliez une activité, pas le couloir.":
-    "Conecta una actividad en lugar del carril.",
+    "Conecte una actividad en lugar del carril.",
   "Reliez une tâche de réception ou un événement récepteur.":
-    "Conecta una tarea de recepción o un evento receptor.",
+    "Conecte una tarea de recepción o un evento receptor.",
   "Utilisez un flux de séquence dans ce pool.":
-    "Usa un flujo de secuencia dentro de este pool.",
+    "Use un flujo de secuencia dentro de este pool.",
   "Utilisez un événement lien émetteur comme source.":
-    "Usa un evento de enlace emisor como origen.",
+    "Use un evento de enlace emisor como origen.",
   "Utilisez une association pour la compensation.":
-    "Usa una asociación para la compensación.",
-  "Vérifiez cette connexion.": "Comprueba esta conexión.",
+    "Use una asociación para la compensación.",
+  "Vérifiez cette connexion.": "Compruebe esta conexión.",
   "Un événement de début est le point de départ.":
     "Un evento de inicio es el punto de partida.",
   "Un événement de fin reçoit des liens.":
@@ -581,9 +581,9 @@ export const messages = {
   "Un événement attaché se place sur le contour de son activité.":
     "Un evento de borde se coloca en el contorno de su actividad.",
   "Un événement de début ou récepteur produit des données : orientez le lien vers la donnée.":
-    "Un evento de inicio o receptor produce datos: dirige la conexión hacia el dato.",
+    "Un evento de inicio o receptor produce datos: dirija la conexión hacia el dato.",
   "Un événement de fin ou émetteur consomme des données : orientez le lien depuis la donnée.":
-    "Un evento de fin o emisor consume datos: dirige la conexión desde el dato.",
+    "Un evento de fin o emisor consume datos: dirija la conexión desde el dato.",
   "Une donnée se relie à une activité ou à un événement.":
     "Un dato se conecta a una actividad o un evento.",
   "Deux données ne se relient pas directement.":
@@ -628,17 +628,17 @@ export const messages = {
   "Aucune étape initiale : la situation de départ du grafcet n’est pas définie.":
     "Sin etapa inicial: el estado inicial del GRAFCET no está definido.",
   "Réceptivité vide : écrire 1 pour une réceptivité toujours vraie.":
-    "Condición de transición vacía: escribe 1 para una condición siempre verdadera.",
+    "Condición de transición vacía: escriba 1 para una condición siempre verdadera.",
   "Plusieurs transitions vers une étape forment une convergence en OU : choisir la ligne simple.":
-    "Varias transiciones hacia una etapa forman una convergencia O: elige la línea simple.",
+    "Varias transiciones hacia una etapa forman una convergencia O: elija la línea simple.",
   "Plusieurs étapes vers une transition forment une convergence en ET : choisir la double ligne.":
-    "Varias etapas hacia una transición forman una convergencia Y: elige la línea doble.",
+    "Varias etapas hacia una transición forman una convergencia Y: elija la línea doble.",
   "L’expansion d’une macro-étape a une seule étape d’entrée et une seule étape de sortie.":
     "La expansión de una macroetapa tiene una etapa de entrada y una de salida.",
   "Marquer d’un astérisque au moins une étape activée avec l’étape encapsulante.":
-    "Marca con un asterisco al menos una etapa activada con la etapa encapsulante.",
+    "Marque con un asterisco al menos una etapa activada con la etapa encapsulante.",
   "Écrire l’ordre de forçage sous la forme G2{8}, G2{*}, G2{} ou G2{INIT}.":
-    "Escribe la orden de forzado como G2{8}, G2{*}, G2{} o G2{INIT}.",
+    "Escriba la orden de forzado como G2{8}, G2{*}, G2{} o G2{INIT}.",
   "Un classificateur ne peut pas se spécialiser lui-même.":
     "Un clasificador no puede especializarse a sí mismo.",
   "Un classificateur réalise une interface ou une spécification.":
@@ -684,7 +684,7 @@ export const messages = {
     "Dos miembros del mismo paquete se llaman {0}.",
   "Document ou révision incompatible": "Documento o revisión incompatible",
   "Double-cliquer pour modifier le texte":
-    "Haz doble clic para editar el texto",
+    "Haga doble clic para editar el texto",
   "Fichier XMI invalide": "Archivo XMI no válido",
   "Fichier XMI trop grand": "Archivo XMI demasiado grande",
   "Fichier trop grand": "Archivo demasiado grande",
@@ -737,9 +737,9 @@ export const messages = {
   "Valeur / expression": "Valor / expresión",
   "Message — début": "Mensaje — inicio",
   "Sélectionner un nœud. Utilisez les flèches pour le déplacer. Suppr pour l’effacer et Échap pour annuler.":
-    "Selecciona un nodo. Usa las flechas para moverlo, Supr para eliminarlo y Escape para cancelar.",
+    "Seleccione un nodo. Use las flechas para moverlo, Supr para eliminarlo y Escape para cancelar.",
   "Sélectionner un lien. Suppr pour l’effacer et Échap pour annuler.":
-    "Selecciona un enlace. Usa Supr para eliminarlo y Escape para cancelar.",
+    "Seleccione un enlace. Use Supr para eliminarlo y Escape para cancelar.",
   "Zoom avant": "Acercar",
   "Zoom arrière": "Alejar",
   "Activer les interactions": "Activar interacciones",
