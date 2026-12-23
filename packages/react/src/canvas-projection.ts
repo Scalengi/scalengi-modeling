@@ -23,15 +23,40 @@ import type { CardData, CardNode } from "./node.js";
 import type { ElementDecorationSource } from "./host-extension.js";
 import type { createRelationMarkers } from "./relation-markers.js";
 
-// MiniMap memoizes its shapes by this callback. Recreating it on every pointer
-// update repaints the entire minimap, including thousands of offscreen shapes.
-export function minimapNodeColor(node: { data: unknown }) {
-  const data = node.data as CardData;
-  if (!data.shape) return scalengiDesignTokens.edgeColor;
+// MiniMap memoizes its shapes by these callbacks. Recreating them on every
+// pointer update repaints the entire minimap, including thousands of
+// offscreen shapes.
+function minimapStroke(data: CardData) {
   return neutralRoles(data.shape, data.node.style).stroke
     ? neutralCss.stroke
     : resolveShapeAppearance(data.shape, data.node.style).stroke;
 }
+/** Pools, lanes and group frames surround other shapes. */
+function surrounds(shape: ShapeDefinition) {
+  return Boolean(shape.container) || shape.visual?.frame === "group";
+}
+/**
+ * A shape is filled with its outline color, so it stays visible at minimap
+ * scale. A container only gets a light tint of that color: filled solid, a
+ * pool would hide every shape it holds.
+ */
+export function minimapNodeColor(node: { data: unknown }) {
+  const data = node.data as CardData;
+  if (!data.shape) return scalengiDesignTokens.edgeColor;
+  const stroke = minimapStroke(data);
+  return surrounds(data.shape)
+    ? `color-mix(in srgb, ${stroke} 8%, transparent)`
+    : stroke;
+}
+/** Containers keep a visible outline; other shapes draw none, as before. */
+export function minimapNodeStrokeColor(node: { data: unknown }) {
+  const data = node.data as CardData;
+  return data.shape && surrounds(data.shape)
+    ? minimapStroke(data)
+    : "transparent";
+}
+/** Outline width of containers, in diagram units: still visible once scaled down. */
+export const MINIMAP_STROKE_WIDTH = 8;
 /** Screen distance, in pixels, inside which a moved shape snaps to an alignment guide. */
 export const ALIGNMENT_SNAP = 6;
 /** Containers and visual groups sit at this level, behind what they surround. */

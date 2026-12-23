@@ -129,3 +129,41 @@ test("a flow being drawn never takes the pool or lane as its target, only the po
   await page.mouse.up();
   await expect(page.locator(".react-flow__edge-path")).toHaveCount(1);
 });
+
+for (const theme of ["light", "dark"] as const)
+  test(`${theme} minimap: lanes stay light so the shapes inside show`, async ({
+    page,
+  }) => {
+    await page.goto(`/?scenario=bpmn-lanes&theme=${theme}`);
+    await expect(lane(page, "Commercial")).toBeVisible();
+    const nodes = page.locator(".react-flow__minimap-node");
+    await expect(nodes.first()).toBeVisible();
+    // Resolve each computed color to RGBA through a canvas, whatever its syntax.
+    const shapes = await nodes.evaluateAll((elements) => {
+      const context = document.createElement("canvas").getContext("2d")!;
+      const rgba = (color: string) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      return elements.map((element) => {
+        const style = getComputedStyle(element);
+        const box = (element as SVGGraphicsElement).getBBox();
+        return {
+          area: box.width * box.height,
+          fill: rgba(style.fill),
+          stroke: rgba(style.stroke),
+        };
+      });
+    });
+    shapes.sort((a, b) => b.area - a.area);
+    const [container] = shapes;
+    const smallest = shapes.at(-1)!;
+    // The pool is tinted, not solid, and keeps a visible outline.
+    expect(container!.fill[3]).toBeLessThan(64);
+    expect(container!.stroke[3]).toBe(255);
+    // A task inside keeps its solid fill and no outline.
+    expect(smallest.fill[3]).toBe(255);
+    expect(smallest.stroke[3]).toBe(0);
+  });

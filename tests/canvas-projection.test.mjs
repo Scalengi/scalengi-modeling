@@ -13,6 +13,8 @@ import {
   BACKDROP_Z,
   canCullLinks,
   liftSelectedContainers,
+  minimapNodeColor,
+  minimapNodeStrokeColor,
   mergeProjection,
   nodeDepths,
   partitionsOf,
@@ -95,6 +97,34 @@ test("containers come before their contents, with positions relative to the pare
   assert.equal(card.ariaLabel, "A");
   assert.equal(card.data.lanes, undefined);
   assert.equal(card.data.onResizePartition, lanes.onResizePartition);
+});
+
+test("the minimap tints containers and keeps the shapes they hold visible", () => {
+  let { doc, poolId, a } = pool();
+  doc = addNode(doc, registry, "bpmn:group", { x: 600, y: 400 });
+  const groupId = doc.nodes.at(-1).id;
+  doc = {
+    ...doc,
+    nodes: doc.nodes.map((n) =>
+      n.id === poolId ? { ...n, style: { ...n.style, stroke: "#0055aa" } } : n,
+    ),
+  };
+  const cards = new Map(project(doc).map((card) => [card.id, card]));
+  const lane = doc.nodes.find((n) => n.parentId === poolId).id;
+  for (const id of [poolId, lane, groupId]) {
+    const fill = minimapNodeColor(cards.get(id));
+    const stroke = minimapNodeStrokeColor(cards.get(id));
+    // A solid fill would hide every shape inside the container.
+    assert.match(fill, /^color-mix\(in srgb, .+ 8%, transparent\)$/, id);
+    assert.notEqual(stroke, "transparent", id);
+    assert.ok(fill.includes(stroke), id);
+  }
+  // The user's color still shows on the container.
+  assert.equal(minimapNodeStrokeColor(cards.get(poolId)), "#0055aa");
+  // Other shapes keep a solid fill and no outline, as before.
+  const task = cards.get(a);
+  assert.doesNotMatch(minimapNodeColor(task), /transparent/);
+  assert.equal(minimapNodeStrokeColor(task), "transparent");
 });
 
 test("lanes are fixed in the pool, behind the shapes, and the last one closes it", () => {
