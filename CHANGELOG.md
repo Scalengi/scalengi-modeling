@@ -3,7 +3,7 @@
 All notable changes for hosts and users. Versions follow semantic versioning
 from 1.0.0: a breaking change of the public API needs a new major version.
 
-## Unreleased
+## 1.3.0 (2026-12-24)
 
 ### Added
 
