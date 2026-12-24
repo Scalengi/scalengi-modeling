@@ -340,6 +340,29 @@ export function applyCanvasNodeChanges(
   } else if (next !== document && onChange(next) === false) restore();
 }
 
+/**
+ * The document without the deleted elements. React Flow announces the links of
+ * a deleted shape and the shape itself apart; both would be computed from the
+ * same document, and a host that applies them in turn refuses the second. One
+ * deletion is one change, undone in one step.
+ */
+export function deleteElements(
+  document: DiagramDocument,
+  editable: (id: string) => boolean,
+  nodeIds: readonly string[],
+  edgeIds: readonly string[],
+): DiagramDocument {
+  let next = document;
+  for (const id of nodeIds)
+    // Contents and attached shapes left with a shape deleted before them.
+    if (editable(id) && next.nodes.some((n) => n.id === id))
+      next = removeNode(next, id);
+  for (const id of edgeIds)
+    if (editable(id) && next.edges.some((e) => e.id === id))
+      next = removeEdge(next, id);
+  return next;
+}
+
 export type EdgeChangeContext = {
   document: DiagramDocument;
   editable: (id: string) => boolean;

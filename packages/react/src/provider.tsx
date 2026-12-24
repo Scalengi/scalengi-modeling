@@ -20,7 +20,11 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import {
+  ReactFlowProvider,
+  useReactFlow,
+  useReactFlowStoreApi,
+} from "@xyflow/react";
 import {
   addNode,
   addAdjacent,
@@ -54,6 +58,9 @@ import type { ElementPropertiesExtension } from "./host-extension.js";
 import type { TextExtension } from "./properties.js";
 import { paletteLibraries } from "./palette.js";
 import { FIT_PADDING } from "./canvas-flow.js";
+import { freePlace } from "./free-place.js";
+import { useKeepFocus } from "./keep-focus.js";
+import { visibleCanvasArea } from "./keep-visible.js";
 
 export type DiagramChangeContext = {
   historyGroup?: string;
@@ -246,7 +253,9 @@ function ControllerProvider(props: DiagramProviderProps) {
   const { locale } = useModelingLocale();
   const { document, registry, revision = 0 } = props;
   const flow = useReactFlow();
+  const flowStore = useReactFlowStoreApi();
   const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(root);
   const [notice, setNotice] = useCanvasNotice();
   const history = useLocalHistory(document, props);
   const historyGroup = useRef<string | undefined>(undefined);
@@ -395,12 +404,64 @@ function ControllerProvider(props: DiagramProviderProps) {
     }
     const point = position ?? canvasCentre();
     const size = registry.get(shapeId)!.defaultSize;
-    return perform(() =>
-      addNode(document, registry, shapeId, {
-        x: point.x - size.width / 2,
-        y: point.y - size.height / 2,
-      }),
+    const wanted = {
+      x: point.x - size.width / 2,
+      y: point.y - size.height / 2,
+    };
+    return keepView(() =>
+      perform(() =>
+        addNode(
+          document,
+          registry,
+          shapeId,
+          position
+            ? wanted
+            : freePlace(document, registry, shapeId, wanted, visibleArea()),
+        ),
+      ),
     );
+  }
+  /**
+   * The canvas frames the first elements it receives, for a host that loads its
+   * diagram late. Elements added by hand to an empty diagram are already where
+   * the person put them: the view stays, instead of zooming in on them.
+   */
+  function keepView(add: () => boolean): boolean {
+    const store = flowStore.optionsStore;
+    const { fitViewQueued } = store.getState();
+    if (document.nodes.length || !fitViewQueued) return add();
+    store.setState({ fitViewQueued: false });
+    const added = add();
+    if (!added) store.setState({ fitViewQueued });
+    return added;
+  }
+  /** The canvas a person sees between the panels, in document coordinates. */
+  function visibleArea() {
+    const canvas = root.current?.querySelector(".sd-canvas-area, .sd-editor");
+    const plain = ({ left, top, right, bottom }: DOMRect) => ({
+      left,
+      top,
+      right,
+      bottom,
+    });
+    const area = canvas
+      ? visibleCanvasArea(
+          plain(canvas.getBoundingClientRect()),
+          [
+            ...root.current!.querySelectorAll(
+              "[data-diagram-inspector], .sd-toolbar-anchor",
+            ),
+          ].map((panel) => plain(panel.getBoundingClientRect())),
+        )
+      : { left: 0, top: 0, right: 800, bottom: 600 };
+    const start = flow.screenToFlowPosition({ x: area.left, y: area.top });
+    const end = flow.screenToFlowPosition({ x: area.right, y: area.bottom });
+    return {
+      x: start.x,
+      y: start.y,
+      width: end.x - start.x,
+      height: end.y - start.y,
+    };
   }
   /** Document coordinates of the visible canvas centre. */
   function canvasCentre(): Point {
@@ -419,7 +480,7 @@ function ControllerProvider(props: DiagramProviderProps) {
     try {
       const pasted = pasteFragment(document, registry, fragment, options);
       historyGroup.current = undefined;
-      if (!change(pasted.document)) return false;
+      if (!keepView(() => change(pasted.document))) return false;
       select(pasted.elementIds);
       return true;
     } catch (error) {
@@ -736,6 +797,17 @@ function ControllerProvider(props: DiagramProviderProps) {
             event.preventDefault();
             event.stopPropagation();
             if (!event.repeat) controller.duplicateSelection();
+            return;
+          }
+          if (key === "a" && !event.shiftKey) {
+            // The diagram, instead of the text of the page around it.
+            event.preventDefault();
+            event.stopPropagation();
+            window.getSelection()?.removeAllRanges();
+            controller.select([
+              ...document.nodes.map((n) => n.id),
+              ...document.edges.map((e) => e.id),
+            ]);
             return;
           }
           if (key !== "z" && key !== "y") return;

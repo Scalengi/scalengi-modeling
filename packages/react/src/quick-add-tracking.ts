@@ -9,6 +9,7 @@ import {
   captionBelow,
   quickAddMargin,
   quickAddSideAt,
+  reachableFrom,
   type QuickAddHoverStore,
 } from "./hover-zones.js";
 import { shapeAt } from "./links.js";
@@ -75,6 +76,11 @@ export function trackQuickAddSide(
   if ((event.target as Element | null)?.closest?.(".sd-caption-movable"))
     return quickHover.set(null);
   const hit = shapeAt(document, registry, point, quickAddMargin(zoom));
-  const side = hit && sideOf(hit.id, null);
-  quickHover.set(hit && side ? { id: hit.id, side } : null);
+  // No arrow opens over a neighbour, where a press must move that neighbour.
+  const node = hit && document.nodes.find((n) => n.id === hit.id);
+  const side =
+    node && reachableFrom(document, registry, point)(node)
+      ? sideOf(node.id, null)
+      : null;
+  quickHover.set(node && side ? { id: node.id, side } : null);
 }

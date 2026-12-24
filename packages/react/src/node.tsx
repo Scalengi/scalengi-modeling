@@ -53,6 +53,7 @@ import type { ElementDecorationSource } from "./host-extension.js";
 import { ShapeMarker, ShapeVisual, ShapeParameterMarkers } from "./shape.js";
 import { CompartmentView } from "./compartments.js";
 import { captionBelow, type QuickAddHoverStore } from "./hover-zones.js";
+import { useClampedLabel } from "./clamp-label.js";
 
 /** Which quick-add arrow the pointer approaches, set by the editor from pointer moves. */
 export const QuickAddHoverContext = createContext<QuickAddHoverStore | null>(
@@ -178,6 +179,14 @@ export const DiagramCard = memo(function DiagramCard({
     ...data.node.style,
   };
   const style = resolveShapeAppearance(data.shape, presentation);
+  const labelText = useRef<HTMLSpanElement>(null);
+  useClampedLabel(labelText, {
+    text: data.node.label,
+    width: data.node.size.width,
+    height: data.node.size.height,
+    fontSize: style.fontSize ?? 12.5,
+    enabled: !editing && !data.shape.container,
+  });
   const neutral = neutralRoles(data.shape, data.node.style);
   const fill = neutral.fill ? neutralCss.fill : style.fill;
   const stroke = neutral.stroke
@@ -389,7 +398,7 @@ export const DiagramCard = memo(function DiagramCard({
             />
           ) : (
             <>
-              <span>{data.node.label}</span>
+              <span ref={labelText}>{data.node.label}</span>
               {visual?.layout === "architecture" ||
               visual?.layout === "actor" ? (
                 <>

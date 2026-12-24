@@ -57,12 +57,56 @@ export const QUICK_ADD_ARROW_HALF = 13;
 /** Shape whose outline the pointer is on: pressing there draws a link instead of moving it. */
 export type BorderHit = { id: string; shape: RouteShape; point: Point };
 
+const contains = (b: Bounds, p: Point) =>
+  p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
+const overlap = (a: Bounds, b: Bounds) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+const boundsOf = (node: DiagramNode): Bounds => ({
+  ...node.position,
+  ...node.size,
+});
+
+/**
+ * Tells which shapes may react to a pointer that is beside them. Inside a
+ * shape the pointer belongs to that shape: a neighbour's zone, wide in diagram
+ * units at a low zoom, must not reach over it. Only a smaller shape lying on
+ * it (an attached event, a shape in a pool) keeps its zone there.
+ */
+export function reachableFrom(
+  document: DiagramDocument,
+  registry: ShapeRegistry,
+  point: Point,
+): (node: DiagramNode) => boolean {
+  const areaOf = (node: DiagramNode) =>
+    node.size.width *
+    node.size.height *
+    (registry.get(node.shapeId)?.container ? 1000 : 1);
+  let inside: DiagramNode | undefined;
+  for (const node of document.nodes)
+    if (
+      contains(boundsOf(node), point) &&
+      !isPartition(document, registry, node) &&
+      (!inside || areaOf(node) < areaOf(inside))
+    )
+      inside = node;
+  return (node) =>
+    !inside ||
+    node.id === inside.id ||
+    contains(boundsOf(node), point) ||
+    (areaOf(node) < areaOf(inside) &&
+      overlap(boundsOf(node), boundsOf(inside)));
+}
+
 /**
  * The outline under a diagram point, within `outer` outside the shape and an
  * `inner` band inside it (capped at `BORDER_INNER_SHARE` of a small shape, so it
  * can still be grabbed and moved; thinner for containers, see
  * `BORDER_CONTAINER_INNER_PX`). A smaller shape under the pointer always
- * wins, so a shape lying on a pool's or a task's border keeps its own body.
+ * wins, so a shape lying on a pool's or a task's border keeps its own body, and
+ * a neighbour never reaches inside another shape (see `reachableFrom`).
  */
 export function borderAt(
   document: DiagramDocument,
@@ -73,8 +117,9 @@ export function borderAt(
 ): BorderHit | undefined {
   let best: (BorderHit & { distance: number; area: number }) | undefined;
   let under: { id: string; area: number } | undefined;
+  const reachable = reachableFrom(document, registry, point);
   for (const node of document.nodes) {
-    if (isPartition(document, registry, node)) continue;
+    if (isPartition(document, registry, node) || !reachable(node)) continue;
     const definition = registry.get(node.shapeId);
     const shape: RouteShape = {
       bounds: { ...node.position, ...node.size },
