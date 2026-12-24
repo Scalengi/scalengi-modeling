@@ -58,11 +58,11 @@ refreshed on purpose with `pnpm docs:screenshots`.
   A change there is a change of the 1.x contract: refresh it with
   `UPDATE_API_SURFACE=1 pnpm test:unit` and explain it in the pull request.
 - **Diagnostics.** Engine and converter errors are `ModelingError` with a stable
-  code, never a plain `Error`. A new code needs its English and Spanish texts in
-  `packages/react/src/locales/diagnostics.{en,es}.ts`. Renaming a code breaks
+  code, never a plain `Error`. A new code needs its English, Spanish and German
+  texts in `packages/react/src/locales/diagnostics.{en,es,de}.ts`. Renaming a code breaks
   hosts.
 - **Interface text.** Labels are written in French in the source and translated
-  in `packages/react/src/locales/{en,es}.ts`; a test fails when one is missing.
+  in `packages/react/src/locales/{en,es,de}.ts`; a test fails when one is missing.
 - **Imported files are untrusted.** Converters call `assertXmlInput` before
   parsing and `validateDocument` before returning a document.
 - **No lint suppressions.** Fix the dependency instead of disabling the rule.

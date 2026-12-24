@@ -230,7 +230,7 @@ export const sipocLibrary: DiagramLibrary = {
         ? [
             relation(
               "supplies",
-              ["Fournit", "Alimente", "Produit", "Destiné à"][i]!,
+              ["Fournit", "Alimente", "Génère", "Destiné à"][i]!,
               [`sipoc:${sipocTypes[i + 1]}`],
             ),
           ]

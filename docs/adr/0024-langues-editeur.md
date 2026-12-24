@@ -2,17 +2,18 @@
 
 29 novembre 2026. Demandé par le propriétaire : français, anglais et espagnol,
 langue pilotable depuis les options du package sans couplage au host.
+Allemand ajouté le 21 décembre 2026.
 
 `DiagramProvider`, `DiagramWorkbench`, `DiagramEditor` et leurs compositions
 collaboratives acceptent `locale?: string` et `messages?: ModelingMessages`.
-`fr` reste le défaut, `en-*` et `es-*` sont normalisés, une langue inconnue
+`fr` reste le défaut, `en-*`, `es-*` et `de-*` sont normalisés, une langue inconnue
 revient au français. Une valeur absente hérite du `ModelingLocaleProvider` parent.
 Le host contrôle la valeur ; aucun écouteur global, stockage, réseau ou détection
 implicite du navigateur. Changer la prop ne remonte pas l’éditeur.
 
 `useModelingLocale` et `createModelingTranslator` permettent de composer les menus
 ou de traduire les diagnostics de codec hors React. Les clés sont les messages
-français d’origine, avec paramètres `{0}`, `{1}`. Les deux catalogues couvrent les
+français d’origine, avec paramètres `{0}`, `{1}`. Les catalogues couvrent les
 mêmes clés et conservent les paramètres. `messages` permet de surcharger la langue
 active et de traduire les métadonnées d’un pack ajouté par un intégrateur.
 
@@ -30,7 +31,7 @@ les valeurs capturées restent telles quelles. Un message externe inconnu reste
 lisible, sans interprétation HTML. Les langues n’altèrent aucun document ni
 transaction, et ne nécessitent aucune migration du protocole côté host.
 
-L’aperçu contient un choix Français/English/Español en pied de page, conservé
+L’aperçu contient un choix Français/English/Español/Deutsch en pied de page, conservé
 uniquement pour la vie de l’onglet. Le studio de développement et ses recettes
 restent des outils internes, distincts de l’interface distribuée.
 

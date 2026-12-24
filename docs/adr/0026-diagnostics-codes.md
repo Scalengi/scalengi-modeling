@@ -24,20 +24,20 @@ exacte, par motif `{0}` ou par préfixe. Les surcharges `messages` d'un host
   qui lisent `error.message` continuent de fonctionner.
 - `params` remplit les emplacements nommés `{name}` des traductions.
 - `CodecResult.warnings` devient `ModelingDiagnostic[]`.
-- Les catalogues anglais et espagnol des diagnostics sont dans
-  `packages/react/src/locales/diagnostics.{en,es}.ts`, indexés par code.
+- Les catalogues anglais, espagnol et allemand des diagnostics sont dans
+  `packages/react/src/locales/diagnostics.{en,es,de}.ts`, indexés par code.
   `translateDiagnostic(t, valeur, repli)` rend le texte dans la langue active,
   ou le message français si le code n'a pas de traduction.
 - Les libellés d'interface restent indexés par leur texte français : ils ne
   font pas partie des contrats d'erreur.
 - Un test refuse tout `new Error` dans le cœur et les codecs, et vérifie que
-  chaque code a une traduction anglaise et espagnole avec les mêmes paramètres.
+  chaque code a une traduction dans chaque langue avec les mêmes paramètres.
 
 ## Conséquences
 
 Un host traduit ou remplace un diagnostic par son code :
 `messages={{ 'core.node-not-found': 'Élément {id} absent' }}`. Ajouter un
-diagnostic demande un code nouveau et ses deux traductions. Renommer un code
+diagnostic demande un code nouveau et ses traductions. Renommer un code
 est une rupture de compatibilité, au même titre qu'un export retiré.
 
 Les problèmes de notation (`SemanticIssue`) portent déjà un `code` de règle,

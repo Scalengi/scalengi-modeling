@@ -43,7 +43,7 @@ export function Editor() {
 
 ## Languages and messages
 
-French, English and Spanish are included. Pass `locale={applicationLanguage}`
+French, English, Spanish and German are included. Pass `locale={applicationLanguage}`
 to `DiagramWorkbench`, `DiagramProvider` or `DiagramEditor`; changing it does
 not remount the editor and never changes the text of a diagram.
 `ModelingLocaleProvider`, `useModelingLocale`, `modelingLocales` and

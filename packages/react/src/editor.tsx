@@ -1,6 +1,8 @@
 import {
   attachedByHostOf,
   minimapNodeColor,
+  minimapNodeStrokeColor,
+  MINIMAP_STROKE_WIDTH,
   partitionsOf,
   canCullLinks,
 } from "./canvas-projection.js";
@@ -457,7 +459,13 @@ export function EditorCanvas({
                 {background && <Background gap={22} color="#d6d9df" />}
                 {controls && <Controls />}
                 {minimap && (
-                  <MiniMap pannable zoomable nodeColor={minimapNodeColor} />
+                  <MiniMap
+                    pannable
+                    zoomable
+                    nodeColor={minimapNodeColor}
+                    nodeStrokeColor={minimapNodeStrokeColor}
+                    nodeStrokeWidth={MINIMAP_STROKE_WIDTH}
+                  />
                 )}
               </ReactFlow>
             </LinkLabelContext.Provider>

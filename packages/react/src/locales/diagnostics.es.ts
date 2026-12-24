@@ -41,7 +41,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "archimate.unsupported-relationship":
     "Relación ArchiMate no compatible: {relation}",
   "archimate.view-contains-non-elements-export":
-    "La vista contiene elementos ajenos a ArchiMate. Exporta una vista solo de ArchiMate.",
+    "La vista contiene elementos ajenos a ArchiMate. Exporte una vista solo de ArchiMate.",
   "archimate.view-too-large": "Vista ArchiMate demasiado grande",
   "bpmn.attributes-without-effect-ignored":
     "Atributos BPMN sin efecto en el diagrama ignorados: {attributes}.",
@@ -108,7 +108,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "bpmn.references-to-definitions-outside-file-ignored":
     "Referencias a definiciones externas al archivo ignoradas.",
   "bpmn.sequence-flow-must-stay-in-its":
-    "Un flujo de secuencia debe permanecer en su proceso; usa un flujo de mensaje entre pools.",
+    "Un flujo de secuencia debe permanecer en su proceso; use un flujo de mensaje entre pools.",
   "bpmn.sequence-flow-stays-inside-its-sub":
     "Un flujo de secuencia permanece dentro de su subproceso.",
   "bpmn.shape-not-exportable-shape":
@@ -144,9 +144,9 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "core.duplicate-or-orphaned-link": "Enlace duplicado o huérfano",
   "core.duplicate-transactions": "Transacciones duplicadas",
   "core.empty-this-container-before-changing-its":
-    "Vacía este contenedor antes de cambiar su forma.",
+    "Vacíe este contenedor antes de cambiar su forma.",
   "core.enlarge-container-before-placing-this-element":
-    "Amplía el contenedor antes de colocar este elemento dentro.",
+    "Amplíe el contenedor antes de colocar este elemento dentro.",
   "core.file-too-large": "Archivo demasiado grande",
   "core.history-changed-during-action": "El historial cambió durante la acción",
   "core.incompatible-document": "Documento incompatible",
@@ -206,7 +206,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
     "Falta una revisión: se requiere resincronización",
   "core.node-not-found": "Nodo no encontrado: {id}",
   "core.place-this-lane-entirely-inside-pool":
-    "Coloca este carril completamente dentro de un pool.",
+    "Coloque este carril completamente dentro de un pool.",
   "core.required-container-missing": "Falta un contenedor obligatorio",
   "core.revision-out-range": "Revisión fuera de rango",
   "core.shape-cannot-connect-to-itself-in":
@@ -227,13 +227,13 @@ export const diagnostics: Readonly<Record<string, string>> = {
     "El archivo XML tiene demasiados elementos",
   "core.xml-file-nested-too-deeply": "El archivo XML está demasiado anidado",
   "diagram-xml.containers-not-supported-by-this":
-    "Esta exportación XML no admite contenedores; usa JSON o BPMN.",
+    "Esta exportación XML no admite contenedores; use JSON o BPMN.",
   "diagram-xml.duplicate-or-missing-identifier":
     "Identificador XML duplicado o ausente",
   "diagram-xml.enriched-objects-not-supported-yet":
     "Los objetos XML enriquecidos aún no son compatibles.",
   "diagram-xml.export-only-covers-simple-shape":
-    "La exportación XML solo cubre paquetes de formas simples. Usa BPMN XML para BPMN.",
+    "La exportación XML solo cubre paquetes de formas simples. Use BPMN XML para BPMN.",
   "diagram-xml.groups-require-container-support":
     "Los grupos XML requieren soporte de contenedores.",
   "diagram-xml.html-diagram-labels-require-dedicated-conversion":
@@ -257,7 +257,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "uml.abstraction-imported-as-dependency":
     "Abstracción {id} importada como dependencia.",
   "uml.association-connects-two-classifiers-fix-relationship":
-    "Una asociación conecta dos clasificadores: corrige la relación antes de exportar.",
+    "Una asociación conecta dos clasificadores: corrija la relación antes de exportar.",
   "uml.association-endpoint-missing": "Falta el extremo de asociación {id}.",
   "uml.dependency-has-multiple-clients-or-suppliers":
     "La dependencia {id} tiene varios clientes o proveedores: solo se dibujan los primeros.",
@@ -266,7 +266,7 @@ export const diagnostics: Readonly<Record<string, string>> = {
   "uml.element-s-outside-class-diagram-scope":
     "{count} elemento(s) {type} fuera del ámbito del diagrama de clases: no importados.",
   "uml.generalization-connects-two-classifiers-fix-relationship":
-    "Una generalización conecta dos clasificadores: corrige la relación antes de exportar.",
+    "Una generalización conecta dos clasificadores: corrija la relación antes de exportar.",
   "uml.generalization-has-no-name-in":
     "Una generalización no tiene nombre en UML: su etiqueta se conserva solo para Scalengi.",
   "uml.incompatible-occurrences-element":
@@ -300,5 +300,5 @@ export const diagnostics: Readonly<Record<string, string>> = {
     "Solo se importa el diagrama «{value0}» de {value1}.",
   "uml.too-large": "XMI demasiado grande",
   "uml.view-contains-non-elements-export":
-    "La vista contiene elementos ajenos a UML. Exporta una vista solo de UML.",
+    "La vista contiene elementos ajenos a UML. Exporte una vista solo de UML.",
 };

@@ -18,6 +18,9 @@ const terms = {
     timer: "Timer",
     trigger: "Trigger",
     position: "Event position",
+    style: "Style",
+    person: "A person",
+    close: "Close properties",
   },
   es: {
     language: "Idioma",
@@ -36,9 +39,33 @@ const terms = {
     timer: "Temporizador",
     trigger: "Desencadenante",
     position: "Posición del evento",
+    style: "Estilo",
+    person: "Una persona",
+    close: "Cerrar propiedades",
+  },
+  de: {
+    language: "Sprache",
+    properties: "Eigenschaften",
+    label: "Beschriftung",
+    types: "Elementtyp",
+    user: "Benutzer",
+    library: "Bibliothek",
+    add: "Aufgabe hinzufügen",
+    search: "Form suchen",
+    new: "Neu",
+    export: "Exportieren",
+    format: "Exportformat",
+    docs: "Dokumentation",
+    title: "Aktivität · BPMN 2.0",
+    timer: "Timer",
+    trigger: "Auslöser",
+    position: "Position des Ereignisses",
+    style: "Stil",
+    person: "Eine Person",
+    close: "Eigenschaften schließen",
   },
 };
-for (const language of ["en", "es"] as const)
+for (const language of ["en", "es", "de"] as const)
   test(`the ${language} editor changes language live and preserves document data`, async ({
     page,
   }, info) => {
@@ -70,7 +97,7 @@ for (const language of ["en", "es"] as const)
     ).toEqual(originalIds);
     await expect(
       page.getByRole("tab", {
-        name: language === "en" ? "Style" : "Estilo",
+        name: t.style,
         exact: true,
       }),
     ).toBeVisible();
@@ -89,9 +116,7 @@ for (const language of ["en", "es"] as const)
       .getByRole("group", { name: t.types, exact: true })
       .getByRole("button", { name: t.user, exact: true })
       .focus();
-    await expect(page.getByRole("tooltip")).toContainText(
-      language === "en" ? "A person" : "Una persona",
-    );
+    await expect(page.getByRole("tooltip")).toContainText(t.person);
     await page.keyboard.press("Escape");
     await page.screenshot({
       path: info.outputPath(`modeling-${language}-properties.png`),
@@ -108,7 +133,7 @@ for (const language of ["en", "es"] as const)
     expect(doc.nodes[1].shapeId).toBe("bpmn:task");
     await page
       .getByRole("button", {
-        name: language === "en" ? "Close properties" : "Cerrar propiedades",
+        name: t.close,
       })
       .click();
     await page.getByRole("button", { name: t.library, exact: true }).click();
@@ -207,7 +232,8 @@ test("the address and the browser language choose the first language", async ({
     ["fr-FR", "?lang=en", "en", "Document name", "My first process"],
     ["en-US", "?lang=es", "es", "Nombre del documento", "Mi primer proceso"],
     ["es-MX", "", "es", "Nombre del documento", "Mi primer proceso"],
-    ["de-DE", "", "fr", "Nom du document", "Mon premier processus"],
+    ["de-DE", "", "de", "Dokumentname", "Mein erster Prozess"],
+    ["it-IT", "", "fr", "Nom du document", "Mon premier processus"],
     ["en-GB", "?lang=xx", "en", "Document name", "My first process"],
   ] as const) {
     const context = await browser.newContext({ locale });

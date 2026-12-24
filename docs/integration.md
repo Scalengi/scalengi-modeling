@@ -101,7 +101,7 @@ persistence; it does not change the package's collaborative features. See also
 import { DiagramWorkbench } from "@scalengi/modeling";
 
 <DiagramWorkbench
-  locale={applicationLanguage} // "fr", "en", "es"; also "en-GB", "es-MX"…
+  locale={applicationLanguage} // "fr", "en", "es", "de"; also "en-GB", "de-AT"…
   document={document}
   registry={registry}
   onChange={onChange}

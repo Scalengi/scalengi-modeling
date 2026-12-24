@@ -2,10 +2,12 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { isModelingDiagnostic } from "@scalengi/modeling-core";
 import { messages as english } from "./locales/en.js";
 import { messages as spanish } from "./locales/es.js";
+import { messages as german } from "./locales/de.js";
 import { diagnostics as englishDiagnostics } from "./locales/diagnostics.en.js";
 import { diagnostics as spanishDiagnostics } from "./locales/diagnostics.es.js";
+import { diagnostics as germanDiagnostics } from "./locales/diagnostics.de.js";
 
-export type ModelingLocale = "fr" | "en" | "es";
+export type ModelingLocale = "fr" | "en" | "es" | "de";
 /**
  * Interface labels are keyed by their original French text. Engine and codec
  * diagnostics are keyed by their stable code (`core.invalid-position`), with
@@ -14,7 +16,7 @@ export type ModelingLocale = "fr" | "en" | "es";
  */
 export type ModelingMessages = Readonly<Record<string, string>>;
 export type ModelingLocaleOptions = {
-  /** Controlled by the host; regional tags such as en-GB and es-MX are accepted. Default: fr. */
+  /** Controlled by the host; regional tags such as en-GB, es-MX and de-AT are accepted. Default: fr. */
   locale?: string;
   /** Optional translations for custom pack metadata or message overrides in the active language. */
   messages?: ModelingMessages;
@@ -23,10 +25,13 @@ export const modelingLocales = [
   { code: "fr", label: "Français" },
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
+  { code: "de", label: "Deutsch" },
 ] as const;
 export function resolveModelingLocale(locale = "fr"): ModelingLocale {
   const language = locale.toLowerCase().split(/[-_]/)[0];
-  return language === "en" || language === "es" ? language : "fr";
+  return language === "en" || language === "es" || language === "de"
+    ? language
+    : "fr";
 }
 export type ModelingTranslator = (
   message: string,
@@ -36,6 +41,7 @@ const catalogs: Record<ModelingLocale, ModelingMessages> = {
   fr: {},
   en: { ...english, ...englishDiagnostics },
   es: { ...spanish, ...spanishDiagnostics },
+  de: { ...german, ...germanDiagnostics },
 };
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Pure translator, usable outside React for codec diagnostics or host-owned menus. */

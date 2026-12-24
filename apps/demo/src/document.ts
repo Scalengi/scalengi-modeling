@@ -39,6 +39,13 @@ const samples = {
     "Preparar la respuesta",
     "Respuesta enviada",
   ],
+  de: [
+    "Mein erster Prozess",
+    "Anfrage eingegangen",
+    "Anfrage verstehen",
+    "Antwort vorbereiten",
+    "Antwort gesendet",
+  ],
 } as const;
 
 export function exampleDocument(locale: keyof typeof samples = "fr") {
