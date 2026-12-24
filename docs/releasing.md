@@ -43,6 +43,6 @@ end up in the archive: the release pull request lists their new versions in
 Version 1.0.0 was first distributed on 2026-12-04 and converts to
 AGPL-3.0-only on 2030-12-04; version 1.0.1 on 2026-12-09 and 2030-12-09;
 version 1.1.0 on 2026-12-12 and 2030-12-12; version 1.2.0 on 2026-12-15 and
-2030-12-15. These dates belong to that version
+2030-12-15; version 1.3.0 on 2026-12-24 and 2030-12-24. These dates belong to that version
 forever: rebuilding it later keeps them, and a new version never moves the
 change date of an earlier one.
