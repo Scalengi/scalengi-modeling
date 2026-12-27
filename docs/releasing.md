@@ -14,6 +14,17 @@ release notes and adapt the code in that pull request. Production dependencies
 end up in the archive: the release pull request lists their new versions in
 `CHANGELOG.md`. They ship with the next release.
 
+A version published less than three days ago is not added to the lockfile
+(`minimumReleaseAge` in `pnpm-workspace.yaml`), and Dependabot waits seven
+days, except for security updates.
+
+## The approval
+
+The `release` environment, in the repository settings, needs three things: a
+required reviewer, no bypass for administrators, and deployments from `v*` tags
+only. The workflow stops before building when the reviewer is missing or can be
+bypassed, because GitHub creates a missing environment without any protection.
+
 ## How a release is made
 
 1. **Prepare on a branch.** Move the changes listed under "Unreleased" in
@@ -31,11 +42,15 @@ end up in the archive: the release pull request lists their new versions in
 3. **Tag** `v<version>` on that commit of `main` and push the tag. The release
    workflow checks that the tag matches `package.json`, that the commit is on
    `main`, that the licence metadata is dated and that the release notes
-   exist. It then runs every check, builds and hashes the archive, signs a
-   provenance attestation and publishes the release with the notes, the
-   `.tgz` and `SHA256SUMS`. Release assets and `v*` tags are immutable; only
-   the text of the release can still be corrected.
-4. **Update the hosts.** Download the release assets, check them with
+   exist. It then runs every check, builds and hashes the archive, and waits.
+4. **Approve.** No release exists before a maintainer approves the `release`
+   environment on the page of the run, where the summary shows the commit and
+   the checksum of the archive. The workflow then signs a provenance
+   attestation and publishes the release with the notes, the `.tgz` and
+   `SHA256SUMS`. Release assets and `v*` tags are immutable; only the text of
+   the release can still be corrected. A rejected version keeps its tag: fix
+   the problem and release the next number.
+5. **Update the hosts.** Download the release assets, check them with
    `sha256sum -c SHA256SUMS` and
    `gh attestation verify <file> -R Scalengi/scalengi-modeling`, then replace
    the vendored archive.
