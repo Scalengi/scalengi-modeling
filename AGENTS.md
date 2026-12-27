@@ -13,6 +13,32 @@ Instructions for AI coding assistants and for people. Read
   skip them (`--no-verify`) and never push to `main`: open a pull request.
 - Before you say a change works, run the checks listed in
   [CONTRIBUTING.md](CONTRIBUTING.md) that cover it, and say what you did not run.
+- **A fix starts with a test that fails without it**, and the pull request shows
+  both results.
+- A version tag starts a publication: push one only when the person asked for that
+  release. Never move or delete a tag, and never force-push a branch somebody
+  else uses.
+- Never describe a vulnerability in a branch name, commit, issue or pull request
+  before its fix is released: tell the person privately.
+- `scripts/guard.py` refuses the actions that are never right here. When it stops
+  you, do what it says or ask the person; do not look for another way through.
+
+## Before you touch a sensitive area
+
+Each sheet is one page. Read it first, even for a small change:
+
+| You are about to change | Read |
+| --- | --- |
+| a public export, the saved document, a transaction, an identifier | [docs/rules/contract.md](docs/rules/contract.md) |
+| a converter, the clipboard, anything read from outside | [docs/rules/imported-files.md](docs/rules/imported-files.md) |
+| a test, a Git hook, a workflow | [docs/rules/tests-and-ci.md](docs/rules/tests-and-ci.md) |
+
+Before a merge, a session that did not write the code reviews it with
+[docs/rules/review.md](docs/rules/review.md). Work is finished when it meets the
+[definition of done](CONTRIBUTING.md#definition-of-done).
+
+A new rule goes in one of these sheets with its reason, for every assistant and
+for people. If a machine can check it, write the check instead of the rule.
 
 ## Architecture
 

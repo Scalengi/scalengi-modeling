@@ -7,6 +7,7 @@ on GitHub is.
 | Layer | What | When | Result |
 | --- | --- | --- | --- |
 | Rules | `AGENTS.md`, `PUBLICATION.md`, pull request template | While a change is written | Shapes the change; the maintainer reviews it |
+| Guard for AI assistants | `scripts/guard.py`, the same rules for every assistant, called by the assistant's settings before each action. Refuses skipped hooks, pushes to `main`, moved or deleted tags, releases made by hand, an approval given on someone's behalf, comments on GitHub, and hand edits of generated files | Each action of an assistant opened in this repository | Blocks locally; it catches mistakes and can be worked around, the locks are the CI and the rules of `main` |
 | Local hooks | Publication policy and Gitleaks on staged files, policy on the commit message, formatting and lint before push | Each commit and push | Blocks locally |
 | Publication | `scripts/check-publication.mjs` on every file and on the pull request's commit messages; Gitleaks on the full history | Each pull request and push to `main` | **Blocks** |
 | Dependencies | Dependency review on new dependencies (high and critical); `pnpm audit --audit-level high` | Each pull request; daily audit | **Blocks**; the daily audit reports |

@@ -37,6 +37,9 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: node scripts/check-security.mjs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: Guard for AI assistants
+        run: python3 -m unittest discover -s tests/pipeline
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - name: Licence texts of the runtime dependencies
         run: node scripts/third-party-notices.mjs --check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

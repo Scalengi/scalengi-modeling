@@ -42,6 +42,7 @@ Run them in this order; CI runs the same list.
 | `pnpm format` then `git diff` | Prettier formatting |
 | `pnpm lint` | React Hooks rules, and which module may import which |
 | `pnpm typecheck` | Strict TypeScript, no unused code |
+| `python3 -m unittest discover -s tests/pipeline` | The guard for AI assistants, `scripts/guard.py` |
 | `pnpm test:unit` | Engine, converters, translations and the public API snapshot |
 | `pnpm test:packed` and `pnpm test:release` | The archive installs and works outside the repository |
 | `pnpm test:bpmn-xsd` | BPMN exports against the OMG schemas (needs `xmllint`) |
@@ -52,6 +53,9 @@ Tests must leave the working tree unchanged. Documentation screenshots are
 refreshed on purpose with `pnpm docs:screenshots`.
 
 ## Rules worth knowing
+
+The public API and saved documents, imported files, and tests and CI each have a
+one-page sheet in [`docs/rules`](docs/rules): read it before touching the area.
 
 - **Public API.** `tests/api-surface.json` records every export and signature.
   A change there is a change of the 1.x contract: refresh it with
@@ -68,6 +72,22 @@ refreshed on purpose with `pnpm docs:screenshots`.
 - **Assets.** Any shape, icon or file taken from elsewhere needs its source,
   licence and a test. Do not copy code from other diagram tools.
 
+## Definition of done
+
+A change is finished when each point holds, or the pull request says why it does
+not apply:
+
+1. The need is met and was checked in the studio or the preview, not only by
+   compiling.
+2. Tests cover the behaviour and fail without the change.
+3. The checks above that cover it were run.
+4. Errors have a stable code, and input from outside is bounded.
+5. Documents saved by earlier versions still open, and the public API changes
+   only on purpose.
+6. Interface text exists in the four languages.
+7. The documentation, the ADRs and `CHANGELOG.md` say what the code now does.
+8. What was not checked is written in the pull request.
+
 ## Releases
 
 Maintainers follow [the release procedure](docs/releasing.md).
@@ -77,4 +97,5 @@ Maintainers follow [the release procedure](docs/releasing.md).
 Keep one subject per pull request. Describe the behaviour before and after,
 how you checked it, and anything not verified (for example Safari or iOS). Add
 a line to [CHANGELOG.md](CHANGELOG.md) under "Unreleased" for any change a host
-or a user can notice.
+or a user can notice. For a fix, show the test that failed before and passes after;
+say also what you decided without asking.

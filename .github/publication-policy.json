@@ -13,8 +13,7 @@
     "**/.npmrc",
     "**/node_modules/**",
     ".tools/**",
-    ".claude/settings.local.json",
-    ".claude/projects/**",
+    ".claude/**",
     ".codex/**",
     ".cursor/**",
     "docs/reviews/**",
@@ -24,7 +23,13 @@
     "**/*.log",
     "**/.DS_Store"
   ],
-  "allowedPaths": ["**/.env.example", "**/.env.*.example"],
+  "allowedPaths": [
+    "**/.env.example",
+    "**/.env.*.example",
+    ".claude/settings.json",
+    ".codex/hooks.json",
+    ".cursor/hooks.json"
+  ],
   "rules": [
     {
       "id": "home-path",

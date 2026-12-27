@@ -2,6 +2,11 @@
 
 What the change does, why, and which modules it touches.
 
+## Evidence
+
+For a fix, the test that shows it: the command, the line that failed before, the
+line that passes after.
+
 ## Checks
 
 - [ ] Imported XML, JSON and files stay bounded and validated.
@@ -13,3 +18,12 @@ What the change does, why, and which modules it touches.
 - [ ] CHANGELOG.md has a line for any change a host or a user can notice.
 
 Write "not applicable" and the reason for any box that does not apply.
+
+## Not verified
+
+What was not run or looked at: a browser, a language, a touch screen, a host…
+
+## Choices made without asking
+
+What the request did not say and was decided along the way, so that it can be
+changed. "None" is an answer.
