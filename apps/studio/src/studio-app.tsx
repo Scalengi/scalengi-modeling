@@ -9,6 +9,7 @@ import { ViewportScenario } from "./viewport-scenario";
 import { DecorationsScenario } from "./decorations-scenario";
 import { MenuScenario } from "./menu-scenario";
 import { CollaborationScenario } from "./collaboration-scenario";
+import { EditingScenario } from "./editing-scenario";
 import { AccessGeometryScenario } from "./access-geometry-scenario";
 import { umlScenarioDocument } from "./uml-scenario";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
@@ -329,6 +330,8 @@ export function StudioApp() {
     return <DecorationsScenario />;
   if (new URLSearchParams(location.search).get("scenario") === "viewport")
     return <ViewportScenario />;
+  if (new URLSearchParams(location.search).get("scenario") === "editing")
+    return <EditingScenario />;
   if (new URLSearchParams(location.search).get("scenario") === "menus")
     return <MenuScenario />;
   if (

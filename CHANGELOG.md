@@ -3,6 +3,29 @@
 All notable changes for hosts and users. Versions follow semantic versioning
 from 1.0.0: a breaking change of the public API needs a new major version.
 
+## Unreleased
+
+### Added
+
+- Ctrl A (Cmd on Mac) selects the whole diagram instead of the text of the
+  page around the editor.
+
+### Fixed
+
+- Delete on a linked shape removed its links and left the shape when the host
+  applies each change to its own current document. A deletion is now one change,
+  undone in one step.
+- Undo and the other shortcuts answer right after a deletion or a text typed in
+  place, without a click on the canvas.
+- PNG and SVG images no longer keep an empty area between the diagram and the
+  origin of the canvas. Links and texts drawn outside the shapes are included.
+- Close to another shape, above all at a low zoom, dragging a shape drew a link
+  from its neighbour instead of moving it.
+- The first shape added to an empty diagram no longer zooms the canvas in, and
+  shapes added by a click take a free place instead of covering each other.
+- A text too long for its shape ends on a whole line with an ellipsis; the
+  complete text is in the tooltip.
+
 ## 1.3.0 (2026-12-24)
 
 ### Added

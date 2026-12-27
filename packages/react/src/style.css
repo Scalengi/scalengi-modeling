@@ -160,6 +160,13 @@
 .sd-diamond .sd-card-content {
   padding: 20%;
 }
+/* A text too long for its shape ends on a whole line. */
+.sd-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--label-lines);
+}
 .sd-card-content input,
 .sd-card-content textarea {
   width: 100%;

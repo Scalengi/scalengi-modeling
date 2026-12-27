@@ -7,7 +7,7 @@ import {
   canCullLinks,
 } from "./canvas-projection.js";
 import { CanvasGesture, useInteractionEmitter } from "./canvas-gesture.js";
-import { CanvasSelection } from "./node-changes.js";
+import { CanvasSelection, deleteElements } from "./node-changes.js";
 import { flowAriaLabels, flowBehaviour } from "./canvas-flow.js";
 import { useCanvasLinks } from "./canvas-links.js";
 import { LinkLabelContext } from "./link-label-editor.js";
@@ -355,6 +355,20 @@ export function EditorCanvas({
     onSelectEdge,
     dropPreview,
   });
+  // The deletion is one change of the document; the canvas follows it.
+  const onBeforeDelete = useCallback(
+    async (deleted: { nodes: { id: string }[]; edges: { id: string }[] }) => {
+      const next = deleteElements(
+        document,
+        editable,
+        deleted.nodes.map((node) => node.id),
+        deleted.edges.map((edge) => edge.id),
+      );
+      if (next !== document) onChange(next, document);
+      return false;
+    },
+    [document, editable, onChange],
+  );
   /** Escape or a cancelled pointer drops the gesture and the link being drawn. */
   function abortGesture() {
     emit("cancel", true);
@@ -415,6 +429,7 @@ export function EditorCanvas({
                 edgeTypes={edgeTypes}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
+                onBeforeDelete={onBeforeDelete}
                 onNodeClick={(_, node) => {
                   if (mode !== "connect") onSelectNode?.(node.id);
                 }}
