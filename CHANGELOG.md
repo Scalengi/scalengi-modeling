@@ -3,6 +3,14 @@
 All notable changes for hosts and users. Versions follow semantic versioning
 from 1.0.0: a breaking change of the public API needs a new major version.
 
+## Unreleased
+
+### Fixed
+
+- In the dark theme, the header of the properties panel is dark like the rest of
+  the panel instead of a white band. The panel is dark too when the host does
+  not set `--sidebar-background`.
+
 ## 1.4.0 (2026-12-27)
 
 ### Added
