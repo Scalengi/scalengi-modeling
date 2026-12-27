@@ -34,13 +34,19 @@ const workflows = readdirSync(new URL(".github/workflows/", root)).filter(
 );
 for (const file of workflows) {
   const source = read(`.github/workflows/${file}`);
-  // pull_request_target runs with write access: allowed only in a workflow
-  // that never checks out or runs the pull request's code.
-  if (/pull_request_target\s*:/.test(source))
-    assert.doesNotMatch(
+  // pull_request_target runs with write access on an outsider's pull request,
+  // and GitHub blocks it by default in public repositories.
+  assert.doesNotMatch(
+    source,
+    /\bpull_request_target\b/,
+    `${file}: pull_request_target is not allowed`,
+  );
+  // Whatever can write to the repository waits for a maintainer's approval.
+  if (/\bcontents:\s*write\b|\bwrite-all\b/.test(source))
+    assert.match(
       source,
-      /actions\/checkout|\bref:|head\.sha|head_ref/,
-      `${file}: pull_request_target must not touch the pull request's code`,
+      /^    environment: release$/m,
+      `${file}: a job that can write must use the release environment`,
     );
   for (const match of source.matchAll(/\buses:\s*([^\s#]+)/g)) {
     assert.match(
@@ -56,6 +62,13 @@ for (const file of workflows)
     /^permissions:/m,
     `${file}: declare top-level permissions`,
   );
+const age = /^minimumReleaseAge:\s*(\d+)\s*$/m.exec(
+  read("pnpm-workspace.yaml"),
+);
+assert(
+  Number(age?.[1]) >= 4320,
+  "pnpm-workspace.yaml: minimumReleaseAge must stay at three days or more",
+);
 const tracked = execFileSync("git", ["ls-files", "-z"], {
   cwd: new URL(".", root),
 })

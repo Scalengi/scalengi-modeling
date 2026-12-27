@@ -10,11 +10,12 @@ on GitHub is.
 | Local hooks | Publication policy and Gitleaks on staged files, policy on the commit message, formatting and lint before push | Each commit and push | Blocks locally |
 | Publication | `scripts/check-publication.mjs` on every file and on the pull request's commit messages; Gitleaks on the full history | Each pull request and push to `main` | **Blocks** |
 | Dependencies | Dependency review on new dependencies (high and critical); `pnpm audit --audit-level high` | Each pull request; daily audit | **Blocks**; the daily audit reports |
-| Code | CodeQL default setup (JavaScript, TypeScript, Actions), configured in the repository settings | Each pull request and weekly | Reports in the Security tab |
+| Fresh packages | `minimumReleaseAge` in `pnpm-workspace.yaml`: pnpm does not add a version published less than three days ago; Dependabot waits seven days, except for security updates | Each dependency change | **Blocks** when the version is resolved; an install from the lockfile does not check the age again |
+| Code | CodeQL default setup (JavaScript, TypeScript, Actions), configured in the repository settings | Each pull request and weekly | **Blocks** a merge on a new high or critical security alert, except for Dependabot; the rest is reported in the Security tab |
 | Build and tests | Format, lint, types, unit, packed archive, BPMN XSD, browser tests, tests leave the tree clean | Each pull request and push to `main` | **Blocks** |
-| Workflows | `scripts/check-security.mjs`: actions pinned to a commit, top-level permissions declared, `pull_request_target` never touches pull request code | Each pull request | **Blocks** |
+| Workflows | `scripts/check-security.mjs`: actions pinned to a commit, top-level permissions declared, no `pull_request_target`, a job that can write waits in the `release` environment; zizmor looks for weaknesses in the workflows and the Dependabot settings | Each pull request | **Blocks** |
 | Push protection | GitHub secret scanning with push protection | Each push | **Blocks** the push |
-| Release | Tag on `main` only, version match, release policy, all checks again, SHA-256, signed build provenance, immutable release | Each `v*.*.*` tag | **Blocks** the release |
+| Release | Tag on `main` only, version match, release policy, all checks again, SHA-256, then a maintainer's approval in the `release` environment, signed build provenance, immutable release | Each `v*.*.*` tag | **Blocks** the release |
 | Updates | Dependabot security updates; weekly npm updates (minor and patch grouped, each major apart, no major of `@types/node`) and grouped monthly action updates | Weekly, monthly | Opens pull requests; the checks decide |
 
 `main` takes changes only through pull requests with every required check

@@ -1,4 +1,6 @@
 version: 2
+# A new version waits seven days before it is proposed: a compromised package
+# is usually found and removed within days. Security updates do not wait.
 updates:
   # Minor and patch updates arrive grouped, one pull request per kind of
   # dependency. Major updates arrive one per package, each with its own
@@ -7,6 +9,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       production-dependencies:
         dependency-type: production
@@ -25,6 +29,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       action-updates:
         patterns: ["*"]

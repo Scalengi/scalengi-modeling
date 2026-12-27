@@ -8,8 +8,7 @@ modules fit together.
 
 - **Changes start as an issue.** Describe the problem or the idea first, with
   the [issue forms](https://github.com/Scalengi/scalengi-modeling/issues/new/choose).
-  Pull requests are opened by the maintainers for now; others are closed
-  automatically with a pointer here.
+  Only maintainers can open pull requests for now.
 - Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
 - Everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
 - Everything in the repository is public: read [PUBLICATION.md](PUBLICATION.md).
