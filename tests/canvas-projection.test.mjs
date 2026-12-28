@@ -145,6 +145,20 @@ test("lanes are fixed in the pool, behind the shapes, and the last one closes it
   );
 });
 
+test("a pool knows when lanes cover it, and an empty pool does not", () => {
+  const { doc, poolId } = pool();
+  const covered = project(doc).filter((c) => c.data.partitioned);
+  assert.deepEqual(
+    covered.map((c) => c.id),
+    [poolId],
+  );
+  const empty = addNode(createDocument("Vide"), registry, "bpmn:pool", {
+    x: 0,
+    y: 0,
+  });
+  assert.equal(project(empty)[0].data.partitioned, false);
+});
+
 test("locked shapes and read-only modes project as not editable", () => {
   const { doc, a } = pool();
   const cards = project(doc, { editable: (id) => id !== a });

@@ -1074,6 +1074,14 @@
 .sd-lane .sd-container-outline {
   border-radius: 0;
 }
+/* Lanes are square: under them the pool is too, so a see-through lane never
+   shows a rounded corner. The corners beside the title stay rounded. */
+.sd-partitioned .sd-container-outline {
+  border-radius: 16px 0 0 16px;
+}
+.sd-partitioned.sd-vertical .sd-container-outline {
+  border-radius: 16px 16px 0 0;
+}
 /* An expanded sub-process shows its content: title at the top, no + marker. */
 .sd-card.sd-expanded {
   align-items: flex-start;

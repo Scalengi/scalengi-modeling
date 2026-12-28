@@ -167,3 +167,55 @@ for (const theme of ["light", "dark"] as const)
     expect(smallest.fill[3]).toBe(255);
     expect(smallest.stroke[3]).toBe(0);
   });
+
+for (const [scenario, radius] of [
+  ["bpmn-lanes", "16px 0px 0px 16px"],
+  ["bpmn-vertical", "16px 16px 0px 0px"],
+] as const)
+  test(`${scenario}: the pool has square corners under its lanes, seen or not`, async ({
+    page,
+  }) => {
+    await page.goto(`/?scenario=${scenario}`);
+    await expect(lane(page, "Commercial")).toBeVisible();
+    const pool = page
+      .locator(".react-flow__node")
+      .filter({ has: page.locator(".sd-pool") });
+    // The minimap can sit over a corner.
+    await page.addStyleTag({
+      content: ".react-flow__minimap { display: none }",
+    });
+    const solid = await pool.screenshot({ animations: "disabled" });
+    // White lanes on a white pool: see-through, they must look the same.
+    await page.addStyleTag({
+      content:
+        ".sd-lane .sd-container-outline { background: transparent !important }",
+    });
+    const seeThrough = await pool.screenshot({ animations: "disabled" });
+    // Line edges blend a little differently at a fractional zoom; a line
+    // drawn on one side only differs by the full contrast.
+    const lines = await page.evaluate(
+      async (images) => {
+        const [a, b] = await Promise.all(
+          images.map(async (data) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${data}`;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext("2d")!;
+            context.drawImage(image, 0, 0);
+            return context.getImageData(0, 0, image.width, image.height).data;
+          }),
+        );
+        return a!.filter((value, i) => Math.abs(value - b![i]!) > 128).length;
+      },
+      [solid, seeThrough].map((image) => image.toString("base64")),
+    );
+    expect(lines).toBe(0);
+    // The corners beside the title stay rounded.
+    await expect(pool.locator(".sd-container-outline")).toHaveCSS(
+      "border-radius",
+      radius,
+    );
+  });
