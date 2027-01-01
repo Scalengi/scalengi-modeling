@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -282,7 +283,9 @@ export function useCanvasCards({
     selectedEdges.length === 1 &&
     !nodes.some((node) => node.selected) &&
     selectedEdges[0]!.id;
-  useEffect(
+  // Before the next paint: a link whose draft just ended would otherwise show
+  // its previous text or route for one frame.
+  useLayoutEffect(
     () =>
       setEdges((previous) => {
         const byId = new Map(previous.map((e) => [e.id, e]));

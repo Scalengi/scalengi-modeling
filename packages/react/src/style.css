@@ -759,6 +759,19 @@
 .sd-properties header button:hover {
   background: #e2e8f0;
 }
+/* Tints of the theme's text, so the header follows the panel of any host. */
+:is(.dark, [data-theme="dark"]) .sd-properties {
+  background: hsl(var(--sidebar-background, var(--card, 0 0% 99%)));
+}
+:is(.dark, [data-theme="dark"]) .sd-properties header {
+  background: color-mix(in srgb, var(--sd-text) 4%, transparent);
+}
+:is(.dark, [data-theme="dark"]) .sd-properties header :is(span, button) {
+  color: color-mix(in srgb, var(--sd-text) 70%, transparent);
+}
+:is(.dark, [data-theme="dark"]) .sd-properties header button:hover {
+  background: color-mix(in srgb, var(--sd-text) 14%, transparent);
+}
 .sd-panel-resizer {
   position: absolute;
   left: -3px;
@@ -1060,6 +1073,14 @@
 }
 .sd-lane .sd-container-outline {
   border-radius: 0;
+}
+/* Lanes are square: under them the pool is too, so a see-through lane never
+   shows a rounded corner. The corners beside the title stay rounded. */
+.sd-partitioned:not(.sd-lane) .sd-container-outline {
+  border-radius: 16px 0 0 16px;
+}
+.sd-partitioned.sd-vertical:not(.sd-lane) .sd-container-outline {
+  border-radius: 16px 16px 0 0;
 }
 /* An expanded sub-process shows its content: title at the top, no + marker. */
 .sd-card.sd-expanded {

@@ -46,6 +46,11 @@ to AGPL-3.0-only on 24 December 2030. Earlier versions keep their own dates.
 Version 1.4.0 was first publicly distributed on 27 December 2026 and converts
 to AGPL-3.0-only on 27 December 2030. Earlier versions keep their own dates.
 
+## Version 1.4.1
+
+Version 1.4.1 was first publicly distributed on 1 January 2027 and converts
+to AGPL-3.0-only on 1 January 2031. Earlier versions keep their own dates.
+
 Each new version has its own dates and never moves the change date of a
 version already distributed.
 

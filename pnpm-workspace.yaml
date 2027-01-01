@@ -5,7 +5,7 @@ packages:
 # For an urgent security fix, list the package in minimumReleaseAgeExclude with
 # the advisory, and remove the line once the three days have passed.
 minimumReleaseAge: 4320
-# Development tooling only: typescript-eslint asks for minimatch ^10, whose
-# versions below 11.0.1 carry GHSA-g3hv-75wg-m249.
+# Development tooling only (the lint): versions below 11.0.25 carry
+# GHSA-p9q2-3w37-w9wr, GHSA-2mvf-44v5-7m6v and GHSA-49wm-jrhm-7jr8.
 overrides:
-  "@typescript-eslint/typescript-estree>minimatch": 11.0.10
+  minimatch: 11.0.28

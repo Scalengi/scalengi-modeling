@@ -252,6 +252,9 @@ export function projectNodes({
   onMoveLabel,
   lanes,
 }: NodeProjection): CardNode[] {
+  const partitionedIds = new Set(
+    [...lastPartitionIds].map((id) => nodesById.get(id)?.parentId),
+  );
   return [...document.nodes]
     .sort((a, b) => {
       return (depths.get(a.id) ?? 0) - (depths.get(b.id) ?? 0);
@@ -340,6 +343,7 @@ export function projectNodes({
         onRename,
         onMoveLabel,
         partition: partitionIds.has(node.id),
+        partitioned: partitionedIds.has(node.id),
         ...(registry.get(node.shapeId)?.container
           ? (({ size, vertical }) => ({ headerSize: size, vertical }))(
               containerHeader(document, registry, node),

@@ -83,6 +83,8 @@ export type CardData = Record<string, unknown> & {
   partition?: boolean;
   /** Last lane of its pool: the only one that draws the bottom edge. */
   partitionLast?: boolean;
+  /** Pool covered by its lanes: only the title band shows its own corners. */
+  partitioned?: boolean;
   /** Vertical container: title band on top, lanes side by side. */
   vertical?: boolean;
   /** Title band size, on the side the layout puts it. */
@@ -225,7 +227,7 @@ export const DiagramCard = memo(function DiagramCard({
       data-layout={visual?.layout}
       data-notation={!!visual && !visual.icon ? "native" : undefined}
       data-external={external || undefined}
-      className={`sd-card sd-${data.shape.kind}${data.shape.container ? " sd-container" : ""}${data.vertical ? " sd-vertical" : ""}${data.shape.container?.partitionShapeId ? " sd-pool" : ""}${data.partition ? " sd-lane" : ""}${data.node.properties["bpmn:isExpanded"] === true || (data.shape.container && data.shape.semanticType === "bpmn:SubProcess") ? " sd-expanded" : ""}${selected ? " is-selected" : ""}${dragging ? " is-dragging" : ""}${data.shape.visual && !data.node.label ? " is-unlabelled" : ""}${data.shape.markerPosition === "center" ? " sd-central-symbol" : ""}`}
+      className={`sd-card sd-${data.shape.kind}${data.shape.container ? " sd-container" : ""}${data.vertical ? " sd-vertical" : ""}${data.shape.container?.partitionShapeId ? " sd-pool" : ""}${data.partitioned ? " sd-partitioned" : ""}${data.partition ? " sd-lane" : ""}${data.node.properties["bpmn:isExpanded"] === true || (data.shape.container && data.shape.semanticType === "bpmn:SubProcess") ? " sd-expanded" : ""}${selected ? " is-selected" : ""}${dragging ? " is-dragging" : ""}${data.shape.visual && !data.node.label ? " is-unlabelled" : ""}${data.shape.markerPosition === "center" ? " sd-central-symbol" : ""}`}
       style={
         {
           "--shape-color": stroke,

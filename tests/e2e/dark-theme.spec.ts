@@ -169,6 +169,74 @@ test("canvas controls stay readable in the dark theme", async ({ page }) => {
   ).toHaveCSS("fill", ink);
 });
 
+for (const [screen, size] of Object.entries({
+  computer: { width: 1440, height: 900 },
+  phone: { width: 390, height: 844 },
+}))
+  for (const sidebar of [null, "0 0% 9%"])
+    test(`dark theme: the header of the properties panel is dark and readable (${screen}, ${sidebar ? "sidebar color from the host" : "default sidebar color"})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto("/?scenario=atelier&theme=dark");
+      if (sidebar)
+        await page.evaluate(
+          (value) =>
+            document.documentElement.style.setProperty(
+              "--sidebar-background",
+              value,
+            ),
+          sidebar,
+        );
+      await page
+        .locator(".react-flow__node")
+        .filter({ hasText: "Comprendre le besoin" })
+        .click();
+      const panel = page.locator(".sd-properties");
+      const close = panel.locator("header button");
+      await expect(panel).toBeVisible();
+      await close.hover();
+
+      // Luminance of what is drawn: each background over the one behind it.
+      const seen = await panel.evaluate((aside) => {
+        const context = document.createElement("canvas").getContext("2d")!;
+        const luminance = (colors: string[]) => {
+          for (const color of colors) {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+          }
+          const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(
+            (value) => {
+              const c = value / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            },
+          );
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const style = (selector: string) =>
+          getComputedStyle(aside.querySelector(selector)!);
+        const back = [
+          getComputedStyle(aside).backgroundColor,
+          style("header").backgroundColor,
+        ];
+        const hovered = [...back, style("header button").backgroundColor];
+        return {
+          panel: luminance(back.slice(0, 1)),
+          header: luminance(back),
+          hovered: luminance(hovered),
+          title: luminance([...back, style("header span").color]),
+          icon: luminance([...hovered, style("header button").color]),
+        };
+      });
+      const contrast = (ink: number, back: number) =>
+        (Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05);
+      expect(seen.panel, "panel").toBeLessThan(0.1);
+      expect(seen.header, "header").toBeLessThan(0.1);
+      expect(seen.hovered, "hovered button").toBeLessThan(0.1);
+      expect(contrast(seen.title, seen.header), "title").toBeGreaterThan(4.5);
+      expect(contrast(seen.icon, seen.hovered), "icon").toBeGreaterThan(3);
+    });
+
 test.describe("system in dark mode", () => {
   test.use({ colorScheme: "dark" });
   test("the canvas keeps the light theme chosen by the host", async ({
