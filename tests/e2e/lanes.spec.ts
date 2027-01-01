@@ -219,3 +219,17 @@ for (const [scenario, radius] of [
       radius,
     );
   });
+
+test("a lane that holds lanes itself stays square", async ({ page }) => {
+  // No bundled library nests lanes, but one from a host can.
+  const card = page.locator(".sd-lane", { hasText: "Commercial" });
+  for (const classes of ["sd-partitioned", "sd-partitioned sd-vertical"]) {
+    await card.evaluate((el, names) => {
+      el.classList.add(...names.split(" "));
+    }, classes);
+    await expect(card.locator(".sd-container-outline")).toHaveCSS(
+      "border-radius",
+      "0px",
+    );
+  }
+});
