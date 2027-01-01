@@ -12,6 +12,7 @@ from 1.0.0: a breaking change of the public API needs a new major version.
   not set `--sidebar-background`.
 - A pool with lanes has square corners where its lanes cover it, so a
   see-through lane no longer shows a rounded corner inside a square one.
+- A link's text released after a move no longer flashes at its previous place.
 
 ## 1.4.0 (2026-12-27)
 
